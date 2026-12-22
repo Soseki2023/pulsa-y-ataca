@@ -17,7 +17,7 @@ Concurso de fiesta para 1 a 40 jugadores, con tele o sin ella. Cada móvil es un
 
 Ese móvil lleva el juego: si cambia de aplicación o se bloquea, la partida se pausa, y si recarga la página, se pierde. Solo él tiene los botones **Pausa** y **Terminar**.
 
-En solitario no hay Ataque ni La mayoría, la Patata es contrarreloj, cuenta la rapidez y se guarda tu récord. La mayoría necesita al menos 3 jugadores.
+En solitario no hay Ataque, Dibujo ni La mayoría, la Patata es contrarreloj, cuenta la rapidez y se guarda tu récord. La mayoría necesita al menos 3 jugadores.
 
 ## Jugar con tele
 
@@ -33,6 +33,10 @@ Durante la partida: **espacio** pausa y **Escape** la termina. No recargues la p
 En todas las rondas de preguntas puntúan todos los que aciertan, según el orden: 200 el primero, y baja puesto a puesto hasta 50. En el pulsador cuenta el orden al pulsar y fallar resta 50. En los retos, de 300 a 50 según el puesto. Por equipos se suma la media de sus jugadores.
 
 **La mayoría:** preguntas de opinión. Solo puntúan los que eligen la respuesta más votada, según el orden. Si hay empate, valen todas las empatadas.
+
+**Parejas:** cada uno encuentra las parejas en su propio tablero. Puntúa de 300 a 50 según el puesto: primero quien encuentra más y, a igualdad, quien tarda menos.
+
+**Dibujo:** una persona al azar elige una de tres palabras y la dibuja en 60 segundos. Los demás escriben qué es; no importan las tildes ni una letra mal. Puntúan todos los que aciertan, según el orden, y quien dibuja gana hasta 200 según cuántos lo adivinen. A mitad de tiempo sale la primera letra. Hacen falta 2 jugadores.
 
 **Patata caliente:** sale una patata por cada 7 jugadores, más o menos. Quien la tiene debe acertar una pregunta rápida para pasarla. Cada pase suma 50, y si te explota pierdes 150. Fallar te bloquea 1,5 segundos y sale otra pregunta. Explotan en un momento secreto, entre 20 y 38 segundos.
 
@@ -57,6 +61,8 @@ Edita `preguntas.csv` con Excel o desde la web de GitHub. Una pregunta por fila,
 `Categoria;Pregunta;Correcta;Falsa1;Falsa2;Falsa3`
 
 Las respuestas se mezclan solas. En Excel, guarda como CSV.
+
+Las palabras para dibujar están en `dibujos.csv`: la palabra y, si quieres, otras respuestas que también valgan.
 
 Las preguntas de La mayoría están en `mayoria.csv`, con entre 2 y 4 opciones: `Pregunta;Opcion1;Opcion2;Opcion3;Opcion4`
 

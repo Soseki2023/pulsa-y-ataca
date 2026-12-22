@@ -51,11 +51,25 @@ body.quema{background:#FF8A1F}
 .tabla div{display:flex;gap:10px;align-items:center;color:#fff;border-radius:10px;padding:7px 12px;text-align:left}
 .tabla span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tabla .yo{outline:4px solid var(--papel);outline-offset:-1px}
+.memo{flex:1;display:grid;gap:9px;max-height:calc(var(--filas)*118px);min-height:0}
+.memo button{border-radius:14px;background:var(--tinta);font-size:clamp(28px,9vw,46px);line-height:1;min-height:52px;touch-action:none}
+.memo .ab{background:var(--papel);box-shadow:inset 0 0 0 3px var(--tinta)}
+.memo .ok{background:#BFE8CB}
+#van{float:right}
+.marco{width:min(100%,34vh);aspect-ratio:1;margin:0 auto;border:4px solid var(--tinta);border-radius:14px;overflow:hidden;background:#fff;flex:none}
+.marco.gran{width:min(100%,calc(100dvh - 330px))}
+.lienzo{display:block;width:100%;height:100%}
+.tintas{display:flex;gap:7px}.tintas button{flex:1;height:46px;border-radius:12px;border:3px solid var(--tinta);font-size:13px;padding:0}
+.tintas .sel{outline:4px solid var(--azul);outline-offset:2px}
+.tres3{grid-template-columns:repeat(3,1fr)}.tres3 button{justify-content:center;padding:13px 4px;font-size:16px}
+.pista{font-size:22px;font-weight:800;white-space:pre-wrap;text-align:center}
+#adi{display:flex;gap:8px;margin:0}#adi[hidden]{display:none}#adi .btn{width:auto;padding:0 18px}
+#dice{text-align:center;min-height:1.4em}
 #aviso{position:fixed;inset:auto 0 0;background:var(--tinta);color:var(--papel);padding:12px 16px max(12px,env(safe-area-inset-bottom));text-align:center}
 </style></head><body>
 <div id="app"><header id="cab" hidden></header><div id="barra" hidden><i></i></div><div id="ronda" hidden></div><main id="m"></main></div>
 <div id="aviso" role="status" hidden></div>
-<script src="lib/mqtt.min.js"></script><script src="lib/peerjs.min.js"></script><script src="red.js?v=8"></script><script src="comun.js?v=8"></script>
+<script src="lib/mqtt.min.js"></script><script src="lib/peerjs.min.js"></script><script src="red.js?v=10"></script><script src="comun.js?v=10"></script>
 <script>
 const $ = id => document.getElementById(id), m = $('m');
 const guarda = (k, v) => { try { v === undefined ? 0 : localStorage.setItem(k, v); return localStorage.getItem(k); } catch { return v ?? null; } };
@@ -122,7 +136,16 @@ function conectar() {
 }
 document.addEventListener('visibilitychange', () => { if (!document.hidden) cli?.latir(); });
 
+/* --- dibujo en directo --- */
+let lienzo = null, trazosVistos = 0;
+function trazos(n) {
+  if (!lienzo) return;
+  if (!n.i) { lienzo.limpia(); trazosVistos = 0; }
+  if (n.i !== trazosVistos) return manda({ t: 'lienzo' });      // se perdió algo: lo pide entero
+  n.v.forEach(x => lienzo.aplica(x)); trazosVistos += n.v.length;
+}
 function recibir(n) {
+  if (n.f === 'trazos') return trazos(n);
   aviso('');
   if (motor && n.f === 'fuera') return;
   if (n.f === 'cerrada') return centro('<h2>La sala aún no está abierta</h2><p>Espera a que terminen de configurar la partida.</p>');
@@ -167,6 +190,19 @@ function pinta(n, nueva) {
       const mas = !n.st ? '' : (n.votos ? `<p class="podio">${n.votos.map(([o, v]) => `${esc(o)}: <b>${v}</b>`).join('<br>')}</p>` : '') + (n.solo ? '' : podio(n.podio));
       if (n.gana > 0) { centro(`<h1>¡Bien!</h1><p class="num grande">+${n.gana}</p>${n.pos && !n.solo ? `<p>${n.pos}.º en acertar</p>` : ''}${mas}`); if (nueva) vibra([40, 40, 40]); }
       else centro(`<h1>${n.bien === true ? '¡Bien!' : n.bien === false ? (n.mayoria ? 'En minoría' : 'Fallaste') : n.gana < 0 ? 'Fallaste' : 'Solución'}</h1>${n.gana < 0 ? `<p class="num grande">${n.gana}</p>` : ''}<p>${n.mayoria ? (n.buena ? 'La mayoría dice: ' : '') : 'Respuesta: '}${esc(n.buena)}</p>${mas}`);
+    },
+    parejas() { if (nueva) memoria(n); },
+    dibElige() {
+      if (!n.mio) return centro(`<h2>Va a dibujar ${esc(n.quien)}</h2><p>Prepárate para escribir qué es.</p>`);
+      centro(`<h2>¡Te toca dibujar!</h2><p>Elige una palabra. Que no la vean.</p><div class="lista">${n.palabras.map((w, i) => `<button data-w="${i}">${esc(w)}</button>`).join('')}</div>`);
+      m.querySelectorAll('[data-w]').forEach(b => pulsar(b, () => { manda({ t: 'elige', v: +b.dataset.w }); })); if (nueva) vibra([120, 60, 120]);
+    },
+    dibujo() { if (n.mio) dibujar(n, nueva); else adivinar(n, nueva); },
+    dibRes() {
+      const premio = n.gana ? `<p class="num grande">+${n.gana}</p>` : '';
+      centro(`<h1>${esc(n.palabra)}</h1>${premio}<p>${n.mio ? (n.gana ? 'Lo han adivinado.' : 'Nadie lo ha adivinado.') : n.pos ? `${n.pos}.º en acertar` : 'Esta vez no.'}</p>${n.st || n.mio ? '<div class="marco"></div>' : ''}${podio(n.podio)}`);
+      if (lienzo && m.querySelector('.marco')) m.querySelector('.marco').append(lienzo.canvas);
+      if (nueva && n.gana) vibra([40, 40, 40]);
     },
     patata() {
       if (n.pum) { centro(`<h1>¡Pum!</h1><p>${n.solo ? 'Se acabó el tiempo.' : 'Te ha explotado la patata.'}</p>`); if (nueva) vibra(600); return; }
@@ -237,6 +273,60 @@ function pinta(n, nueva) {
       centro(`<h1>${n.gana ? '¡Habéis ganado!'.replace('Habéis', n.yo.eq ? 'Habéis' : 'Has') : 'Fin de la partida'}</h1><p class="num grande">${n.yo.puesto}.º</p><p>${n.yo.pts} puntos</p>`); if (nueva && n.gana) vibra([100, 60, 100, 60, 300]); }
   };
   P[n.f]?.();
+}
+/* --- parejas --- */
+function memoria(n) {
+  m.className = ''; const cols = 4; let abiertas = [], hechas = 0;
+  m.innerHTML = `<p class="enun">Encuentra las ${n.pares} parejas <span id="van">0 de ${n.pares}</span></p><div class="memo" style="grid-template-columns:repeat(${cols},1fr);--filas:${n.cartas.length / cols}">${n.cartas.map((_, i) => `<button data-c="${i}" aria-label="Carta ${i + 1}"></button>`).join('')}</div>`;
+  const cs = [...m.querySelectorAll('.memo button')];
+  const tapa = b => { b.classList.remove('ab'); b.textContent = ''; };
+  cs.forEach((b, i) => tocar(b, () => {
+    if (e.pausa || e.f !== 'parejas' || b.classList.contains('ab')) return;
+    if (abiertas.length === 2) { abiertas.forEach(x => tapa(cs[x])); abiertas = []; }     // no hace falta esperar
+    b.classList.add('ab'); b.textContent = n.cartas[i]; abiertas.push(i);
+    if (abiertas.length < 2) return;
+    const [x, y] = abiertas;
+    if (n.cartas[x] === n.cartas[y]) {
+      abiertas = []; hechas++; cs[x].classList.add('ok'); cs[y].classList.add('ok'); vibra(40);
+      manda({ t: 'par', v: hechas, rt: rt() }); $('van').textContent = `${hechas} de ${n.pares}`;
+      if (hechas === n.pares) { const s = (rt() / 1000).toFixed(1).replace('.', ','); setTimeout(() => { if (e.f === 'parejas') centro(`<h1>¡Completado!</h1><p class="num grande">${s} s</p><p>Espera a los demás.</p>`); }, 500); }
+    } else setTimeout(() => { if (abiertas[0] === x && abiertas[1] === y) { tapa(cs[x]); tapa(cs[y]); abiertas = []; } }, 900);
+  }));
+}
+/* --- dibujar --- */
+function dibujar(n, nueva) {
+  if (!nueva) { if ($('cuantos')) $('cuantos').textContent = n.aciertan ? `Aciertan: ${n.aciertan}` : ''; return; }
+  lienzo = Lienzo(); trazosVistos = 0; let tinta = 0, grosor = 0, t = null, cola = [], num = Math.floor(Math.random() * 1e9);
+  m.className = ''; m.innerHTML = `<p class="enun">Dibuja: <b>${esc(n.palabra)}</b> <small id="cuantos"></small></p><div class="marco gran"></div>
+  <div class="tintas">${TINTAS.map((c, i) => `<button data-t="${i}" style="background:${c}" aria-label="${i === TINTAS.length - 1 ? 'Goma' : 'Color ' + (i + 1)}">${i === TINTAS.length - 1 ? 'Goma' : ''}</button>`).join('')}</div>
+  <div class="lista tres3"><button data-g>Fino</button><button data-u>Deshacer</button><button data-x>Borrar</button></div>`;
+  const c = lienzo.canvas; m.querySelector('.marco').append(c); c.style.touchAction = 'none';
+  const marca = () => m.querySelectorAll('[data-t]').forEach((b, i) => b.classList.toggle('sel', i === tinta)); marca();
+  m.querySelectorAll('[data-t]').forEach((b, i) => pulsar(b, () => { tinta = i; marca(); }));
+  pulsar(m.querySelector('[data-g]'), ev => { grosor = 1 - grosor; ev.currentTarget.textContent = grosor ? 'Grueso' : 'Fino'; });
+  const orden = o => { suelta(); lienzo.aplica(o); cola.push(o); };
+  pulsar(m.querySelector('[data-u]'), () => orden(['u'])); pulsar(m.querySelector('[data-x]'), () => orden(['x']));
+  const punto = ev => { const r = c.getBoundingClientRect(); return [ev.clientX - r.left, ev.clientY - r.top].map((v, i) => Math.round(Math.max(0, Math.min(1000, v / (i ? r.height : r.width) * 1000)))); };
+  const suma = p => { const o = ['t', t.id, t.c, t.g, p]; lienzo.aplica(o); const u = cola.at(-1); if (u?.[0] === 't' && u[1] === t.id && u[4].length < 300) u[4].push(...p); else cola.push(['t', t.id, t.c, t.g, [...p]]); };
+  const suelta = () => { t = null; };
+  c.onpointerdown = ev => { if (e.pausa || e.f !== 'dibujo' || t) return; ev.preventDefault(); try { c.setPointerCapture(ev.pointerId); } catch {} const goma = tinta === TINTAS.length - 1; t = { id: ++num, c: tinta, g: goma ? 2 : grosor, dedo: ev.pointerId, u: punto(ev) }; suma(t.u); };
+  c.onpointermove = ev => { if (!t || ev.pointerId !== t.dedo) return; for (const x of ev.getCoalescedEvents?.().length ? ev.getCoalescedEvents() : [ev]) { const p = punto(x); if (Math.hypot(p[0] - t.u[0], p[1] - t.u[1]) < 5) continue; t.u = p; suma(p); } };
+  c.onpointerup = c.onpointercancel = ev => { if (t && ev.pointerId === t.dedo) suelta(); };
+  const envio = setInterval(() => { if (cola.length) manda({ t: 'trazo', v: cola.splice(0, 20) }); if (e?.f !== 'dibujo' || !e.mio) clearInterval(envio); }, 150);
+  manda({ t: 'lienzo' }); vibra(80);                    // si recargó a mitad, recupera lo dibujado
+}
+function adivinar(n, nueva) {
+  if (nueva) {
+    lienzo = n.st ? Lienzo() : null; trazosVistos = 0;
+    m.className = ''; m.innerHTML = `${n.st ? '<div class="marco"></div>' : `<h2>¿Qué dibuja ${esc(n.quien)}?</h2><p>Mira la tele y escríbelo.</p>`}<p class="pista" id="pista"></p>
+    <form id="adi"><input id="que" maxlength="24" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="send" placeholder="¿Qué es?" aria-label="¿Qué es?"><button class="btn">Enviar</button></form><p id="dice" role="status"></p>`;
+    if (lienzo) { m.querySelector('.marco').append(lienzo.canvas); manda({ t: 'lienzo' }); }
+    $('adi').onsubmit = ev => { ev.preventDefault(); const v = $('que').value.trim(); if (!v || e.pausa) return; manda({ t: 'adivina', v, rt: rt() }); $('que').value = ''; $('que').focus(); };
+    vibra(60);
+  }
+  $('pista').textContent = n.pista;
+  if (n.bien) { if (!$('adi').hidden) { $('adi').hidden = true; vibra([40, 40, 40]); $('que').blur(); } $('dice').innerHTML = '<b class="num" style="font-size:30px">¡Lo tienes!</b>'; }
+  else $('dice').textContent = n.fallos ? (n.casi ? `«${n.ult}»: ¡casi!` : `«${n.ult}» no es`) : '';
 }
 function opciones(r, malas) {
   m.className = '';

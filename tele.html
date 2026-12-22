@@ -55,6 +55,17 @@ body[data-fase=config]{font-size:calc(var(--u)*1.55)}
 .papa{width:calc(var(--u)*14);overflow:visible;animation:tiembla .18s infinite alternate}
 @keyframes tiembla{from{transform:rotate(-5deg)}to{transform:rotate(5deg)}}
 .pum .num{color:#A3201B}
+.dibujo{flex:1;display:flex;gap:calc(var(--u)*3);min-height:0;align-items:center}
+.lienzo{display:block;width:100%;height:100%;border-radius:calc(var(--u)*1)}
+.marco{width:calc(var(--u)*43);height:calc(var(--u)*43);flex:none;border:calc(var(--u)*.6) solid var(--tinta);border-radius:calc(var(--u)*1.6);background:#fff}
+.lado{flex:1;min-width:0;display:grid;gap:calc(var(--u)*1.6);align-content:center}
+.pista{font-size:calc(var(--u)*3.6);font-weight:800;white-space:pre-wrap}
+.aciertan{display:flex;flex-wrap:wrap;gap:.4em;font-weight:750}
+.dicen{height:calc(var(--u)*17);overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;font-size:calc(var(--u)*1.7)}
+.avance{display:grid;gap:calc(var(--u)*1);flex:1;align-content:center}
+.avance div{position:relative;display:flex;justify-content:space-between;align-items:center;gap:.6em;padding:.5em .9em;border-radius:.6em;background:var(--papel);overflow:hidden;font-weight:750;font-size:calc(var(--u)*2)}
+.avance i{position:absolute;left:0;bottom:0;height:.35em;background:var(--c);transition:width .3s}
+.avance span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ruleta{height:calc(var(--u)*41);flex:none}
 /* dentro del móvil de quien crea la partida (sin tele) */
 body.movil{--u:9px;font-size:16px;overflow:auto}
@@ -75,7 +86,7 @@ body.movil .eqs>div{cursor:pointer}
 <div id="t"><div id="sup"></div><div id="barra"><i></i></div><main id="m"></main></div>
 <div id="pausa" hidden><h1>Pausa</h1><p>Pulsa espacio para seguir</p></div>
 <audio id="son"></audio><input type="file" id="mp3" accept="audio/*" multiple hidden>
-<script src="lib/mqtt.min.js"></script><script src="lib/qrcode.js"></script><script src="lib/peerjs.min.js"></script><script src="red.js?v=8"></script><script src="comun.js?v=8"></script><script src="juego.js?v=8"></script>
+<script src="lib/mqtt.min.js"></script><script src="lib/qrcode.js"></script><script src="lib/peerjs.min.js"></script><script src="red.js?v=10"></script><script src="comun.js?v=10"></script><script src="juego.js?v=10"></script>
 <script>
 const $ = i => document.getElementById(i), m = $('m'), son = $('son');
 const MOVIL = new URLSearchParams(location.search).has('movil') && parent !== window, aparato = MOVIL ? 'móvil' : 'ordenador';
@@ -83,7 +94,7 @@ if (MOVIL) { document.body.classList.add('movil'); J.sinTele = true; cfg.jugador
 const CLAVE_CFG = MOVIL ? 'pya_cfg_movil' : 'pya_cfg';
 let local = null;   // jugador que va en este mismo móvil
 let cli, codigo = '', estado = 'espera', faseVista = 0, cuentaAtras = 0;
-const casa = new URL('./', location.href), enlace = () => { const u = new URL(casa); u.searchParams.set('s', codigo); u.searchParams.set('v', 9); if (Red.propio) u.searchParams.set('broker', Red.propio); if (Red.peerPropio) u.searchParams.set('peer', Red.peerPropio); return u.href; };
+const casa = new URL('./', location.href), enlace = () => { const u = new URL(casa); u.searchParams.set('s', codigo); u.searchParams.set('v', 10); if (Red.propio) u.searchParams.set('broker', Red.propio); if (Red.peerPropio) u.searchParams.set('peer', Red.peerPropio); return u.href; };
 
 /* --- sonido y voz --- */
 let ac;
@@ -122,6 +133,7 @@ async function leerArchivo(nombre) {
 async function cargarTodo() {
   J.banco = leerCSV(await leerArchivo('preguntas.csv'));
   const quita = leerCSV(await leerArchivo('mayoria.csv'), true);
+  J.palabras = leerCSV(await leerArchivo('dibujos.csv'), true).map(r => r.filter(Boolean)).filter(r => r.length);
   J.opiniones = quita.map(r => ({ p: r[0], ops: r.slice(1, 5).filter(Boolean) })).filter(q => q.p && q.ops.length > 1);
 }
 /* --- pantallas --- */
@@ -129,7 +141,7 @@ const seg = (k, ops, v) => `<div class="seg">${ops.map(([x, t]) => `<button data
 function minutos() {
   const n = DURACION[cfg.duracion], r = cfg.rondas, k = cfg.jugadores;
   const t = [r.todos && n * 17 + 14, r.pulsador && n * 25 + 16, r.musica && J.canciones.length >= 4 && n * 17 + 14, r.ataque && k > 1 && n * 31 + 14,
-    r.mayoria && k > 2 && Math.ceil(n * .7) * 17 + 14, r.patata && PATATAS[cfg.duracion] * 42 + 14, r.retos && 75, r.final && 45].filter(Boolean);
+    r.mayoria && k > 2 && Math.ceil(n * .7) * 17 + 14, r.patata && PATATAS[cfg.duracion] * 42 + 14, r.parejas && PAREJAS[cfg.duracion] * 55 + 14, r.dibujo && k > 1 && DIBUJOS[cfg.duracion] * 68 + 14, r.retos && 75, r.final && 45].filter(Boolean);
   return Math.max(1, Math.round((t.reduce((a, b) => a + b, 0) + (r.ruleta ? (k > 1 ? 36 : 18) * Math.max(0, t.length - 1) + 25 : 0)) / 60));
 }
 const chapa = (t, c) => `<span class="chapa" style="background:${c}">${esc(t)}</span>`;
@@ -144,16 +156,29 @@ function anguloRueda() {
 }
 const conRueda = (d, h) => { m.innerHTML = `<div style="flex:1;display:flex;align-items:center;justify-content:center;gap:calc(var(--u)*5);min-height:0">${ruedaSVG(d.segs, anguloRueda())}<div style="width:calc(var(--u)*42);display:grid;gap:.6em;font-size:calc(var(--u)*2.6)">${h}</div></div>`; };
 const PATATA = `<svg class="papa" viewBox="0 0 120 120" aria-hidden="true"><path d="M60 26C62 14 74 16 76 6" fill="none" stroke="#17130F" stroke-width="5" stroke-linecap="round"/><path d="M76 -4l4 7 8-1-5 7 4 7-8-2-6 5 0-8-7-4 8-3z" fill="#E4312B"/><path d="M24 78C14 52 34 24 62 25c30 1 44 28 37 53-6 22-24 34-44 32-15-1-26-14-31-32z" fill="#B9772F" stroke="#17130F" stroke-width="5"/><g fill="#7F4C17"><circle cx="40" cy="92" r="3"/><circle cx="82" cy="88" r="4"/><circle cx="72" cy="38" r="3"/></g><g fill="#17130F"><circle cx="49" cy="61" r="5"/><circle cx="76" cy="61" r="5"/><path d="M52 84c4-9 17-9 21 0z"/></g></svg>`;
+const lienzo = Lienzo();
+ganchos.trazo = e => e ? lienzo.aplica(e) : lienzo.limpia();
+const conLienzo = h => { m.innerHTML = `<div class="dibujo"><div class="marco"></div><div class="lado">${h}</div></div>`; m.querySelector('.marco').append(lienzo.canvas); };
 const P = {
+  parejas(d) {
+    const l = [...jugadores()].sort((a, b) => (b.v || 0) - (a.v || 0) || a.ms - b.ms), cols = l.length > 20 ? 4 : l.length > 10 ? 3 : l.length > 5 ? 2 : 1;
+    m.innerHTML = `<h2>Encontrad las ${d.pares} parejas</h2><div class="avance" style="grid-template-columns:repeat(${cols},minmax(0,1fr))">${l.map(p => `<div style="--c:${ent(p).color}"><i style="width:${100 * (p.v || 0) / d.pares}%"></i><span>${esc(p.nombre)}</span><b class="num">${p.v || 0}</b></div>`).join('')}</div>`;
+  },
+  dibElige(d) { centro(`<h2>Dibuja</h2><p class="linea" style="font-size:calc(var(--u)*6)">${chapa(d.quien, d.color)}</p><p class="sub">Está eligiendo palabra. Los demás, preparad el teclado.</p>`); },
+  dibujo(d) {
+    const ok = jugadores().filter(p => p.r).sort((a, b) => a.r.rt - b.r.rt);
+    conLienzo(`<p class="linea">Dibuja ${chapa(d.quien, d.color)}</p><p class="pista">${esc(d.pista)}</p><div class="aciertan">${ok.slice(0, 14).map(p => chapa(p.nombre, ent(p).color)).join('')}${ok.length > 14 ? `<span>y ${ok.length - 14} más</span>` : ''}</div><div class="dicen">${J.dib.intentos.map(x => `<p>${esc(x.p.nombre)}: ${esc(x.txt)}</p>`).join('')}</div>`);
+  },
+  dibRes(d) { conLienzo(`<p class="sub">Era</p><h1 style="font-size:calc(var(--u)*5.5);overflow-wrap:anywhere">${esc(d.palabra)}</h1><p class="linea">Dibujo de ${chapa(d.quien, d.color)}</p><p class="sub">${d.podio.length ? d.podio.map((x, i) => `<b>${i + 1}.º</b> ${esc(x)}`).join('<br>') : 'Nadie lo ha adivinado'}</p>`); },
   ruleta(d) { conRueda(d, `<h2>Lanza</h2><p class="linea">${chapa(d.quien, d.color)}</p><p>${esc(d.motivo[0].toUpperCase() + d.motivo.slice(1))}. Pulsa en tu móvil.</p>`); },
   giro(d) { conRueda(d, `<h2>Girando…</h2><p class="linea">${chapa(d.quien, d.color)}</p>`); },
   giroRes(d) { conRueda(d, `<h1>${d.bueno ? '¡Premio!' : '¡Castigo!'}</h1><p class="linea">${esc(d.texto)}</p>`); },
   config() {
     const r = cfg.rondas, sino = (k, t) => `<button data-r="${k}" aria-pressed="${r[k]}">${t}</button>`;
     m.innerHTML = `<div id="cfg">
-    <fieldset><legend>Número de jugadores</legend><div class="paso"><button data-n="-1" aria-label="Menos">−</button><span class="num">${cfg.jugadores}</span><button data-n="1" aria-label="Más">+</button><input type="range" id="cuantos" min="1" max="40" value="${cfg.jugadores}" aria-label="Número de jugadores"></div>${cfg.jugadores < 3 ? `<p class="nota">${cfg.jugadores === 1 ? 'En solitario no hay Ataque ni La mayoría, y la Patata es contrarreloj.' : 'La mayoría necesita al menos 3 jugadores.'}</p>` : ''}</fieldset>
+    <fieldset><legend>Número de jugadores</legend><div class="paso"><button data-n="-1" aria-label="Menos">−</button><span class="num">${cfg.jugadores}</span><button data-n="1" aria-label="Más">+</button><input type="range" id="cuantos" min="1" max="40" value="${cfg.jugadores}" aria-label="Número de jugadores"></div>${cfg.jugadores < 3 ? `<p class="nota">${cfg.jugadores === 1 ? 'En solitario no hay Ataque, Dibujo ni La mayoría, y la Patata es contrarreloj.' : 'La mayoría necesita al menos 3 jugadores.'}</p>` : ''}</fieldset>
     <fieldset ${cfg.jugadores === 1 ? 'hidden' : ''}><legend>Modo</legend>${seg('modo', [['equipos', 'Por equipos'], ['individual', 'Individual']], cfg.modo)}${cfg.modo === 'equipos' ? `<div style="margin-top:.8em">${seg('equipos', [2, 3, 4, 5, 6, 7, 8].filter(x => x <= cfg.jugadores).map(x => [x, x]), cfg.equipos)}</div><p class="nota">${cfg.equipos} equipos de ${Math.floor(cfg.jugadores / cfg.equipos)}${cfg.jugadores % cfg.equipos ? ' o ' + Math.ceil(cfg.jugadores / cfg.equipos) : ''}</p>` : ''}</fieldset>
-    <fieldset><legend>Rondas</legend><div class="seg">${sino('todos', 'Todos a una')}${sino('pulsador', 'Pulsador')}${sino('mayoria', 'La mayoría')}${sino('ataque', 'Ataque')}${sino('patata', 'Patata caliente')}${sino('retos', 'Retos')}${sino('final', 'Apuesta final')}${sino('musica', 'Musical')}${sino('ruleta', 'Ruleta')}</div>
+    <fieldset><legend>Rondas</legend><div class="seg">${sino('todos', 'Todos a una')}${sino('pulsador', 'Pulsador')}${sino('parejas', 'Parejas')}${sino('mayoria', 'La mayoría')}${sino('ataque', 'Ataque')}${sino('dibujo', 'Dibujo')}${sino('patata', 'Patata caliente')}${sino('retos', 'Retos')}${sino('final', 'Apuesta final')}${sino('musica', 'Musical')}${sino('ruleta', 'Ruleta')}</div>
       ${r.musica ? `<p class="nota">${J.canciones.length < 4 ? `Para la ronda musical elige al menos 4 canciones de este ${aparato}.` : J.canciones.length + ' canciones listas.'} <button id="can" class="claro" style="padding:.3em .8em">Elegir canciones</button></p>` : ''}</fieldset>
     <fieldset><legend>Duración</legend>${seg('duracion', [['corta', 'Corta'], ['normal', 'Normal'], ['larga', 'Larga']], cfg.duracion)}<p class="nota">Unos ${minutos()} minutos, ${DURACION[cfg.duracion]} preguntas por ronda</p>
       <div style="margin-top:.8em">${seg('voz', [[true, 'Con voz'], [false, 'Sin voz']], cfg.voz)}</div></fieldset></div>
@@ -184,7 +209,7 @@ const P = {
   ataqueRes(d) { centro(d.lineas.map(l => `<p class="linea">${chapa(l.de, l.color)} ${l.arma === 'robar' ? `roba ${l.n} puntos a ${chapa(l.a, l.rival.color)}` : l.arma === 'congelar' ? `congela a ${chapa(l.a, l.rival.color)}` : 'dobla su próxima pregunta'}</p>`).join('')); },
   reto(d) { centro(d.tipo === 'toques' ? '<h1>¡Tocad!</h1><p class="sub">Todo lo rápido que podáis</p>' : d.tipo === 'crono' ? '<h1>7,00 s</h1><p class="sub">Para tu cronómetro en 7 segundos exactos</p>' : d.verde ? '<h1>¡Verde!</h1>' : '<h1>Espera…</h1>'); },
   retoRes(d) {
-    const v = p => valorReto(d.tipo, p.v);
+    const v = p => valorReto(d.tipo, p.v, p);
     centro(`<h2>${esc(d.titulo)}</h2>${d.orden.slice(0, 5).map((p, i) => `<p class="linea">${i + 1}. ${chapa(p.nombre, ent(p).color)} ${v(p)}</p>`).join('') || '<p class="sub">Nadie ha puntuado</p>'}`);
   },
   marcador(d) { m.innerHTML = `<h2>Clasificación</h2>${ranking(d.lista, true)}`; },

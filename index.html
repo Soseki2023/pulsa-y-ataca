@@ -35,11 +35,13 @@ input{width:100%;padding:15px;font-size:20px;border:3px solid var(--tinta);borde
 .sel2{outline:5px solid var(--azul);outline-offset:2px}
 .zona{flex:1;width:100%;border-radius:24px;background:var(--rojo);color:#fff;font-family:Titulo,Impact;font-size:40px;touch-action:none}
 .zona.verde{background:var(--verde)}
+.ops.tres{grid-template-rows:repeat(3,minmax(64px,1fr))}
+body.quema{background:#FF8A1F}
 #aviso{position:fixed;inset:auto 0 0;background:var(--tinta);color:var(--papel);padding:12px 16px max(12px,env(safe-area-inset-bottom));text-align:center}
 </style></head><body>
 <div id="app"><header id="cab" hidden></header><div id="barra" hidden><i></i></div><main id="m"></main></div>
 <div id="aviso" role="status" hidden></div>
-<script src="lib/mqtt.min.js"></script><script src="lib/peerjs.min.js"></script><script src="red.js?v=6"></script>
+<script src="lib/mqtt.min.js"></script><script src="lib/peerjs.min.js"></script><script src="red.js?v=7"></script>
 <script>
 const $ = id => document.getElementById(id), m = $('m');
 const guarda = (k, v) => { try { v === undefined ? 0 : localStorage.setItem(k, v); return localStorage.getItem(k); } catch { return v ?? null; } };
@@ -85,7 +87,7 @@ function recibir(n) {
   if (n.f === 'fuera') { e = null; return cli.latir(); }
   if (e && n.k < e.k && n.k > 1) return;
   const previa = e; e = n; llegada = performance.now();
-  const clave = x => x && [x.f, x.n, x.it, x.titulo, x.tipo, x.verde, x.paso].join('|');
+  const clave = x => x && [x.f, x.n, x.it, x.titulo, x.tipo, x.verde, x.paso, x.nq].join('|');
   const nueva = clave(previa) !== clave(n);
   if (nueva) { dibujada = performance.now(); arma = 'robar'; toques = 0; }
   $('cab').hidden = false;
@@ -93,6 +95,7 @@ function recibir(n) {
   $('barra').hidden = !n.dur;
   if (n.pausa) aviso('Partida en pausa');
   if (!nueva && n.f === 'reto' && n.tipo === 'toques') return;
+  document.body.classList.toggle('quema', n.f === 'patata' && n.nq != null);
   pinta(n, nueva);
 }
 const rt = () => performance.now() - dibujada;
@@ -109,8 +112,19 @@ function pinta(n, nueva) {
     pregunta() { opciones(n.r, []); },
     solucion() {
       if (n.gana > 0) { centro(`<h1>¡Bien!</h1><p class="num grande">+${n.gana}</p>${n.pos ? `<p>${n.pos}.º en acertar</p>` : ''}`); if (nueva) vibra([40, 40, 40]); }
-      else centro(`<h1>${n.bien === true ? '¡Bien!' : n.bien === false ? 'Fallaste' : n.gana < 0 ? 'Fallaste' : 'Solución'}</h1>${n.gana < 0 ? `<p class="num grande">${n.gana}</p>` : ''}<p>${esc(n.buena)}</p>`);
+      else centro(`<h1>${n.bien === true ? '¡Bien!' : n.bien === false ? (n.mayoria ? 'En minoría' : 'Fallaste') : n.gana < 0 ? 'Fallaste' : 'Solución'}</h1>${n.gana < 0 ? `<p class="num grande">${n.gana}</p>` : ''}<p>${n.mayoria && n.buena ? 'La mayoría dice: ' : ''}${esc(n.buena)}</p>`);
     },
+    patata() {
+      if (n.pum) { centro('<h1>¡Pum!</h1><p>Te ha explotado la patata.</p>'); if (nueva) vibra(600); return; }
+      if (n.nq == null) return centro(`<h2>No tienes la patata</h2><p>Atento, que puede llegarte.${n.pases ? ` Llevas ${n.pases} ${n.pases === 1 ? 'pase' : 'pases'}.` : ''}</p>`);
+      if (!nueva) return;
+      vibra(n.fallo ? 200 : [120, 60, 120]);
+      m.className = ''; m.innerHTML = `<h2>${n.fallo ? '¡Fallaste! Otra' : '¡Tienes la patata!'}</h2><p class="enun">${esc(n.texto)}</p><div class="ops tres">${n.ops.map((o, i) => `<button class="op${i}">${'ABC'[i]}. ${esc(o)}</button>`).join('')}</div>`;
+      const bs = [...m.querySelectorAll('.ops button')], nq = n.nq; let ya = false;
+      if (n.fallo) { bs.forEach(b => { b.disabled = true; b.style.opacity = .35; }); setTimeout(() => bs.forEach(b => { b.disabled = false; b.style.opacity = ''; }), 1500); }
+      bs.forEach((b, i) => { b.onclick = () => { if (ya || e.pausa) return; ya = true; vibra(30); bs.forEach((x, j) => x.classList.add(i === j ? 'sel' : 'no')); manda({ t: 'patata', v: i, nq }); }; });
+    },
+    patataRes() { centro(`<h1>${n.pum ? '¡Quemado!' : n.pases ? 'Te has librado' : 'No te ha tocado'}</h1>${n.gana ? `<p class="num grande">${n.gana > 0 ? '+' : ''}${n.gana}</p>` : ''}<p>${n.pases} ${n.pases === 1 ? 'pase' : 'pases'}</p>`); },
     pulsa() {
       if (n.paso === 'hecho') return centro('<h1>Enviada</h1><p>A ver si aciertas.</p>');
       if (n.paso === 'elige') {
@@ -158,7 +172,7 @@ function pinta(n, nueva) {
 }
 function opciones(r, malas) {
   m.className = '';
-  m.innerHTML = `<p class="enun">${esc(e.texto)}${e.doble ? ' <u>Vale doble</u>' : ''}</p><div class="ops">${e.ops.map((o, i) => `<button class="op${i} ${r === i ? 'sel' : r != null || malas.includes(i) ? 'no' : ''}" data-i="${i}">${'ABCD'[i]}. ${esc(o)}</button>`).join('')}</div>`;
+  m.innerHTML = `<p class="enun">${esc(e.texto)}${e.doble ? ' <u>Vale doble</u>' : ''}${e.mayoria ? '<br><small>¿Qué dirá la mayoría?</small>' : ''}</p><div class="ops">${e.ops.map((o, i) => `<button class="op${i} ${r === i ? 'sel' : r != null || malas.includes(i) ? 'no' : ''}" data-i="${i}">${'ABCD'[i]}. ${esc(o)}</button>`).join('')}</div>`;
   const bs = [...m.querySelectorAll('.ops button')];
   const falta = (e.hielo || 0) - rt();
   if (falta > 0 && r == null) {

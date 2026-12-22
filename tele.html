@@ -25,8 +25,12 @@ h1{font-size:calc(var(--u)*7)}h2{font-size:calc(var(--u)*3.6)}
 button{padding:.7em 1.3em;border-radius:.7em;background:var(--tinta);color:var(--papel)}
 button.claro{background:transparent;color:var(--tinta);box-shadow:inset 0 0 0 3px var(--tinta)}
 button:disabled{opacity:.4;cursor:default}
-#cfg{display:grid;grid-template-columns:1fr 1fr;gap:calc(var(--u)*2) calc(var(--u)*4);align-content:center;flex:1}
+#cfg{display:grid;grid-template-columns:1fr 1fr;gap:calc(var(--u)*1.8) calc(var(--u)*4);align-content:center;flex:1;min-height:0}
 #cfg fieldset{border:0;padding:0;min-width:0}#cfg legend{font-weight:800;margin-bottom:.5em;font-size:1.15em}
+body[data-fase=config] #barra{display:none}
+body[data-fase=config] #t{grid-template-rows:auto 1fr}
+body[data-fase=config]{font-size:calc(var(--u)*1.55)}
+#cfg button{padding:.5em 1.1em}
 .seg{display:flex;flex-wrap:wrap;gap:.5em}.seg button[aria-pressed=false]{background:var(--papel);color:var(--tinta)}
 .paso{display:flex;align-items:center;gap:.6em}.paso .num{font-size:calc(var(--u)*5);min-width:1.7em;text-align:center}
 .nota{font-size:.9em;margin-top:.5em}
@@ -45,21 +49,26 @@ button:disabled{opacity:.4;cursor:default}
 .chapa{color:#fff;padding:.1em .5em;border-radius:.4em}
 #pausa{position:fixed;inset:0;background:#17130fd9;color:var(--sol);display:grid;place-content:center;text-align:center}
 .pulsan{display:flex;flex-wrap:wrap;gap:.5em;justify-content:center;align-content:center;font-size:calc(var(--u)*2.4);font-weight:750;min-height:calc(var(--u)*13)}
+.patatas{flex:1;display:flex;flex-wrap:wrap;justify-content:center;align-content:center;gap:calc(var(--u)*3) calc(var(--u)*4);text-align:center}
+.patatas>div{width:calc(var(--u)*26);display:grid;gap:.5em;justify-items:center;align-content:center;min-height:calc(var(--u)*20)}
+.papa{width:calc(var(--u)*14);overflow:visible;animation:tiembla .18s infinite alternate}
+@keyframes tiembla{from{transform:rotate(-5deg)}to{transform:rotate(5deg)}}
+.pum .num{color:#A3201B}
 .vacio{color:#17130fb0}
 </style></head><body>
 <div id="t"><div id="sup"></div><div id="barra"><i></i></div><main id="m"></main></div>
 <div id="pausa" hidden><h1>Pausa</h1><p>Pulsa espacio para seguir</p></div>
 <audio id="son"></audio><input type="file" id="mp3" accept="audio/*" multiple hidden>
-<script src="lib/mqtt.min.js"></script><script src="lib/qrcode.js"></script><script src="lib/peerjs.min.js"></script><script src="red.js?v=6"></script><script src="juego.js?v=6"></script>
+<script src="lib/mqtt.min.js"></script><script src="lib/qrcode.js"></script><script src="lib/peerjs.min.js"></script><script src="red.js?v=7"></script><script src="juego.js?v=7"></script>
 <script>
 const $ = i => document.getElementById(i), m = $('m'), son = $('son');
 let cli, codigo = '', estado = 'espera', faseVista = 0, cuentaAtras = 0;
-const casa = new URL('./', location.href), enlace = () => { const u = new URL(casa); u.searchParams.set('s', codigo); u.searchParams.set('v', 6); if (Red.propio) u.searchParams.set('broker', Red.propio); if (Red.peerPropio) u.searchParams.set('peer', Red.peerPropio); return u.href; };
+const casa = new URL('./', location.href), enlace = () => { const u = new URL(casa); u.searchParams.set('s', codigo); u.searchParams.set('v', 7); if (Red.propio) u.searchParams.set('broker', Red.propio); if (Red.peerPropio) u.searchParams.set('peer', Red.peerPropio); return u.href; };
 
 /* --- sonido y voz --- */
 let ac;
 const nota = (f, t, d, tipo = 'square', v = .12) => { const o = ac.createOscillator(), g = ac.createGain(), s = ac.currentTime + t; o.type = tipo; o.frequency.value = f; g.gain.setValueAtTime(v, s); g.gain.exponentialRampToValueAtTime(.001, s + d); o.connect(g).connect(ac.destination); o.start(s); o.stop(s + d); };
-const SON = { entra: [[660, 0, .1], [880, .08, .12]], ronda: [[392, 0, .15], [523, .13, .15], [659, .26, .15], [784, .39, .4]], bien: [[523, 0, .12], [659, .1, .12], [1047, .2, .35]], mal: [[196, 0, .25], [147, .2, .5]], pulsador: [[220, 0, .4], [233, 0, .4]], ataque: [[880, 0, .1], [440, .1, .1], [880, .2, .1], [440, .3, .3]], verde: [[988, 0, .3]], tic: [[1200, 0, .03]], final: [[523, 0, .2], [523, .2, .1], [523, .3, .1], [698, .4, .3], [880, .7, .3], [1047, 1, .8]] };
+const SON = { entra: [[660, 0, .1], [880, .08, .12]], ronda: [[392, 0, .15], [523, .13, .15], [659, .26, .15], [784, .39, .4]], bien: [[523, 0, .12], [659, .1, .12], [1047, .2, .35]], mal: [[196, 0, .25], [147, .2, .5]], pulsador: [[220, 0, .4], [233, 0, .4]], ataque: [[880, 0, .1], [440, .1, .1], [880, .2, .1], [440, .3, .3]], verde: [[988, 0, .3]], tic: [[1200, 0, .03]], pasa: [[520, 0, .06], [780, .06, .08]], pum: [[110, 0, .5], [70, .05, .7], [55, .1, .9]], final: [[523, 0, .2], [523, .2, .1], [523, .3, .1], [698, .4, .3], [880, .7, .3], [1047, 1, .8]] };
 ganchos.sonido = n => { if (ac) SON[n]?.forEach(a => nota(...a)); };
 ganchos.voz = t => {
   if (!window.speechSynthesis) return; speechSynthesis.cancel(); if (!t || !cfg.voz) return;
@@ -74,7 +83,7 @@ ganchos.musica = (q, c) => {
 ganchos.enviar = (id, o) => cli?.enviar(id, o);
 
 /* --- preguntas --- */
-function leerCSV(t) {
+function leerCSV(t, crudo) {
   const filas = []; let f = [], c = '', q = false; t = t.replace(/^\uFEFF/, '');
   const sep = (t.split('\n')[0].match(/;/g) || []).length ? ';' : ',';
   for (let i = 0; i < t.length; i++) { const x = t[i];
@@ -82,16 +91,22 @@ function leerCSV(t) {
     else if (x === '"' && !c) q = true; else if (x === sep) { f.push(c); c = ''; }
     else if (x === '\n') { f.push(c); filas.push(f); f = []; c = ''; } else if (x !== '\r') c += x; }
   if (c || f.length) { f.push(c); filas.push(f); }
-  return filas.slice(1).map(r => r.map(x => x.trim())).filter(r => r[1] && r[2] && r[3]).map(r => ({ cat: r[0] || 'General', p: r[1], ok: r[2], mal: r.slice(3, 6).filter(Boolean) }));
+  const limpias = filas.slice(1).map(r => r.map(x => x.trim()));
+  return crudo ? limpias : limpias.filter(r => r[1] && r[2] && r[3]).map(r => ({ cat: r[0] || 'General', p: r[1], ok: r[2], mal: r.slice(3, 6).filter(Boolean) }));
 }
-async function cargarPreguntas() {
-  const b = await (await fetch('preguntas.csv', { cache: 'no-cache' })).arrayBuffer(); let t;
+async function leerArchivo(nombre) {
+  const b = await (await fetch(nombre, { cache: 'no-cache' })).arrayBuffer(); let t;
   try { t = new TextDecoder('utf-8', { fatal: true }).decode(b); } catch { t = new TextDecoder('windows-1252').decode(b); }  // Excel antiguo
-  J.banco = leerCSV(t);
+  return t;
+}
+async function cargarTodo() {
+  J.banco = leerCSV(await leerArchivo('preguntas.csv'));
+  const quita = leerCSV(await leerArchivo('mayoria.csv'), true);
+  J.opiniones = quita.map(r => ({ p: r[0], ops: r.slice(1, 5).filter(Boolean) })).filter(q => q.p && q.ops.length > 1);
 }
 /* --- pantallas --- */
 const seg = (k, ops, v) => `<div class="seg">${ops.map(([x, t]) => `<button data-k="${k}" data-v="${x}" aria-pressed="${String(x) === String(v)}">${t}</button>`).join('')}</div>`;
-function minutos() { const n = DURACION[cfg.duracion], r = cfg.rondas; return Math.max(1, Math.round((r.todos * (n * 17 + 14) + r.pulsador * (n * 25 + 16) + (r.musica && J.canciones.length >= 4) * (n * 17 + 14) + r.ataque * (n * 31 + 14) + r.retos * 75 + r.final * 45 + r.ruleta * 36 * Math.max(0, r.todos + r.pulsador + (r.musica && J.canciones.length >= 4) + r.ataque + r.retos + r.final - 1) + r.ruleta * 25) / 60)); }
+function minutos() { const n = DURACION[cfg.duracion], r = cfg.rondas; return Math.max(1, Math.round((r.todos * (n * 17 + 14) + r.pulsador * (n * 25 + 16) + (r.musica && J.canciones.length >= 4) * (n * 17 + 14) + r.ataque * (n * 31 + 14) + r.mayoria * (Math.ceil(n * .7) * 17 + 14) + r.patata * (PATATAS[cfg.duracion] * 42 + 14) + r.retos * 75 + r.final * 45 + r.ruleta * 36 * Math.max(0, r.todos + r.pulsador + r.mayoria + r.patata + (r.musica && J.canciones.length >= 4) + r.ataque + r.retos + r.final - 1) + r.ruleta * 25) / 60)); }
 const chapa = (t, c) => `<span class="chapa" style="background:${c}">${esc(t)}</span>`;
 const opsHtml = (d, fn) => `<div class="ops">${d.ops.map((o, i) => `<div class="op${i} ${fn(i)}"><span>${'ABCD'[i]}. ${esc(o)}</span>${d.cuenta ? `<span class="num">${d.cuenta[i]}</span>` : ''}</div>`).join('')}</div>`;
 function ranking(lista, dif) {
@@ -107,6 +122,7 @@ function rueda(d) {
   return `<svg viewBox="-108 -114 216 222" style="height:calc(var(--u)*41);flex:none" role="img" aria-label="Ruleta"><circle r="105" fill="#17130F"/><g id="rueda" transform="rotate(${anguloRueda()})">${d.segs.map((s, i) => `<g transform="rotate(${i * 360 / n})"><path d="M0 0L${-x} ${y}A100 100 0 0 1 ${x} ${y}Z" fill="${s.id === 'bancarrota' ? '#17130F' : s.b ? '#118A4E' : i % 3 === 1 ? '#E4312B' : '#A3201B'}" stroke="#17130F" stroke-width="2"/><text transform="translate(0 -93) rotate(90)" dominant-baseline="central" fill="#fff" font-size="${s.t.length > 11 ? 10 : s.t.length > 7 ? 11 : 14}" font-weight="800">${esc(s.t)}</text></g>`).join('')}</g><circle r="15" fill="#FFF8E1" stroke="#17130F" stroke-width="4"/><path d="M-9 -113H9L0 -98Z" fill="#FFF8E1" stroke="#17130F" stroke-width="3" stroke-linejoin="round"/></svg>`;
 }
 const conRueda = (d, h) => { m.innerHTML = `<div style="flex:1;display:flex;align-items:center;justify-content:center;gap:calc(var(--u)*5);min-height:0">${rueda(d)}<div style="width:calc(var(--u)*42);display:grid;gap:.6em;font-size:calc(var(--u)*2.6)">${h}</div></div>`; };
+const PATATA = `<svg class="papa" viewBox="0 0 120 120" aria-hidden="true"><path d="M60 26C62 14 74 16 76 6" fill="none" stroke="#17130F" stroke-width="5" stroke-linecap="round"/><path d="M76 -4l4 7 8-1-5 7 4 7-8-2-6 5 0-8-7-4 8-3z" fill="#E4312B"/><path d="M24 78C14 52 34 24 62 25c30 1 44 28 37 53-6 22-24 34-44 32-15-1-26-14-31-32z" fill="#B9772F" stroke="#17130F" stroke-width="5"/><g fill="#7F4C17"><circle cx="40" cy="92" r="3"/><circle cx="82" cy="88" r="4"/><circle cx="72" cy="38" r="3"/></g><g fill="#17130F"><circle cx="49" cy="61" r="5"/><circle cx="76" cy="61" r="5"/><path d="M52 84c4-9 17-9 21 0z"/></g></svg>`;
 const P = {
   ruleta(d) { conRueda(d, `<h2>Lanza</h2><p class="linea">${chapa(d.quien, d.color)}</p><p>${esc(d.motivo[0].toUpperCase() + d.motivo.slice(1))}. Pulsa en tu móvil.</p>`); },
   giro(d) { conRueda(d, `<h2>Girando…</h2><p class="linea">${chapa(d.quien, d.color)}</p>`); },
@@ -116,7 +132,7 @@ const P = {
     m.innerHTML = `<div id="cfg">
     <fieldset><legend>Número de jugadores</legend><div class="paso"><button data-n="-1" aria-label="Menos">−</button><span class="num">${cfg.jugadores}</span><button data-n="1" aria-label="Más">+</button></div></fieldset>
     <fieldset><legend>Modo</legend>${seg('modo', [['equipos', 'Por equipos'], ['individual', 'Individual']], cfg.modo)}${cfg.modo === 'equipos' ? `<div style="margin-top:.8em">${seg('equipos', [2, 3, 4, 5, 6, 7, 8].map(x => [x, x]), cfg.equipos)}</div><p class="nota">${cfg.equipos} equipos de ${Math.floor(cfg.jugadores / cfg.equipos)}${cfg.jugadores % cfg.equipos ? ' o ' + Math.ceil(cfg.jugadores / cfg.equipos) : ''}</p>` : ''}</fieldset>
-    <fieldset><legend>Rondas</legend><div class="seg">${sino('todos', 'Todos a una')}${sino('pulsador', 'Pulsador')}${sino('ataque', 'Ataque')}${sino('retos', 'Retos')}${sino('final', 'Apuesta final')}${sino('musica', 'Musical')}${sino('ruleta', 'Ruleta')}</div>
+    <fieldset><legend>Rondas</legend><div class="seg">${sino('todos', 'Todos a una')}${sino('pulsador', 'Pulsador')}${sino('mayoria', 'La mayoría')}${sino('ataque', 'Ataque')}${sino('patata', 'Patata caliente')}${sino('retos', 'Retos')}${sino('final', 'Apuesta final')}${sino('musica', 'Musical')}${sino('ruleta', 'Ruleta')}</div>
       ${r.musica ? `<p class="nota">${J.canciones.length < 4 ? 'Para la ronda musical elige al menos 4 canciones de este ordenador.' : J.canciones.length + ' canciones listas.'} <button id="can" class="claro" style="padding:.3em .8em">Elegir canciones</button></p>` : ''}</fieldset>
     <fieldset><legend>Duración</legend>${seg('duracion', [['corta', 'Corta'], ['normal', 'Normal'], ['larga', 'Larga']], cfg.duracion)}<p class="nota">Unos ${minutos()} minutos, ${DURACION[cfg.duracion]} preguntas por ronda</p>
       <div style="margin-top:.8em">${seg('voz', [[true, 'Con voz'], [false, 'Sin voz']], cfg.voz)}</div></fieldset></div>
@@ -131,12 +147,17 @@ const P = {
     <div style="display:flex;gap:1em;align-items:center"><button id="ya" style="font-size:1.4em" ${l.length ? '' : 'disabled'}>Empezar</button><button id="atras" class="claro">Cambiar ajustes</button><span role="status">${cuentaAtras ? `Estáis todos. Empieza en ${cuentaAtras}` : ''}</span></div></div></div>`;
   },
   intro(d) { centro(`<h1>${esc(d.titulo)}</h1><p class="sub">${esc(d.texto)}</p>`); },
-  pregunta(d) { m.innerHTML = `<div class="enun">${esc(d.texto)}</div>${opsHtml(d, () => '')}<p class="pie">${activos().filter(p => p.r).length} de ${activos().length} han respondido</p>`; },
-  solucion(d) { m.innerHTML = `<div class="enun">${esc(d.texto)}</div>${opsHtml(d, i => i === d.ok ? 'si' : 'no')}<p class="pie">${d.podio.length ? d.podio.map((x, i) => `<b>${i + 1}.º</b> ${esc(x)}`).join(' &nbsp; ') : 'Nadie ha acertado'}</p>`; },
+  pregunta(d) { m.innerHTML = `<div class="enun">${esc(d.texto)}</div>${opsHtml(d, () => '')}<p class="pie">${d.mayoria ? '<b>¿Qué dirá la mayoría?</b> · ' : ''}${activos().filter(p => p.r).length} de ${activos().length} han respondido</p>`; },
+  solucion(d) { m.innerHTML = `<div class="enun">${esc(d.texto)}</div>${opsHtml(d, i => buena(d, i) ? 'si' : 'no')}<p class="pie">${d.podio.length ? d.podio.map((x, i) => `<b>${i + 1}.º</b> ${esc(x)}`).join(' &nbsp; ') : d.mayoria ? 'Nadie ha respondido' : 'Nadie ha acertado'}</p>`; },
   pulsa(d) {
     const l = jugadores().filter(p => p.bt != null).sort((a, b) => a.bt - b.bt);
     m.innerHTML = `<div class="enun">${esc(d.texto)}</div><div class="pulsan">${l.slice(0, 12).map(p => chapa(p.nombre, ent(p).color)).join('')}${l.length > 12 ? `<span>y ${l.length - 12} más</span>` : ''}</div><p class="pie"><b>${l.length ? `Han pulsado ${l.length} de ${activos().length}` : '¿Quién pulsa primero?'}</b></p>`;
   },
+  patata() {
+    const l = J.patatas;
+    m.innerHTML = `<div class="patatas">${l.map(x => `<div class="${x.pum ? 'pum' : ''}">${x.pum ? '<p class="num" style="font-size:2.4em">¡Pum!</p>' : PATATA}<p class="linea">${chapa(x.p.nombre, ent(x.p).color)}</p>${l.length < 3 && !x.pum ? `<p>${esc(x.q.texto)}</p>` : ''}</div>`).join('')}</div>`;
+  },
+  patataRes(d) { centro(`<h1>¡Quemados!</h1><p class="linea" style="line-height:1.7">${d.quemados.map(p => chapa(p.nombre, ent(p).color)).join(' ')}</p>${d.top.length ? `<p class="sub">Más pases: ${d.top.map(p => `${esc(p.nombre)} (${p.pases})`).join(', ')}</p>` : ''}`); },
   ataque() { centro(`<h1>¡Al ataque!</h1>${J.ataques.map(a => `<p class="linea">${chapa(a.p.nombre, ent(a.p).color)} ${a.hecho ? 'ha elegido' : 'elige víctima…'}</p>`).join('')}`); },
   ataqueRes(d) { centro(d.lineas.map(l => `<p class="linea">${chapa(l.de, l.color)} ${l.arma === 'robar' ? `roba ${l.n} puntos a ${chapa(l.a, l.rival.color)}` : l.arma === 'congelar' ? `congela a ${chapa(l.a, l.rival.color)}` : 'dobla su próxima pregunta'}</p>`).join('')); },
   reto(d) { centro(d.tipo === 'toques' ? '<h1>¡Tocad!</h1><p class="sub">Todo lo rápido que podáis</p>' : d.tipo === 'crono' ? '<h1>7,00 s</h1><p class="sub">Para tu cronómetro en 7 segundos exactos</p>' : d.verde ? '<h1>¡Verde!</h1>' : '<h1>Espera…</h1>'); },
@@ -158,6 +179,7 @@ function pintar() {
   if (sel) m.querySelector(sel)?.focus();
   const d = J.d;
   $('sup').innerHTML = J.fase === 'config' ? '<span class="num" style="font-size:2em">Pulsa y Ataca</span>' : `<span class="num">${esc(J.ronda?.nombre || 'Pulsa y Ataca')}${d.total > 1 ? ` · ${d.n} de ${d.total}` : ''}</span><span>${d.cat && J.fase !== 'apuesta' ? esc(d.cat) + ' · ' : ''}Sala <b>${codigo}</b>${cli && !cli.vias ? ' · Sin conexión, reintentando' : ''}</span>`;
+  document.body.dataset.fase = J.fase;
   $('barra').style.visibility = J.dur ? 'visible' : 'hidden'; $('pausa').hidden = !J.pausa;
 }
 ganchos.cambio = pintar;
@@ -204,7 +226,7 @@ setInterval(() => {  // presencia y cuenta atrás de la sala
 (async () => {
   try { const g = JSON.parse(localStorage.getItem('pya_cfg')); if (g) Object.assign(cfg, g, { rondas: { ...cfg.rondas, ...g.rondas } }); } catch {}
   pintar();
-  await cargarPreguntas().catch(console.error); pintar();
+  await cargarTodo().catch(console.error); pintar();
   try { codigo = sessionStorage.getItem('pya_sala2') || ''; } catch {}
   if (!/^[A-Z]{6}$/.test(codigo)) codigo = Red.azar(6);
   try { sessionStorage.setItem('pya_sala2', codigo); } catch {}

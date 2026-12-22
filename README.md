@@ -22,6 +22,10 @@ Durante la partida: **espacio** pausa y **Escape** la termina. No recargues la p
 
 En todas las rondas de preguntas puntúan todos los que aciertan, según el orden: 200 el primero, y baja puesto a puesto hasta 50. En el pulsador cuenta el orden al pulsar y fallar resta 50. En los retos, de 300 a 50 según el puesto. Por equipos se suma la media de sus jugadores.
 
+**La mayoría:** preguntas de opinión. Solo puntúan los que eligen la respuesta más votada, según el orden. Si hay empate, valen todas las empatadas.
+
+**Patata caliente:** sale una patata por cada 7 jugadores, más o menos. Quien la tiene debe acertar una pregunta rápida para pasarla. Cada pase suma 50, y si te explota pierdes 150. Fallar te bloquea 1,5 segundos y sale otra pregunta. Explotan en un momento secreto, entre 20 y 38 segundos.
+
 ## La ruleta
 
 Entre rondas hay dos tiradas: una de quien gana la ronda y otra de alguien al azar que todavía no haya lanzado. Al final de la partida lanza quien va en cabeza, y esa tirada puede cambiar el resultado. Por equipos, lanza uno de los mejores del equipo y el efecto es para todo el equipo. Si nadie pulsa en 10 segundos, gira sola. Se puede quitar en los ajustes.
@@ -43,6 +47,8 @@ Edita `preguntas.csv` con Excel o desde la web de GitHub. Una pregunta por fila,
 `Categoria;Pregunta;Correcta;Falsa1;Falsa2;Falsa3`
 
 Las respuestas se mezclan solas. En Excel, guarda como CSV.
+
+Las preguntas de La mayoría están en `mayoria.csv`, con entre 2 y 4 opciones: `Pregunta;Opcion1;Opcion2;Opcion3;Opcion4`
 
 ## Ronda musical
 

@@ -4,14 +4,15 @@ const COLORES = [
   ['Rosas', '#D6247F'], ['Naranjas', '#C65100'], ['Turquesas', '#0B7F8C'], ['Negros', '#17130F']
 ];
 const DURACION = { corta: 5, normal: 8, larga: 12 };   // preguntas por ronda
-const TIEMPO = { pregunta: 15000, solucion: 5500, pulsa: 20000, elegir: 7000, ataque: 14000, intro: 7000, marcador: 7000, apuesta: 14000, toques: 8000, crono: 13000, ruleta: 10000, giro: 5500, giroRes: 5000 };
+const TIEMPO = { pregunta: 15000, solucion: 5500, pulsa: 20000, elegir: 7000, ataque: 14000, intro: 7000, marcador: 7000, apuesta: 14000, toques: 8000, crono: 13000, ruleta: 10000, giro: 5500, giroRes: 5000, patataRes: 7500 };
+const PATATAS = { corta: 2, normal: 3, larga: 4 };      // tandas de patata caliente
 const ROBO = 150, ESPERA_HIELO = 5000, CRONO = 7000;
 
 const cfg = { jugadores: 28, modo: 'equipos', equipos: 4, duracion: 'normal', voz: true,
-  rondas: { todos: true, pulsador: true, musica: true, ataque: true, retos: true, final: true, ruleta: true } };
+  rondas: { todos: true, pulsador: true, mayoria: true, musica: true, ataque: true, patata: true, retos: true, final: true, ruleta: true } };
 const VEL = Number(new URLSearchParams(location.search).get('vel')) || 1; // solo para pruebas
 
-const J = { fase: 'config', d: {}, fin: 0, dur: 0, ronda: null, equipos: [], jug: new Map(), banco: [], usadas: new Set(), canciones: [], enJuego: false };
+const J = { fase: 'config', d: {}, fin: 0, dur: 0, ronda: null, equipos: [], jug: new Map(), banco: [], opiniones: [], usadas: new Set(), canciones: [], enJuego: false };
 const ganchos = { cambio() {}, sonido() {}, voz() {}, musica() {}, enviar() {} };
 
 /* --- reloj con pausa --- */
@@ -98,6 +99,11 @@ function recibir(m) {
     if (a && d.armas.includes(m.arma) && (m.arma === 'doble' || (rival && rival !== ent(p)))) a.hecho = { arma: m.arma, rival };
     else return;
   }
+  else if (m.t === 'patata' && J.fase === 'patata') {
+    const x = J.patatas.find(x => x.p === p && !x.pum);
+    if (!x || m.nq !== x.nq || T() < x.castigo - 300 || x.q.ops[m.v] === undefined) return;
+    if (m.v === x.q.ok) { p.pases++; pasarPatata(x); } else nuevaPreguntaPatata(x, true);
+  }
   else if (m.t === 'lanza' && J.fase === 'ruleta' && J.lanza.p === p) { J.lanza.ya = true; return; }
   else if (m.t === 'apuesta' && J.fase === 'apuesta' && [0, .25, .5, 1].includes(m.v)) p.apuesta = m.v;
   else if (m.t === 'reto' && J.fase === 'reto' && Number.isFinite(m.v)) {
@@ -116,9 +122,15 @@ function vista(p) {
   const v = { f, yo, ronda: J.ronda?.nombre, pausa: !!J.pausa };
   if (f === 'sala') Object.assign(v, { modo: cfg.modo, equipos: porEquipos() ? J.equipos.map(x => ({ nombre: x.nombre, color: x.color, n: jugadores().filter(q => q.eq === x.i).length })) : null });
   if (f === 'intro') Object.assign(v, { titulo: d.titulo, texto: d.texto });
-  if (f === 'pregunta') Object.assign(v, { n: d.n, texto: d.texto, ops: d.ops, r: p.r ? p.r.v : null, hielo: p.hielo && !p.r ? Math.max(0, (p.hielo - J.ini) / VEL) : 0, doble: !!p.doble });
-  if (f === 'solucion') Object.assign(v, { n: d.n, pos: p.pos || 0, bien: p.r ? p.r.v === d.ok : null, buena: d.ops[d.ok], gana: p.gana || 0 });
+  if (f === 'pregunta') Object.assign(v, { n: d.n, texto: d.texto, ops: d.ops, mayoria: !!d.mayoria, r: p.r ? p.r.v : null, hielo: p.hielo && !p.r ? Math.max(0, (p.hielo - J.ini) / VEL) : 0, doble: !!p.doble });
+  if (f === 'solucion') Object.assign(v, { n: d.n, pos: p.pos || 0, mayoria: !!d.mayoria, bien: p.r ? buena(d, p.r.v) : null, buena: textoBuena(d), gana: p.gana || 0 });
   if (f === 'pulsa') Object.assign(v, { n: d.n, texto: d.texto, paso: p.r ? 'hecho' : p.bt != null ? 'elige' : 'libre', ops: p.bt != null && !p.r ? J.q.ops : null, lim: TIEMPO.elegir / VEL });
+  if (f === 'patata') {
+    const x = J.patatas.find(x => x.p === p && !x.pum);
+    Object.assign(v, { n: d.n, pases: p.pases, pum: p.pum, nq: x ? x.nq : null });
+    if (x) Object.assign(v, { texto: x.q.texto, ops: x.q.ops, fallo: x.fallo });
+  }
+  if (f === 'patataRes') Object.assign(v, { n: d.n, pases: p.pases, pum: p.pum, gana: p.gana || 0 });
   if (f === 'ataque') {
     const a = J.ataques.find(x => x.p === p);
     Object.assign(v, { n: d.n, quienes: J.ataques.map(x => x.p.nombre), mio: !!a && !a.hecho, hecho: !!a?.hecho, armas: d.armas,
@@ -260,12 +272,15 @@ async function preguntaTodos(q, n, total) {
 }
 async function solucion(q, n, total, extra = {}) {
   const cuenta = q.ops.map((_, i) => jugadores().filter(p => p.r?.v === i).length);
-  ganchos.voz(`La respuesta es ${q.ops[q.ok]}.`);
+  ganchos.voz(q.mayoria ? (q.buenas.length ? `La mayoría dice: ${q.buenas.map(i => q.ops[i]).join(' y ')}.` : 'Nadie ha respondido.') : `La respuesta es ${q.ops[q.ok]}.`);
   fase('solucion', { ...q, n, total, cuenta, ...extra }, TIEMPO.solucion);
   await espera(TIEMPO.solucion); ganchos.musica('para');
 }
 // Todos los que aciertan puntúan según el orden: 200 el primero, y baja puesto a puesto hasta 50.
-const acertantes = q => jugadores().filter(p => p.r?.v === q.ok).sort((a, b) => a.r.rt - b.r.rt);
+// En «La mayoría» puede haber varias respuestas buenas (empate); en el resto, solo una.
+const buena = (q, v) => q.mayoria ? (q.buenas || []).includes(v) : v === q.ok;
+const textoBuena = q => q.mayoria ? (q.buenas || []).map(i => q.ops[i]).join(' / ') : q.ops[q.ok];
+const acertantes = q => jugadores().filter(p => p.r && buena(q, p.r.v)).sort((a, b) => a.r.rt - b.r.rt);
 const podio = q => acertantes(q).slice(0, 3).map(p => p.nombre);
 function porOrden(q) {
   const pts = new Map(), n = Math.max(2, jugadores().length);
@@ -292,6 +307,78 @@ async function rondaPulsador(lista) {
     jugadores().forEach(p => { if (p.bt != null && !pts.has(p)) pts.set(p, -50); });
     repartir(pts); ganchos.sonido(podio(q).length ? 'bien' : 'mal');
     await solucion(q, i + 1, lista.length, { podio: podio(q) });
+  }
+}
+async function rondaMayoria(n) {
+  let libres = J.opiniones.filter(q => !J.usadas.has(q.p));
+  if (libres.length < n) { J.opiniones.forEach(q => J.usadas.delete(q.p)); libres = J.opiniones; }
+  const lista = barajar(libres).slice(0, n);
+  for (const [i, o] of lista.entries()) {
+    J.usadas.add(o.p);
+    const q = { cat: 'Opinión', texto: o.p, ops: o.ops, mayoria: true, buenas: [] };
+    await preguntaTodos(q, i + 1, lista.length);
+    const votos = q.ops.map((_, v) => jugadores().filter(p => p.r?.v === v).length), max = Math.max(...votos);
+    if (max) q.buenas = votos.flatMap((x, v) => x === max ? [v] : []);
+    puntuar(q); await solucion(q, i + 1, lista.length, { podio: podio(q) });
+  }
+}
+
+/* --- patata caliente --- */
+function preguntaRapida() {
+  if (Math.random() < .35) {           // cálculo mental
+    const r = n => 2 + Math.floor(Math.random() * n), t = Math.floor(Math.random() * 3);
+    let a = r(8), b = r(8), v = a * b, texto = `${a} × ${b}`;
+    if (t === 1) { a = r(45); b = r(45); v = a + b; texto = `${a} + ${b}`; }
+    if (t === 2) { b = r(30); a = b + r(40); v = a - b; texto = `${a} − ${b}`; }
+    const falsas = barajar([v + 1, v - 1, v + 10, v + 2, v - 2].filter(x => x > 0)).slice(0, 2);
+    const ops = barajar([v, ...falsas]); return { texto: `¿Cuánto es ${texto}?`, ops: ops.map(String), ok: ops.indexOf(v) };
+  }
+  let libres = J.banco.filter(q => !J.usadas.has(q.p) && !J.patUsadas.has(q.p));
+  if (!libres.length) { J.patUsadas.clear(); libres = J.banco; }
+  const q = libres[Math.floor(Math.random() * libres.length)]; J.patUsadas.add(q.p);
+  const ops = barajar([q.ok, ...barajar(q.mal).slice(0, 2)]);
+  return { texto: q.p, ops, ok: ops.indexOf(q.ok) };
+}
+function nuevaPreguntaPatata(x, fallo) { x.q = preguntaRapida(); x.nq = ++J.nqPatata; x.fallo = !!fallo; x.castigo = fallo ? T() + 1500 : 0; }
+function pasarPatata(x) {
+  const de = x.p, ocupados = new Set(J.patatas.filter(y => !y.pum).map(y => y.p));
+  let cand = activos().filter(p => p !== de && !p.pum && !ocupados.has(p));
+  if (porEquipos()) { const otros = cand.filter(p => !de || p.eq !== de.eq); if (otros.length) cand = otros; }
+  // Va a quien menos veces la ha tenido, para que juegue todo el mundo.
+  const min = Math.min(...cand.map(p => p.recibe));
+  const a = barajar(cand.filter(p => p.recibe === min))[0] || de;
+  a.recibe++; x.p = a; x.desde = T(); nuevaPreguntaPatata(x, false);
+  if (de && de !== a) ganchos.sonido('pasa');
+}
+async function rondaPatata(tandas) {
+  J.patUsadas ||= new Set(); J.nqPatata ||= 0;
+  for (let t = 1; t <= tandas; t++) {
+    if (activos().length < 2) break;
+    jugadores().forEach(p => { p.pases = 0; p.recibe = 0; p.pum = false; p.gana = 0; });
+    J.patatas = [];
+    const cuantas = Math.max(1, Math.min(6, Math.round(activos().length / 7)));
+    for (let i = 0; i < cuantas; i++) {
+      const x = { p: null, pum: false, fin: T() + 20000 + Math.random() * 18000 }; pasarPatata(x); J.patatas.push(x);
+    }
+    ganchos.voz(cuantas > 1 ? `¡${cuantas} patatas calientes!` : '¡Patata caliente!');
+    fase('patata', { n: t, total: tandas });
+    let tic = 0;
+    await espera(60000, () => {
+      const a = T();
+      if (a - tic > 600) { tic = a; ganchos.sonido('tic'); }
+      for (const x of J.patatas) {
+        if (x.pum) continue;
+        if (!x.p.on && a - x.desde > 1000) { pasarPatata(x); difundir(); }
+        if (a >= x.fin && a - x.desde > 3000) { x.pum = true; x.p.pum = true; ganchos.sonido('pum'); difundir(); }   // 3 s de margen a quien la acaba de recibir
+      }
+      return J.patatas.every(x => x.pum);
+    });
+    await espera(1500);
+    const pts = new Map(jugadores().filter(p => p.pases || p.pum).map(p => [p, p.pases * 50 - (p.pum ? 150 : 0)]));
+    repartir(pts);
+    const quemados = J.patatas.filter(x => x.pum).map(x => x.p), top = jugadores().filter(p => p.pases).sort((a, b) => b.pases - a.pases).slice(0, 3);
+    ganchos.voz(`Se queman ${quemados.map(p => p.nombre).join(', ')}.`);
+    fase('patataRes', { n: t, total: tandas, quemados, top }, TIEMPO.patataRes); await espera(TIEMPO.patataRes);
   }
 }
 async function rondaAtaque(lista) {
@@ -371,8 +458,10 @@ async function jugar() {
     const plan = [
       r.todos && { test: true, f: async () => { await intro('Todos a una', 'Responden todos. Quien acierta puntúa según el orden: 200 el primero y va bajando.'); await rondaTest(sacar(n)); } },
       r.pulsador && { f: async () => { await intro('El pulsador', 'Pulsa en cuanto la sepas y verás las opciones en tu móvil. Quien acierta puntúa según el orden en que pulsó. Fallar resta 50.'); await rondaPulsador(sacar(n)); } },
+      r.mayoria && J.opiniones.length && { test: true, f: async () => { await intro('La mayoría', 'No hay respuesta correcta: adivina qué va a decir la mayoría. Solo puntúan los que estén en ella, según el orden.'); await rondaMayoria(Math.ceil(n * .7)); } },
       r.musica && J.canciones.length >= 4 && { test: true, f: async () => { await intro('Dale al play', 'Suena una canción. Quien acierta puntúa según el orden.'); await rondaTest(preguntasMusica(n)); } },
       r.ataque && entidades().length > 1 && { test: true, f: async () => { await intro('Al ataque', 'Quien acierta puntúa según el orden. Además, los más rápidos roban puntos, congelan a un rival o doblan su próxima pregunta.'); await rondaAtaque(sacar(n)); } },
+      r.patata && activos().length > 1 && { f: async () => { await intro('Patata caliente', 'Si te llega la patata, acierta para pasarla: 50 puntos por pase. Si te explota, pierdes 150.'); await rondaPatata(PATATAS[cfg.duracion]); } },
       r.retos && { f: rondaRetos },
       r.final && { test: true, final: true, f: async () => { await intro('La apuesta final', 'Una sola pregunta. Apuesta parte de tus puntos antes de verla. Acertar suma la apuesta y los puntos por orden.'); await rondaFinal(); } }
     ].filter(Boolean);

@@ -29,6 +29,8 @@ Al acabar cada ronda, salvo la última, hay dos tiradas: una de quien gana la ro
 | Su próximo test vale doble | Empieza su próximo test con 5 s de hielo |
 | Roba 150 al rival con más puntos | Regala 100 al último |
 | Los rivales pierden 50 | Los rivales ganan 50 |
+| Tira otra vez | Bancarrota: pierde todos sus puntos |
+| +100 puntos | Reparte todos sus puntos entre los rivales |
 
 ## Cambiar las preguntas
 

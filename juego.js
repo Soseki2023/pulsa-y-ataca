@@ -184,15 +184,15 @@ function cerrarRonda() { entidades().forEach(e => { e.ini = e.pts; }); jugadores
 /* --- ruleta entre rondas --- */
 function casillas(quedaTest) {   // alternan buenas y malas
   const rivales = entidades().length > 1;
+  const mas = { id: 'mas100', t: '+100', b: 1 }, menos = { id: 'menos100', t: '−100', b: 0 };
   return [
-    { id: 'mas300', t: '+300', b: 1 }, { id: 'menos150', t: '−150', b: 0 },
-    quedaTest ? { id: 'doble', t: 'Doble', b: 1 } : { id: 'mas100', t: '+100', b: 1 },
-    quedaTest ? { id: 'hielo', t: 'Hielo', b: 0 } : { id: 'menos100', t: '−100', b: 0 },
-    rivales ? { id: 'roba', t: 'Roba 150', b: 1 } : { id: 'mas100', t: '+100', b: 1 },
-    rivales ? { id: 'regala', t: 'Regala 100', b: 0 } : { id: 'menos100', t: '−100', b: 0 },
-    { id: 'mas150', t: '+150', b: 1 }, { id: 'cuarto', t: '−25 %', b: 0 },
-    rivales ? { id: 'rivalesMenos', t: 'Rivales −50', b: 1 } : { id: 'mas100', t: '+100', b: 1 },
-    rivales ? { id: 'rivalesMas', t: 'Rivales +50', b: 0 } : { id: 'menos100', t: '−100', b: 0 }
+    { id: 'mas300', t: '+300', b: 1 }, { id: 'bancarrota', t: 'Bancarrota', b: 0 },
+    quedaTest ? { id: 'doble', t: 'Doble', b: 1 } : mas, { id: 'menos150', t: '−150', b: 0 },
+    rivales ? { id: 'roba', t: 'Roba 150', b: 1 } : mas, rivales ? { id: 'reparte', t: 'Reparte todo', b: 0 } : menos,
+    { id: 'mas150', t: '+150', b: 1 }, quedaTest ? { id: 'hielo', t: 'Hielo', b: 0 } : menos,
+    { id: 'otra', t: 'Tira otra vez', b: 1 }, rivales ? { id: 'regala', t: 'Regala 100', b: 0 } : menos,
+    rivales ? { id: 'rivalesMenos', t: 'Rivales −50', b: 1 } : mas, { id: 'cuarto', t: '−25 %', b: 0 },
+    mas, rivales ? { id: 'rivalesMas', t: 'Rivales +50', b: 0 } : menos
   ];
 }
 function aplicarCasilla(p, c) {
@@ -200,6 +200,13 @@ function aplicarCasilla(p, c) {
   const suma = v => { const antes = e.pts; sumar(e, v); const r = e.pts - antes; return r ? `${n}: ${r > 0 ? '+' : '−'}${Math.abs(r)} puntos` : `${n} no ${s ? 'tienen' : 'tiene'} puntos que perder`; };
   const fijo = c.id.match(/^(mas|menos)(\d+)$/);
   if (fijo) return suma((fijo[1] === 'mas' ? 1 : -1) * fijo[2]);
+  if (c.id === 'otra') return `${p.nombre} vuelve a lanzar`;
+  if ((c.id === 'bancarrota' || c.id === 'reparte') && !e.pts) return `${n} no ${s ? 'tienen' : 'tiene'} puntos que perder`;
+  if (c.id === 'bancarrota') { const x = e.pts; e.pts = 0; return `${n} ${s ? 'pierden' : 'pierde'} sus ${x} puntos`; }
+  if (c.id === 'reparte') {
+    const x = e.pts, toca = Math.round(x / otros.length); e.pts = 0; otros.forEach(r => sumar(r, toca));
+    return `${n} ${s ? 'reparten' : 'reparte'} sus ${x} puntos: ${toca} para cada rival`;
+  }
   if (c.id === 'cuarto') return suma(-e.pts / 4);
   if (c.id === 'doble') { e.doble = true; return `${n}: su próxima pregunta tipo test vale el doble`; }
   if (c.id === 'hielo') { e.congelado = true; return `${n}: 5 segundos de hielo en su próxima pregunta tipo test`; }
@@ -221,6 +228,7 @@ async function tirada(p, motivo, quedaTest) {
   const texto = aplicarCasilla(p, segs[i]), bueno = !!segs[i].b;
   ganchos.sonido(bueno ? 'bien' : 'mal'); ganchos.voz(texto.replace('−', 'menos '));
   fase('giroRes', { ...d, angulo, i, texto, bueno }, TIEMPO.giroRes); await espera(TIEMPO.giroRes);
+  if (segs[i].id === 'otra') await tirada(p, 'otra vez', quedaTest);
 }
 async function ruleta(ganador, quedaTest) {
   J.ronda = { nombre: 'La ruleta' };

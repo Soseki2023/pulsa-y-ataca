@@ -1,0 +1,101 @@
+Categoria;Pregunta;Correcta;Falsa1;Falsa2;Falsa3
+Geografía;¿Cuál es la capital de Australia?;Canberra;Sídney;Melbourne;Perth
+Geografía;¿Cuál es el océano más grande?;Pacífico;Atlántico;Índico;Ártico
+Geografía;¿En qué país está Machu Picchu?;Perú;Bolivia;Ecuador;México
+Geografía;¿Cuál es la capital de Canadá?;Ottawa;Toronto;Montreal;Vancouver
+Geografía;¿Qué río pasa por París?;Sena;Loira;Ródano;Garona
+Geografía;¿Qué río pasa por Zaragoza?;Ebro;Duero;Tajo;Júcar
+Geografía;¿Cuál es el país más pequeño del mundo?;Ciudad del Vaticano;Mónaco;San Marino;Liechtenstein
+Geografía;¿En qué isla está el Teide?;Tenerife;Gran Canaria;La Palma;Lanzarote
+Geografía;¿Cuál es la capital de Turquía?;Ankara;Estambul;Esmirna;Antalya
+Geografía;¿Qué ciudad española tiene un acueducto romano en pleno centro?;Segovia;Burgos;Cuenca;Huesca
+Geografía;¿En qué país está la ciudad de Marrakech?;Marruecos;Túnez;Argelia;Egipto
+Geografía;¿Cuál es la capital de Noruega?;Oslo;Estocolmo;Copenhague;Helsinki
+Geografía;¿En qué ciudad está la Fontana de Trevi?;Roma;Milán;Venecia;Florencia
+Geografía;¿Qué país tiene forma de bota?;Italia;Grecia;Portugal;Croacia
+Geografía;¿En qué provincia está Benidorm?;Alicante;Valencia;Murcia;Castellón
+Ciencia;¿Cuál es el planeta más grande del sistema solar?;Júpiter;Saturno;Neptuno;Urano
+Ciencia;¿Cuál es el planeta más cercano al Sol?;Mercurio;Venus;Marte;La Tierra
+Ciencia;¿Cuál es el símbolo químico del oro?;Au;Ag;Or;Go
+Ciencia;¿Cuál es el símbolo químico del hierro?;Fe;Hi;Ir;He
+Ciencia;¿Qué gas respiramos en mayor proporción?;Nitrógeno;Oxígeno;Dióxido de carbono;Helio
+Ciencia;¿Cuántos huesos tiene un adulto, aproximadamente?;206;106;306;406
+Ciencia;¿Qué órgano bombea la sangre?;El corazón;El hígado;El riñón;El pulmón
+Ciencia;¿A cuántos grados hierve el agua al nivel del mar?;100 °C;90 °C;110 °C;120 °C
+Ciencia;¿Qué científico formuló la teoría de la relatividad?;Albert Einstein;Isaac Newton;Galileo Galilei;Nikola Tesla
+Ciencia;¿Cuántos lados tiene un hexágono?;6;5;7;8
+Ciencia;¿Cuánto es 7 por 8?;56;54;48;63
+Ciencia;¿Cuántos minutos tiene un día?;1440;1240;2400;3600
+Ciencia;¿Cuántos bits tiene un byte?;8;4;16;10
+Ciencia;¿Qué significa la primera W de WWW?;World;Web;Windows;Wireless
+Animales;¿Cuál es el animal terrestre más rápido?;Guepardo;León;Gacela;Caballo
+Animales;¿Cuál es el animal más grande del planeta?;Ballena azul;Elefante africano;Tiburón ballena;Cachalote
+Animales;¿Cuántas patas tiene una araña?;8;6;10;12
+Animales;¿Cuántos corazones tiene un pulpo?;3;1;2;8
+Animales;¿Qué animal es el koala?;Un marsupial;Un oso;Un primate;Un roedor
+Animales;¿De qué se alimenta sobre todo el panda gigante?;Bambú;Eucalipto;Peces;Insectos
+Animales;¿Qué mamífero puede volar de verdad?;Murciélago;Ardilla voladora;Lémur volador;Petauro del azúcar
+Animales;¿Cómo se llama la cría de la vaca?;Ternero;Potro;Cordero;Lechón
+Animales;¿Cuál es el ave más grande del mundo?;Avestruz;Emú;Cóndor;Albatros
+Historia;¿En qué año llegó Colón a América?;1492;1482;1512;1592
+Historia;¿En qué año cayó el Muro de Berlín?;1989;1979;1985;1991
+Historia;¿En qué año pisó el ser humano la Luna por primera vez?;1969;1959;1972;1965
+Historia;¿En qué año empezó la Segunda Guerra Mundial?;1939;1914;1936;1945
+Historia;¿Qué civilización construyó la pirámide de Keops?;Egipcia;Maya;Azteca;Griega
+Historia;¿En qué año se hundió el Titanic?;1912;1902;1922;1932
+Historia;¿En qué año se celebraron los Juegos Olímpicos de Barcelona?;1992;1988;1996;1990
+Historia;¿En qué ciudad fue la Expo de 1992?;Sevilla;Zaragoza;Madrid;Barcelona
+Historia;¿Qué volcán sepultó Pompeya?;Vesubio;Etna;Estrómboli;Teide
+Historia;¿Quién fue el primer ser humano en viajar al espacio?;Yuri Gagarin;Neil Armstrong;Buzz Aldrin;Valentina Tereshkova
+Historia;¿Qué moneda se usaba en España antes del euro?;La peseta;El escudo;La lira;El franco
+Arte;¿Quién pintó el Guernica?;Pablo Picasso;Salvador Dalí;Joan Miró;Francisco de Goya
+Arte;¿Quién pintó Las meninas?;Diego Velázquez;Francisco de Goya;El Greco;Murillo
+Arte;¿Quién pintó La Gioconda?;Leonardo da Vinci;Miguel Ángel;Rafael;Botticelli
+Arte;¿En qué museo está La Gioconda?;Louvre;Prado;Orsay;Uffizi
+Arte;¿Quién diseñó la Sagrada Familia?;Antoni Gaudí;Santiago Calatrava;Rafael Moneo;Norman Foster
+Arte;¿Qué pintor se cortó parte de una oreja?;Vincent van Gogh;Claude Monet;Paul Gauguin;Paul Cézanne
+Libros;¿Quién escribió Don Quijote de la Mancha?;Miguel de Cervantes;Lope de Vega;Quevedo;Calderón de la Barca
+Libros;¿Cómo se llama el caballo de Don Quijote?;Rocinante;Babieca;Bucéfalo;Rucio
+Libros;¿Quién escribió Romeo y Julieta?;William Shakespeare;Charles Dickens;Oscar Wilde;Jane Austen
+Libros;¿Quién escribió Cien años de soledad?;Gabriel García Márquez;Mario Vargas Llosa;Julio Cortázar;Isabel Allende
+Libros;¿Quién creó a Sherlock Holmes?;Arthur Conan Doyle;Agatha Christie;Edgar Allan Poe;Julio Verne
+Libros;¿A qué casa de Hogwarts pertenece Harry Potter?;Gryffindor;Slytherin;Ravenclaw;Hufflepuff
+Libros;¿Quién escribió It?;Stephen King;Dean Koontz;Clive Barker;H. P. Lovecraft
+Cine;¿Quién dirigió Tiburón?;Steven Spielberg;George Lucas;James Cameron;Ridley Scott
+Cine;¿Quién dirigió Titanic?;James Cameron;Steven Spielberg;Ron Howard;Peter Jackson
+Cine;¿Qué personaje dice «Hasta la vista, baby»?;Terminator;Rambo;Robocop;Rocky
+Cine;¿De qué color es la pastilla que elige Neo en Matrix?;Roja;Azul;Verde;Blanca
+Cine;¿Qué arma usa Indiana Jones?;Un látigo;Una espada;Un arco;Un hacha
+Cine;¿Quién dirigió Volver y Todo sobre mi madre?;Pedro Almodóvar;Alejandro Amenábar;Fernando Trueba;Álex de la Iglesia
+Cine;¿Qué coche es la máquina del tiempo en Regreso al futuro?;DeLorean;Ferrari;Cadillac;Mustang
+Cine;¿Qué oficio tiene Leonardo DiCaprio en Titanic?;Artista;Marinero;Cocinero;Músico
+Cine;¿Cómo se llama el pueblo de Los Simpson?;Springfield;Quahog;South Park;Shelbyville
+Cine;¿En qué ciudad viven los protagonistas de Friends?;Nueva York;Los Ángeles;Chicago;Boston
+Música;¿De qué ciudad eran los Beatles?;Liverpool;Londres;Mánchester;Birmingham
+Música;¿Quién era el cantante de Queen?;Freddie Mercury;David Bowie;Mick Jagger;Elton John
+Música;¿De qué país es el grupo ABBA?;Suecia;Noruega;Dinamarca;Finlandia
+Música;¿Cuántas cuerdas tiene una guitarra española?;6;4;5;12
+Música;¿Cuántas teclas tiene un piano estándar?;88;76;92;100
+Música;¿Quién ganó Eurovisión por España en 1968?;Massiel;Salomé;Raphael;Karina
+Música;¿A qué artista llamaban «el rey del pop»?;Michael Jackson;Elvis Presley;Prince;George Michael
+Deporte;¿Cuántos jugadores tiene un equipo de fútbol en el campo?;11;10;9;12
+Deporte;¿Qué país ganó el Mundial de fútbol de 2010?;España;Países Bajos;Alemania;Brasil
+Deporte;¿Quién marcó el gol de la final del Mundial de 2010?;Andrés Iniesta;David Villa;Fernando Torres;Xavi Hernández
+Deporte;¿Cuántos kilómetros tiene un maratón, aproximadamente?;42;40;45;50
+Deporte;¿Cuántos aros tiene el símbolo olímpico?;5;4;6;7
+Deporte;¿En qué ciudad se juega Roland Garros?;París;Londres;Nueva York;Melbourne
+Deporte;¿Cada cuántos años se celebran los Juegos Olímpicos de verano?;4;2;3;5
+Comida;¿Cuál es el ingrediente principal del guacamole?;Aguacate;Pepino;Guisante;Pimiento verde
+Comida;¿De qué fruta se obtiene el vino?;Uva;Manzana;Ciruela;Cereza
+Comida;¿De qué país es originario el sushi?;Japón;China;Tailandia;Corea
+Comida;¿Con qué se hace el hummus?;Garbanzos;Lentejas;Alubias;Guisantes
+Comida;¿Qué da el color amarillo a una paella tradicional?;Azafrán;Curry;Canela;Mostaza
+Comida;¿Qué ingrediente NO lleva el salmorejo?;Pepino;Tomate;Pan;Ajo
+Comida;¿Qué fruto seco lleva el turrón de Jijona?;Almendra;Nuez;Avellana;Pistacho
+Curiosidades;¿Cuántos años tiene un lustro?;5;10;4;15
+Curiosidades;¿Cuántas cartas tiene una baraja española completa?;48;40;52;54
+Curiosidades;¿De qué color es la caja negra de un avión?;Naranja;Negra;Roja;Amarilla
+Curiosidades;¿Cuántas casillas tiene un tablero de ajedrez?;64;48;72;100
+Curiosidades;¿Cuántas casillas numeradas tiene el juego de la oca español?;63;50;64;100
+Curiosidades;¿Qué se come en España con las doce campanadas?;Uvas;Lentejas;Mazapanes;Polvorones
+Curiosidades;¿Cómo se llama el miedo a los espacios cerrados?;Claustrofobia;Agorafobia;Acrofobia;Aracnofobia

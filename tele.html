@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>Pulsa y Ataca: pantalla de la tele</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='14' fill='%23E4312B' stroke='%2317130F' stroke-width='3'/></svg>">
+<link rel="stylesheet" href="estilo.css">
+<style>
+:root{--u:min(1vw,1.7778vh)}
+body{font-size:calc(var(--u)*1.7);overflow:hidden}
+#t{height:100vh;display:grid;grid-template-rows:auto auto 1fr;padding:calc(var(--u)*2) calc(var(--u)*3)}
+#sup{display:flex;justify-content:space-between;align-items:center;gap:2em;min-height:calc(var(--u)*3.2)}
+#sup .num{font-size:1.25em}
+#barra{height:calc(var(--u)*1);background:#17130f26;border-radius:99px;overflow:hidden;margin:calc(var(--u)*1) 0 calc(var(--u)*1.6)}
+#barra i{display:block;height:100%;background:var(--tinta);transform-origin:left}
+#m{min-height:0;display:flex;flex-direction:column;gap:calc(var(--u)*1.6)}
+#m.centro{justify-content:center;align-items:center;text-align:center}
+#m.nuevo>*{animation:entra .35s cubic-bezier(.2,.9,.3,1.2) both}
+@keyframes entra{from{transform:translateY(24px);opacity:0}}
+h1{font-size:calc(var(--u)*7)}h2{font-size:calc(var(--u)*3.6)}
+.sub{font-size:calc(var(--u)*2.6);max-width:34em}
+.enun{font-size:calc(var(--u)*4.3);font-weight:800;line-height:1.15;text-wrap:balance;flex:1;display:flex;align-items:center;justify-content:center;text-align:center}
+.ops{display:grid;grid-template-columns:1fr 1fr;gap:calc(var(--u)*1.4)}
+.ops div{border-radius:calc(var(--u)*1.4);padding:calc(var(--u)*1.9) calc(var(--u)*2);font-size:calc(var(--u)*2.7);font-weight:750;display:flex;justify-content:space-between;gap:1em;align-items:center}
+.ops .no{opacity:.25}.ops .si{outline:calc(var(--u)*.7) solid var(--tinta)}
+.pie{text-align:center;font-size:calc(var(--u)*2.1);min-height:1.4em}
+button{padding:.7em 1.3em;border-radius:.7em;background:var(--tinta);color:var(--papel)}
+button.claro{background:transparent;color:var(--tinta);box-shadow:inset 0 0 0 3px var(--tinta)}
+button:disabled{opacity:.4;cursor:default}
+#cfg{display:grid;grid-template-columns:1fr 1fr;gap:calc(var(--u)*2) calc(var(--u)*4);align-content:center;flex:1}
+#cfg fieldset{border:0;padding:0;min-width:0}#cfg legend{font-weight:800;margin-bottom:.5em;font-size:1.15em}
+.seg{display:flex;flex-wrap:wrap;gap:.5em}.seg button[aria-pressed=false]{background:var(--papel);color:var(--tinta)}
+.paso{display:flex;align-items:center;gap:.6em}.paso .num{font-size:calc(var(--u)*5);min-width:1.7em;text-align:center}
+.nota{font-size:.9em;margin-top:.5em}
+#sala{display:grid;grid-template-columns:auto 1fr;gap:calc(var(--u)*4);flex:1;min-height:0}
+#qr{background:#fff;border-radius:calc(var(--u)*1.4);padding:calc(var(--u)*1.2);width:calc(var(--u)*31)}#qr svg{display:block;width:100%;height:auto}
+.cod{font-size:calc(var(--u)*5);letter-spacing:.08em}
+.gente{display:flex;flex-wrap:wrap;gap:.5em;align-content:flex-start;overflow:hidden}
+.gente button{background:var(--papel);color:var(--tinta);padding:.35em .8em;border-radius:99px;font-size:1em}
+.gente .off{opacity:.4}
+.eqs{display:grid;grid-template-columns:repeat(auto-fit,minmax(calc(var(--u)*13),1fr));gap:.8em}
+.eqs>div{border-radius:.8em;color:#fff;padding:.6em .8em}.eqs ul{list-style:none;padding:0;font-size:.85em}
+.rank{display:grid;gap:calc(var(--u)*.7);grid-auto-flow:column;flex:1;align-content:center}
+.rank div{display:flex;gap:.8em;align-items:center;color:#fff;border-radius:.6em;padding:.35em .9em;min-width:0;font-weight:750}
+.rank span:nth-child(2){flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.linea{font-size:calc(var(--u)*3.4);font-weight:750}
+.chapa{color:#fff;padding:.1em .5em;border-radius:.4em}
+#pausa{position:fixed;inset:0;background:#17130fd9;color:var(--sol);display:grid;place-content:center;text-align:center}
+.vacio{color:#17130fb0}
+</style></head><body>
+<div id="t"><div id="sup"></div><div id="barra"><i></i></div><main id="m"></main></div>
+<div id="pausa" hidden><h1>Pausa</h1><p>Pulsa espacio para seguir</p></div>
+<audio id="son"></audio><input type="file" id="mp3" accept="audio/*" multiple hidden>
+<script src="lib/mqtt.min.js"></script><script src="lib/qrcode.js"></script><script src="red.js"></script><script src="juego.js"></script>
+<script>
+const $ = i => document.getElementById(i), m = $('m'), son = $('son');
+let cli, codigo = '', estado = 'espera', faseVista = 0, cuentaAtras = 0;
+const casa = new URL('./', location.href), enlace = () => { const u = new URL(casa); u.searchParams.set('s', codigo); if (Red.propio) u.searchParams.set('broker', Red.propio); return u.href; };
+
+/* --- sonido y voz --- */
+let ac;
+const nota = (f, t, d, tipo = 'square', v = .12) => { const o = ac.createOscillator(), g = ac.createGain(), s = ac.currentTime + t; o.type = tipo; o.frequency.value = f; g.gain.setValueAtTime(v, s); g.gain.exponentialRampToValueAtTime(.001, s + d); o.connect(g).connect(ac.destination); o.start(s); o.stop(s + d); };
+const SON = { entra: [[660, 0, .1], [880, .08, .12]], ronda: [[392, 0, .15], [523, .13, .15], [659, .26, .15], [784, .39, .4]], bien: [[523, 0, .12], [659, .1, .12], [1047, .2, .35]], mal: [[196, 0, .25], [147, .2, .5]], pulsador: [[220, 0, .4], [233, 0, .4]], ataque: [[880, 0, .1], [440, .1, .1], [880, .2, .1], [440, .3, .3]], verde: [[988, 0, .3]], final: [[523, 0, .2], [523, .2, .1], [523, .3, .1], [698, .4, .3], [880, .7, .3], [1047, 1, .8]] };
+ganchos.sonido = n => { if (ac) SON[n]?.forEach(a => nota(...a)); };
+ganchos.voz = t => {
+  if (!window.speechSynthesis) return; speechSynthesis.cancel(); if (!t || !cfg.voz) return;
+  const u = new SpeechSynthesisUtterance(t); u.lang = 'es-ES'; u.rate = 1.08;
+  const v = speechSynthesis.getVoices().find(x => x.lang.replace('_', '-').startsWith('es-ES')); if (v) u.voice = v; speechSynthesis.speak(u);
+};
+ganchos.musica = (q, c) => {
+  if (q === 'suena') { son.src = c.url; son.onloadedmetadata = () => { if (son.duration > 60) son.currentTime = 20 + Math.random() * 20; }; son.play().catch(() => {}); }
+  if (q === 'para') { son.pause(); son.removeAttribute('src'); }
+  if (son.src && q === 'pausa') son.pause(); if (son.getAttribute('src') && q === 'sigue') son.play().catch(() => {});
+};
+ganchos.enviar = (id, o) => cli?.publish(Red.base(codigo) + 'p/' + id, JSON.stringify(o), { qos: 1 });
+
+/* --- preguntas --- */
+function leerCSV(t) {
+  const filas = []; let f = [], c = '', q = false; t = t.replace(/^\uFEFF/, '');
+  const sep = (t.split('\n')[0].match(/;/g) || []).length ? ';' : ',';
+  for (let i = 0; i < t.length; i++) { const x = t[i];
+    if (q) { if (x === '"') { if (t[i + 1] === '"') { c += '"'; i++; } else q = false; } else c += x; }
+    else if (x === '"' && !c) q = true; else if (x === sep) { f.push(c); c = ''; }
+    else if (x === '\n') { f.push(c); filas.push(f); f = []; c = ''; } else if (x !== '\r') c += x; }
+  if (c || f.length) { f.push(c); filas.push(f); }
+  return filas.slice(1).map(r => r.map(x => x.trim())).filter(r => r[1] && r[2] && r[3]).map(r => ({ cat: r[0] || 'General', p: r[1], ok: r[2], mal: r.slice(3, 6).filter(Boolean) }));
+}
+async function cargarPreguntas() {
+  const b = await (await fetch('preguntas.csv', { cache: 'no-cache' })).arrayBuffer(); let t;
+  try { t = new TextDecoder('utf-8', { fatal: true }).decode(b); } catch { t = new TextDecoder('windows-1252').decode(b); }  // Excel antiguo
+  J.banco = leerCSV(t);
+}
+/* --- pantallas --- */
+const seg = (k, ops, v) => `<div class="seg">${ops.map(([x, t]) => `<button data-k="${k}" data-v="${x}" aria-pressed="${String(x) === String(v)}">${t}</button>`).join('')}</div>`;
+function minutos() { const n = DURACION[cfg.duracion], r = cfg.rondas; return Math.max(1, Math.round((r.todos * (n * 17 + 14) + r.pulsador * (n * 22 + 14) + (r.musica && J.canciones.length >= 4) * (n * 17 + 14) + r.ataque * (n * 31 + 14) + r.retos * 75 + r.final * 45) / 60)); }
+const chapa = (t, c) => `<span class="chapa" style="background:${c}">${esc(t)}</span>`;
+const opsHtml = (d, fn) => `<div class="ops">${d.ops.map((o, i) => `<div class="op${i} ${fn(i)}"><span>${'ABCD'[i]}. ${esc(o)}</span>${d.cuenta && !d.sinTurno ? `<span class="num">${d.cuenta[i]}</span>` : ''}</div>`).join('')}</div>`;
+function ranking(lista, dif) {
+  const cols = lista.length > 24 ? 4 : lista.length > 16 ? 3 : lista.length > 8 ? 2 : 1, filas = Math.ceil(lista.length / cols), tam = Math.min(cols === 4 ? 1.7 : cols === 3 ? 2 : 3.4, ((dif ? 37 : 30) / filas - .7) / 2.1);
+  return `<div class="rank" style="grid-template-columns:repeat(${cols},minmax(0,1fr));grid-template-rows:repeat(${filas},auto);font-size:calc(var(--u)*${tam})">${lista.map(({ e, dif: x }) => `<div style="background:${e.color}"><span class="num">${puesto(e)}</span><span>${esc(e.nombre)}</span>${dif && x ? `<span>${x > 0 ? '+' : ''}${x}</span>` : ''}<span class="num">${e.pts}</span></div>`).join('')}</div>`;
+}
+const P = {
+  config() {
+    const r = cfg.rondas, sino = (k, t) => `<button data-r="${k}" aria-pressed="${r[k]}">${t}</button>`;
+    m.innerHTML = `<div id="cfg">
+    <fieldset><legend>Número de jugadores</legend><div class="paso"><button data-n="-1" aria-label="Menos">−</button><span class="num">${cfg.jugadores}</span><button data-n="1" aria-label="Más">+</button></div></fieldset>
+    <fieldset><legend>Modo</legend>${seg('modo', [['equipos', 'Por equipos'], ['individual', 'Individual']], cfg.modo)}${cfg.modo === 'equipos' ? `<div style="margin-top:.8em">${seg('equipos', [2, 3, 4, 5, 6, 7, 8].map(x => [x, x]), cfg.equipos)}</div><p class="nota">${cfg.equipos} equipos de ${Math.floor(cfg.jugadores / cfg.equipos)}${cfg.jugadores % cfg.equipos ? ' o ' + Math.ceil(cfg.jugadores / cfg.equipos) : ''}</p>` : ''}</fieldset>
+    <fieldset><legend>Rondas</legend><div class="seg">${sino('todos', 'Todos a una')}${sino('pulsador', 'Pulsador')}${sino('ataque', 'Ataque')}${sino('retos', 'Retos')}${sino('final', 'Apuesta final')}${sino('musica', 'Musical')}</div>
+      ${r.musica ? `<p class="nota">${J.canciones.length < 4 ? 'Para la ronda musical elige al menos 4 canciones de este ordenador.' : J.canciones.length + ' canciones listas.'} <button id="can" class="claro" style="padding:.3em .8em">Elegir canciones</button></p>` : ''}</fieldset>
+    <fieldset><legend>Duración</legend>${seg('duracion', [['corta', 'Corta'], ['normal', 'Normal'], ['larga', 'Larga']], cfg.duracion)}<p class="nota">Unos ${minutos()} minutos, ${DURACION[cfg.duracion]} preguntas por ronda</p>
+      <div style="margin-top:.8em">${seg('voz', [[true, 'Con voz'], [false, 'Sin voz']], cfg.voz)}</div></fieldset></div>
+    <div style="display:flex;gap:1em;align-items:center"><button id="abrir" style="font-size:1.4em" ${estado === 'lista' && J.banco.length && Object.values(r).some(Boolean) ? '' : 'disabled'}>Abrir la sala</button><span role="status">${estado === 'espera' ? 'Conectando…' : estado === 'error' ? 'No hay conexión con el servidor. Revisa internet y recarga la página.' : !J.banco.length ? 'No se ha podido leer preguntas.csv.' : J.banco.length + ' preguntas cargadas'}</span></div>`;
+  },
+  sala() {
+    const l = jugadores(), q = qrcode(0, 'M'); q.addData(enlace()); q.make();
+    const nom = p => `<button data-id="${p.id}" class="${p.on ? '' : 'off'}" title="Quitar de la sala">${esc(p.nombre)}</button>`;
+    m.innerHTML = `<div id="sala"><div><div id="qr">${q.createSvgTag({ scalable: true, margin: 0 })}</div><p style="margin-top:.8em">Escanea con la cámara o entra en<br><b>${esc(casa.host + casa.pathname)}</b></p><p class="num cod">${codigo}</p></div>
+    <div style="display:flex;flex-direction:column;gap:1em;min-height:0"><h2>${l.length} de ${cfg.jugadores} jugadores</h2>
+    <div style="flex:1;min-height:0;overflow:hidden;font-size:${l.length > 30 ? .72 : l.length > 18 ? .85 : 1}em">${porEquipos() ? `<div class="eqs">${J.equipos.map(e => `<div style="background:${e.color}"><b>${e.nombre}</b><ul>${l.filter(p => p.eq === e.i).map(p => `<li>${esc(p.nombre)}</li>`).join('') || '<li>Sin jugadores</li>'}</ul></div>`).join('')}</div><div class="gente" style="margin-top:1em">${l.filter(p => p.eq == null).map(nom).join('')}</div>` : `<div class="gente">${l.map(nom).join('')}</div>`}${l.length ? '' : '<p class="vacio">Aquí irán saliendo los nombres.</p>'}</div>
+    <div style="display:flex;gap:1em;align-items:center"><button id="ya" style="font-size:1.4em" ${l.length ? '' : 'disabled'}>Empezar</button><button id="atras" class="claro">Cambiar ajustes</button><span role="status">${cuentaAtras ? `Estáis todos. Empieza en ${cuentaAtras}` : ''}</span></div></div></div>`;
+  },
+  intro(d) { centro(`<h1>${esc(d.titulo)}</h1><p class="sub">${esc(d.texto)}</p>`); },
+  pregunta(d) { m.innerHTML = `<div class="enun">${esc(d.texto)}</div>${opsHtml(d, () => '')}<p class="pie">${activos().filter(p => p.r).length} de ${activos().length} han respondido</p>`; },
+  solucion(d) { m.innerHTML = `<div class="enun">${esc(d.texto)}</div>${opsHtml(d, i => i === d.ok ? 'si' : 'no')}<p class="pie">${d.sinTurno ? (d.acierta ? `Acierta ${esc(d.acierta)}: +200` : 'Nadie ha acertado') : d.rapido ? `El más rápido: ${esc(d.rapido)}` : 'Nadie ha acertado'}</p>`; },
+  pulsa(d) { m.innerHTML = `<div class="enun">${esc(d.texto)}</div>${d.ops ? opsHtml(d, i => d.malas.includes(i) ? 'no' : '') : ''}<p class="pie"><b>${d.it ? 'Rebote: ¿quién pulsa?' : '¿Quién pulsa primero?'}</b></p>`; },
+  turno(d) { m.innerHTML = `<div class="enun">${esc(d.texto)}</div>${opsHtml(d, i => d.malas.includes(i) ? 'no' : '')}<p class="pie linea">Responde ${chapa(d.quien, d.color)}</p>`; },
+  ataque() { centro(`<h1>¡Al ataque!</h1>${J.ataques.map(a => `<p class="linea">${chapa(a.p.nombre, ent(a.p).color)} ${a.hecho ? 'ha elegido' : 'elige víctima…'}</p>`).join('')}`); },
+  ataqueRes(d) { centro(d.lineas.map(l => `<p class="linea">${chapa(l.de, l.color)} ${l.arma === 'robar' ? `roba ${l.n} puntos a ${chapa(l.a, l.rival.color)}` : l.arma === 'congelar' ? `congela a ${chapa(l.a, l.rival.color)}` : 'dobla su próxima pregunta'}</p>`).join('')); },
+  reto(d) { centro(d.tipo === 'toques' ? '<h1>¡Tocad!</h1><p class="sub">Todo lo rápido que podáis</p>' : d.tipo === 'crono' ? '<h1>7,00 s</h1><p class="sub">Para tu cronómetro en 7 segundos exactos</p>' : d.verde ? '<h1>¡Verde!</h1>' : '<h1>Espera…</h1>'); },
+  retoRes(d) {
+    const v = p => d.tipo === 'toques' ? p.v + ' toques' : d.tipo === 'crono' ? (p.v / 1000).toFixed(2).replace('.', ',') + ' s' : p.v + ' ms';
+    centro(`<h2>${esc(d.titulo)}</h2>${d.orden.slice(0, 5).map((p, i) => `<p class="linea">${i + 1}. ${chapa(p.nombre, ent(p).color)} ${v(p)}</p>`).join('') || '<p class="sub">Nadie ha puntuado</p>'}`);
+  },
+  marcador(d) { m.innerHTML = `<h2>Clasificación</h2>${ranking(d.lista, true)}`; },
+  apuesta(d) { centro(`<p class="sub">Categoría</p><h1>${esc(d.cat)}</h1><p class="sub">${activos().filter(p => p.apuesta != null).length} de ${activos().length} han apostado</p>`); },
+  fin(d) {
+    m.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;gap:1em"><h1 style="font-size:calc(var(--u)*5)">${d.ganan.length > 1 ? 'Empatan' : porEquipos() ? 'Ganan' : 'Gana'} ${esc(d.ganan.join(' y '))}</h1><button id="otra" style="flex:none">Otra partida</button></div>${d.mejor?.aciertos ? `<p class="sub">Más aciertos: ${esc(d.mejor.nombre)}, con ${d.mejor.aciertos}</p>` : ''}${ranking(d.lista.map(e => ({ e })))}`;
+  }
+};
+function centro(h) { m.classList.add('centro'); m.innerHTML = h; }
+function pintar() {
+  const nueva = faseVista !== J.nf; faseVista = J.nf;
+  const foco = document.activeElement?.dataset, sel = foco && Object.entries(foco).map(([k, v]) => `[data-${k}="${CSS.escape(v)}"]`).join('');
+  m.className = nueva ? 'nuevo' : ''; P[J.fase]?.(J.d);
+  if (sel) m.querySelector(sel)?.focus();
+  const d = J.d;
+  $('sup').innerHTML = J.fase === 'config' ? '<span class="num" style="font-size:2em">Pulsa y Ataca</span>' : `<span class="num">${esc(J.ronda?.nombre || 'Pulsa y Ataca')}${d.total > 1 ? ` · ${d.n} de ${d.total}` : ''}</span><span>${d.cat && J.fase !== 'apuesta' ? esc(d.cat) + ' · ' : ''}Sala <b>${codigo}</b>${cli && !cli.connected ? ' · Sin conexión, reintentando' : ''}</span>`;
+  $('barra').style.visibility = J.dur ? 'visible' : 'hidden'; $('pausa').hidden = !J.pausa;
+}
+ganchos.cambio = pintar;
+(function reloj() { if (J.dur) $('barra').firstChild.style.transform = `scaleX(${Math.max(0, Math.min(1, (J.fin - T()) / J.dur))})`; requestAnimationFrame(reloj); })();
+
+m.addEventListener('click', ev => {
+  const b = ev.target.closest('button'); if (!b) return; const s = b.dataset;
+  ac ||= new (window.AudioContext || webkitAudioContext)();
+  if (s.n) cfg.jugadores = Math.max(2, Math.min(40, cfg.jugadores + +s.n));
+  else if (s.k) cfg[s.k] = s.k === 'equipos' ? +s.v : s.k === 'voz' ? s.v === 'true' : s.v;
+  else if (s.r) cfg.rondas[s.r] = !cfg.rondas[s.r];
+  else if (s.id) { ganchos.enviar(s.id, { f: 'llena' }); J.jug.delete(s.id); return difundir(); }
+  else if (b.id === 'can') return $('mp3').click();
+  else if (b.id === 'abrir') { crearEquipos(); while (jugadores().length > cfg.jugadores) J.jug.delete(jugadores().pop().id); pantallaEncendida(); son.play().catch(() => {}); return fase('sala'); }
+  else if (b.id === 'ya') return jugar();
+  else if (b.id === 'atras' || b.id === 'otra') return fase('config');
+  cfg.equipos = Math.min(cfg.equipos, 8); try { localStorage.setItem('pya_cfg', JSON.stringify(cfg)); } catch {}
+  pintar();
+});
+$('mp3').onchange = ev => { J.canciones.forEach(c => URL.revokeObjectURL(c.url)); J.canciones = [...ev.target.files].map(f => ({ nombre: f.name.replace(/\.[^.]+$/, '').replace(/^\d+[\s.\-_]+/, '').replace(/_/g, ' '), url: URL.createObjectURL(f) })); pintar(); };
+addEventListener('keydown', ev => {
+  if (!J.enJuego) return;
+  if (ev.code === 'Space') { ev.preventDefault(); pausar(); }
+  if (ev.key === 'Escape' && confirm('¿Terminar la partida y volver a la sala?')) { if (J.pausa) pausar(); abortar = true; }
+});
+addEventListener('beforeunload', ev => { if (J.enJuego) ev.preventDefault(); });
+
+setInterval(() => {  // presencia y cuenta atrás de la sala
+  let c = false; const a = Date.now();
+  for (const p of jugadores()) {
+    if (p.on && a - p.visto > 14000) { p.on = false; c = true; }
+    if (!J.enJuego && J.fase === 'sala' && !p.on && a - p.visto > 45000) { J.jug.delete(p.id); c = true; }
+  }
+  const llena = J.fase === 'sala' && activos().length >= cfg.jugadores;
+  if (!llena) { if (cuentaAtras) c = true; cuentaAtras = 0; }
+  else if (!cuentaAtras) { cuentaAtras = 15; c = true; } else if (--cuentaAtras === 0) return jugar(); else c = true;
+  if (c) difundir();
+}, 1000);
+
+(async () => {
+  try { const g = JSON.parse(localStorage.getItem('pya_cfg')); if (g) Object.assign(cfg, g, { rondas: { ...cfg.rondas, ...g.rondas } }); } catch {}
+  pintar();
+  await cargarPreguntas().catch(console.error); pintar();
+  let antes = null; try { antes = sessionStorage.getItem('pya_sala'); } catch {}
+  const r = await Red.primeroLibre(antes?.[0]);
+  if (!r) { estado = 'error'; return pintar(); }
+  codigo = antes?.[0] === r.letra ? antes : r.letra + Red.azar(5);
+  try { sessionStorage.setItem('pya_sala', codigo); } catch {}
+  cli = r.cliente; const tema = Red.base(codigo) + 'j';
+  cli.on('message', (_, b) => { try { recibir(JSON.parse(b)); } catch (x) { console.error(x); } });
+  cli.subscribe(tema, { qos: 1 }); cli.on('close', pintar); cli.on('connect', pintar);
+  estado = 'lista'; pintar();
+})();
+</script></body></html>

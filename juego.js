@@ -69,6 +69,25 @@ function repartir(puntos) {
   });
 }
 
+/* --- volver a la partida desde otra pestaña, otro navegador u otro aparato --- */
+const igual = (a, b) => limpio(String(a || '')) === limpio(String(b || '')) && limpio(String(a || '')) !== '';
+function cambiarAparato(p, id) {             // el jugador sigue siendo el mismo, con sus puntos, pero desde otro sitio
+  (J.sustituidos ||= new Map()).set(p.id, p); J.sustituidos.delete(id);
+  const l = [...J.jug.values()]; p.id = id; p.on = false; p.clave = ''; p.ve = false; p.dibN = 0;
+  J.jug.clear(); l.forEach(x => J.jug.set(x.id, x));
+}
+function reconocer(m) {                      // devuelve el jugador, 'preguntar' o null si es alguien nuevo
+  const viejo = J.sustituidos?.get(m.id);
+  if (viejo) { if (!m.aqui || !jugadores().includes(viejo)) return 'otro'; cambiarAparato(viejo, m.id); return viejo; }
+  const libres = jugadores().filter(x => x.id !== J.anfitrion);
+  const elegido = m.soy && libres.find(x => x.nombre === m.soy);
+  const fuera = !m.nuevo && libres.find(x => !x.on && igual(x.nombre, m.nombre));
+  if (elegido || fuera) { cambiarAparato(elegido || fuera, m.id); return elegido || fuera; }
+  const lleno = jugadores().length >= cfg.jugadores, dudas = libres.filter(x => !x.on || igual(x.nombre, m.nombre));
+  if ((J.enJuego || lleno) && dudas.length && (lleno || !m.nuevo)) return { f: 'quien', nombres: dudas.map(x => x.nombre), lleno };
+  return lleno ? 'llena' : null;
+}
+
 /* --- mensajes de los móviles --- */
 function recibir(m) {
   if (!m || typeof m.id !== 'string' || !/^[A-Z]{12}$/.test(m.id)) return;
@@ -78,7 +97,12 @@ function recibir(m) {
   if (m.t === 'hola') {
     if (!p) {
       if (J.fase === 'config') return ganchos.enviar(m.id, { f: 'cerrada' });
-      if (jugadores().length >= cfg.jugadores) return ganchos.enviar(m.id, { f: 'llena' });
+      const quien = reconocer(m);
+      if (typeof quien === 'string') return ganchos.enviar(m.id, { f: quien });
+      if (quien?.f) return ganchos.enviar(m.id, quien);
+      p = quien;
+    }
+    if (!p) {
       let nombre = String(m.nombre || '').replace(/\s+/g, ' ').trim().slice(0, 14) || 'Jugador', n = 2;
       const pedido = nombre;
       while (jugadores().some(x => x.nombre.toLowerCase() === nombre.toLowerCase())) nombre = pedido.slice(0, 11) + ' ' + n++;
@@ -90,7 +114,7 @@ function recibir(m) {
     if (!antes) { p.clave = ''; difundir(); } else if (m.k !== p.k) enviarA(p, true); else ganchos.enviar(p.id, { f: 'eco' });
     return;
   }
-  if (!p) return ganchos.enviar(m.id, { f: 'fuera' });
+  if (!p) return ganchos.enviar(m.id, { f: J.sustituidos?.has(m.id) ? 'otro' : 'fuera' });
   p.on = true; p.visto = Date.now();
   if (J.pausa) return;
   const d = J.d, pasado = T() - J.ini;

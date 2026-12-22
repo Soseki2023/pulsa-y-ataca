@@ -62,6 +62,10 @@ Entre rondas hay dos tiradas: una de quien gana la ronda y otra de alguien al az
 
 La pausa sigue en la misma pregunta, con el mismo tiempo. Si se recarga la tele o el móvil que lleva la partida, en los ajustes sale **Seguir la partida**: vuelve al principio de la ronda en la que estabais, con los puntos de cada uno. Se guarda tres horas.
 
+## Si alguien se sale
+
+Al abrir otra vez el enlace le sale **Volver a la partida**. Si entra desde otra pestaña, otro navegador u otro aparato con el mismo nombre, recupera su sitio y sus puntos. Si pone otro nombre, el juego le pregunta quién es.
+
 ## El presentador
 
 Entretiene mientras entra la gente en la sala, da la bienvenida y explica las reglas antes de cada prueba, con voz y bocadillos. Suelta un chiste antes de casi todas las pruebas, sin repetir hasta que salen los 50. Se puede saltar (botón **Saltar** o Intro) y quitar en los ajustes. Lo que dice está en `reglas.js`.

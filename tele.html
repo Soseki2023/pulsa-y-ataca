@@ -2,7 +2,7 @@
 <html lang="es"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>Pulsa y Ataca: pantalla de la tele</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='14' fill='%23E4312B' stroke='%2317130F' stroke-width='3'/></svg>">
-<link rel="stylesheet" href="estilo.css?v=12">
+<link rel="stylesheet" href="estilo.css?v=13">
 <style>
 :root{--u:min(1vw,1.7778vh)}
 body{font-size:calc(var(--u)*1.7);overflow:hidden}
@@ -35,6 +35,7 @@ body[data-fase=config]{font-size:calc(var(--u)*1.55)}
 .paso input{flex:1;min-width:0;max-width:16em;height:44px;accent-color:var(--tinta)}
 .paso{display:flex;align-items:center;gap:.6em}.paso .num{font-size:calc(var(--u)*5);min-width:1.7em;text-align:center}
 .nota{font-size:.9em;margin-top:.5em}
+.seguir{display:flex;align-items:center;justify-content:space-between;gap:1em;flex-wrap:wrap;background:var(--papel);border-radius:.8em;padding:.5em .6em .5em 1em;margin-top:.7em}
 #sala{display:grid;grid-template-columns:auto 1fr;gap:calc(var(--u)*4);flex:1;min-height:0}
 #qr{background:#fff;border-radius:calc(var(--u)*1.4);padding:calc(var(--u)*1.2);width:calc(var(--u)*31)}#qr svg{display:block;width:100%;height:auto}
 .cod{font-size:calc(var(--u)*5);letter-spacing:.08em}
@@ -95,7 +96,7 @@ body.movil .charla .pres{height:112px}body.movil .charla .globito{font-size:17px
 <div id="t"><div id="sup"></div><div id="barra"><i></i></div><main id="m"></main></div>
 <div id="pausa" hidden><h1>Pausa</h1><p>Pulsa espacio para seguir</p></div>
 <audio id="son"></audio><input type="file" id="mp3" accept="audio/*" multiple hidden>
-<script src="lib/mqtt.min.js"></script><script src="lib/qrcode.js"></script><script src="lib/peerjs.min.js"></script><script src="red.js?v=11"></script><script src="comun.js?v=12"></script><script src="reglas.js?v=12"></script><script src="voces.js?v=12"></script><script src="juego.js?v=12"></script>
+<script src="lib/mqtt.min.js"></script><script src="lib/qrcode.js"></script><script src="lib/peerjs.min.js"></script><script src="red.js?v=13"></script><script src="comun.js?v=13"></script><script src="reglas.js?v=13"></script><script src="voces.js?v=13"></script><script src="juego.js?v=13"></script>
 <script>
 const $ = i => document.getElementById(i), m = $('m'), son = $('son');
 const MOVIL = new URLSearchParams(location.search).has('movil') && parent !== window, aparato = MOVIL ? 'móvil' : 'ordenador';
@@ -103,7 +104,7 @@ if (MOVIL) { document.body.classList.add('movil'); J.sinTele = true; cfg.jugador
 const CLAVE_CFG = MOVIL ? 'pya_cfg_movil' : 'pya_cfg';
 let local = null;   // jugador que va en este mismo móvil
 let cli, codigo = '', estado = 'espera', faseVista = 0, cuentaAtras = 0;
-const casa = new URL('./', location.href), enlace = () => { const u = new URL(casa); u.searchParams.set('s', codigo); u.searchParams.set('v', 12); if (Red.propio) u.searchParams.set('broker', Red.propio); if (Red.peerPropio) u.searchParams.set('peer', Red.peerPropio); return u.href; };
+const casa = new URL('./', location.href), enlace = () => { const u = new URL(casa); u.searchParams.set('s', codigo); if (Red.propio) u.searchParams.set('broker', Red.propio); if (Red.peerPropio) u.searchParams.set('peer', Red.peerPropio); return u.href; };
 
 /* --- sonido y voz --- */
 let ac;
@@ -164,11 +165,11 @@ const seg = (k, ops, v) => `<div class="seg">${ops.map(([x, t]) => `<button data
 function minutos() {
   const n = DURACION[cfg.duracion], r = cfg.rondas, k = cfg.jugadores;
   const t = [r.todos && n * 17 + 16, r.pulsador && n * 25 + 20, r.musica && J.canciones.length >= 4 && n * 17 + 14, r.ataque && k > 1 && n * 31 + 14,
-    r.mayoria && k > 2 && Math.ceil(n * .7) * 17 + 14, r.patata && PATATAS[cfg.duracion] * (duraGlobo(k) / 1000 + 11) + 14, r.parejas && PAREJAS[cfg.duracion] * 55 + 14, r.dibujo && k > 1 && DIBUJOS[cfg.duracion] * 68 + 14, r.retos && 80, r.final && 45].filter(Boolean);
+    r.mayoria && k > 2 && Math.ceil(n * .7) * 17 + 14, r.patata && PATATAS[cfg.duracion] * (duraGlobo(k) / 1000 + 11) + 14, r.parejas && PAREJAS[cfg.duracion] * 55 + 14, r.dibujo && k > 1 && k * (turnoDibujo(k).elige * .6 + turnoDibujo(k).dibuja * .85 + turnoDibujo(k).final) / 1000 + 18, r.retos && 100, r.final && 45].filter(Boolean);
   return Math.max(1, Math.round((t.reduce((a, b) => a + b, 0) + (r.ruleta ? (k > 1 ? 36 : 18) * Math.max(0, t.length - 1) + 42 : 0) + (r.presentador ? 9 : 0)) / 60));
 }
 const chapa = (t, c) => `<span class="chapa" style="background:${c}">${esc(t)}</span>`;
-const opsHtml = (d, fn) => `<div class="ops">${d.ops.map((o, i) => `<div class="op${i} ${fn(i)}"><span>${'ABCD'[i]}. ${esc(o)}</span>${d.cuenta ? `<span class="num">${d.cuenta[i]}</span>` : ''}</div>`).join('')}</div>`;
+const opsHtml = (d, fn) => `<div class="ops">${d.ops.map((o, i) => `<div class="op${i} ${fn(i)}"><span>${'ABCD'[i]}. ${esc(o)}</span>${d.cuenta && !d.pulsador ? `<span class="num">${d.cuenta[i]}</span>` : ''}</div>`).join('')}</div>`;
 function ranking(lista, dif) {
   const cols = lista.length > 24 ? 4 : lista.length > 16 ? 3 : lista.length > 8 ? 2 : 1, filas = Math.ceil(lista.length / cols), tam = Math.min(cols === 4 ? 1.7 : cols === 3 ? 2 : 3.4, ((dif ? 37 : 30) / filas - .7) / 2.1);
   return `<div class="rank" style="grid-template-columns:repeat(${cols},minmax(0,1fr));grid-template-rows:repeat(${filas},auto);font-size:calc(var(--u)*${tam})">${lista.map(({ e, dif: x }) => `<div style="background:${e.color}"><span class="num">${puesto(e)}</span><span>${esc(e.nombre)}</span>${dif && x ? `<span>${x > 0 ? '+' : ''}${x}</span>` : ''}<span class="num">${e.pts}</span></div>`).join('')}</div>`;
@@ -198,7 +199,8 @@ const P = {
   giroRes(d) { conRueda(d, `<h1>${d.bueno ? '¡Premio!' : '¡Castigo!'}</h1><p class="linea">${esc(d.texto)}</p>`); },
   config() {
     const r = cfg.rondas, sino = (k, t) => `<button data-r="${k}" aria-pressed="${r[k]}">${t}</button>`;
-    m.innerHTML = `<div id="cfg">
+    const g = partidaGuardada();
+    m.innerHTML = `${g ? `<div class="seguir"><span>Hay una partida a medias, en <b>${nombreRonda(g.ronda)}</b>.</span><button id="seguir">Seguir la partida</button></div>` : ''}<div id="cfg">
     <fieldset><legend>Número de jugadores</legend><div class="paso"><button data-n="-1" aria-label="Menos">−</button><span class="num">${cfg.jugadores}</span><button data-n="1" aria-label="Más">+</button><input type="range" id="cuantos" min="1" max="40" value="${cfg.jugadores}" aria-label="Número de jugadores"></div>${cfg.jugadores < 3 ? `<p class="nota">${cfg.jugadores === 1 ? 'En solitario no hay Ataque, Dibujo ni La mayoría, y la Patata es contrarreloj.' : 'La mayoría necesita al menos 3 jugadores.'}</p>` : ''}</fieldset>
     <fieldset ${cfg.jugadores === 1 ? 'hidden' : ''}><legend>Modo</legend>${seg('modo', [['equipos', 'Por equipos'], ['individual', 'Individual']], cfg.modo)}${cfg.modo === 'equipos' ? `<div style="margin-top:.8em">${seg('equipos', [2, 3, 4, 5, 6, 7, 8].filter(x => x <= cfg.jugadores).map(x => [x, x]), cfg.equipos)}</div><p class="nota">${cfg.equipos} equipos de ${Math.floor(cfg.jugadores / cfg.equipos)}${cfg.jugadores % cfg.equipos ? ' o ' + Math.ceil(cfg.jugadores / cfg.equipos) : ''}</p>` : ''}</fieldset>
     <fieldset><legend>Rondas</legend><div class="seg">${sino('todos', 'Todos a una')}${sino('pulsador', 'Pulsador')}${sino('parejas', 'Parejas')}${sino('mayoria', 'La mayoría')}${sino('ataque', 'Ataque')}${sino('dibujo', 'Dibujo')}${sino('patata', 'Patata caliente')}${sino('retos', 'Retos')}${sino('final', 'Apuesta final')}${sino('musica', 'Musical')}${sino('ruleta', 'Ruleta')}${sino('presentador', 'Presentador')}</div>
@@ -214,7 +216,7 @@ const P = {
     <div style="display:flex;flex-direction:column;gap:1em;min-height:0">${J.charla?.frase ? '<div id="charla"></div>' : ''}<h2>${l.length} de ${cfg.jugadores} jugadores</h2>
     <div id="nombres" style="flex:1;min-height:0;overflow:hidden">${porEquipos() ? `<div class="eqs">${J.equipos.map(e => `<div data-eq="${e.i}" style="background:${e.color}"><b>${e.nombre}</b><ul>${l.filter(p => p.eq === e.i).map(p => `<li>${esc(p.nombre)}</li>`).join('') || '<li>Sin jugadores</li>'}</ul></div>`).join('')}</div><div class="gente" style="margin-top:1em">${l.filter(p => p.eq == null).map(nom).join('')}</div>` : `<div class="gente">${l.map(nom).join('')}</div>`}${l.length ? '' : '<p class="vacio">Aquí irán saliendo los nombres.</p>'}</div>
     ${MOVIL && porEquipos() ? '<p>Toca un equipo para unirte a él.</p>' : ''}
-    <div class="pieb" style="display:flex;gap:1em;align-items:center"><button id="ya" style="font-size:1.4em" ${l.length ? '' : 'disabled'}>Empezar</button><button id="atras" class="claro">Cambiar ajustes</button><span role="status">${cuentaAtras ? `Estáis todos. Empieza en ${cuentaAtras}` : ''}</span></div></div></div>`;
+    <div class="pieb" style="display:flex;gap:1em;align-items:center"><button id="ya" style="font-size:1.4em" ${l.length ? '' : 'disabled'}>${J.reanuda ? 'Seguir la partida' : 'Empezar'}</button><button id="atras" class="claro">Cambiar ajustes</button><span role="status">${cuentaAtras ? `Estáis todos. Empieza en ${cuentaAtras}` : ''}</span></div></div></div>`;
     if ($('charla')) $('charla').replaceWith(nodoCharla);
     if (!MOVIL) for (let t = .95; t > .4 && $('nombres').scrollHeight > $('nombres').clientHeight + 1; t -= .05) $('nombres').style.fontSize = t + 'em';   // que quepan todos
   },
@@ -223,11 +225,9 @@ const P = {
     centro(`<h1>${esc(d.titulo)}</h1><p class="sub">${esc(d.texto)}</p>`);
   },
   pregunta(d) { m.innerHTML = `<div class="enun">${esc(d.texto)}</div>${opsHtml(d, () => '')}<p class="pie">${d.mayoria ? '<b>¿Qué dirá la mayoría?</b> · ' : ''}${activos().filter(p => p.r).length} de ${activos().length} han respondido</p>`; },
-  solucion(d) { m.innerHTML = `<div class="enun">${esc(d.texto)}</div>${opsHtml(d, i => buena(d, i) ? 'si' : 'no')}<p class="pie">${d.podio.length ? d.podio.map((x, i) => `<b>${i + 1}.º</b> ${esc(x)}`).join(' &nbsp; ') : d.mayoria ? 'Nadie ha respondido' : 'Nadie ha acertado'}</p>`; },
-  pulsa(d) {
-    const l = jugadores().filter(p => p.bt != null).sort((a, b) => a.bt - b.bt);
-    m.innerHTML = `<div class="enun">${esc(d.texto)}</div><div class="pulsan">${l.slice(0, 12).map(p => chapa(p.nombre, ent(p).color)).join('')}${l.length > 12 ? `<span>y ${l.length - 12} más</span>` : ''}</div><p class="pie"><b>${l.length ? `Han pulsado ${l.length} de ${activos().length}` : '¿Quién pulsa primero?'}</b></p>`;
-  },
+  solucion(d) { m.innerHTML = `<div class="enun">${esc(d.texto)}</div>${opsHtml(d, i => buena(d, i) ? 'si' : 'no')}<p class="pie">${d.pulsador ? `<b>${esc(d.pulsador)}</b>` : d.podio.length ? d.podio.map((x, i) => `<b>${i + 1}.º</b> ${esc(x)}`).join(' &nbsp; ') : d.mayoria ? 'Nadie ha respondido' : 'Nadie ha acertado'}</p>`; },
+  pulsa(d) { m.innerHTML = `<div class="enun">${esc(d.texto)}</div>${d.ops ? opsHtml(d, i => d.malas.includes(i) ? 'no' : '') : ''}<p class="linea" style="text-align:center">${d.it ? `¡Rebote por ${d.premio}! ¿Quién pulsa?` : '¿Quién pulsa primero?'}</p>`; },
+  turno(d) { m.innerHTML = `<div class="enun">${esc(d.texto)}</div>${opsHtml(d, i => d.malas.includes(i) ? 'no' : '')}<p class="linea" style="text-align:center">Responde ${chapa(d.quien, d.color)}</p>`; },
   patata() {
     const l = J.patatas;
     m.innerHTML = `<div class="patatas ${l.length === 1 ? 'una' : ''}">${l.map(x => `<div class="${x.pum ? 'pum' : ''}">${x.pum ? reventon : globo(x.ini - J.ini, x.fin - x.ini)}<p class="linea">${chapa(x.p.nombre, ent(x.p).color)}</p>${l.length < 3 && !x.pum ? `<p>${esc(x.q.texto)}</p>` : ''}</div>`).join('')}</div>`;
@@ -235,7 +235,7 @@ const P = {
   patataRes(d) { centro(`<h1>¡Quemados!</h1><p class="linea" style="line-height:1.7">${d.quemados.map(p => chapa(p.nombre, ent(p).color)).join(' ')}</p>${d.top.length ? `<p class="sub">Más pases: ${d.top.map(p => `${esc(p.nombre)} (${p.pases})`).join(', ')}</p>` : ''}`); },
   ataque() { centro(`<h1>¡Al ataque!</h1>${J.ataques.map(a => `<p class="linea">${chapa(a.p.nombre, ent(a.p).color)} ${a.hecho ? 'ha elegido' : 'elige víctima…'}</p>`).join('')}`); },
   ataqueRes(d) { centro(d.lineas.map(l => `<p class="linea">${chapa(l.de, l.color)} ${l.arma === 'robar' ? `roba ${l.n} puntos a ${chapa(l.a, l.rival.color)}` : l.arma === 'congelar' ? `congela a ${chapa(l.a, l.rival.color)}` : 'dobla su próxima pregunta'}</p>`).join('')); },
-  reto(d) { centro(d.tipo === 'toques' ? '<h1>¡Tocad!</h1><p class="sub">Todo lo rápido que podáis</p>' : d.tipo === 'crono' ? '<h1>7,00 s</h1><p class="sub">Para tu cronómetro en 7 segundos exactos</p>' : d.verde ? '<h1>¡Verde!</h1>' : '<h1>Espera…</h1>'); },
+  reto(d) { centro(d.tipo === 'toques' ? '<h1>¡Tocad!</h1><p class="sub">Todo lo rápido que podáis</p>' : d.tipo === 'crono' ? `<h1>${d.meta / 1000} segundos</h1><p class="sub">Parad el cronómetro justo ahí</p>` : d.verde ? '<h1>¡Verde!</h1>' : '<h1>Espera…</h1>'); },
   retoRes(d) {
     const v = p => valorReto(d.tipo, p.v, p);
     centro(`<h2>${esc(d.titulo)}</h2>${d.orden.slice(0, 5).map((p, i) => `<p class="linea">${i + 1}. ${chapa(p.nombre, ent(p).color)} ${v(p)}</p>`).join('') || '<p class="sub">Nadie ha puntuado</p>'}`);
@@ -277,11 +277,12 @@ m.addEventListener('click', ev => {
   if (s.n) cfg.jugadores = Math.max(1, Math.min(40, cfg.jugadores + +s.n));
   else if (s.k) cfg[s.k] = s.k === 'equipos' ? +s.v : s.k === 'voz' ? s.v === 'true' : s.v;
   else if (s.r) cfg.rondas[s.r] = !cfg.rondas[s.r];
-  else if (s.id) { ganchos.enviar(s.id, { f: 'llena' }); J.jug.delete(s.id); return difundir(); }
+  else if (s.id) { ganchos.enviar(s.id, { f: 'quitado' }); J.jug.delete(s.id); (J.vetados ||= new Set()).add(s.id); return difundir(); }
   else if (b.id === 'salir') return parent.salirAnfitrion();
   else if (b.id === 'compartir') return compartir(b);
   else if (b.id === 'can') return $('mp3').click();
-  else if (b.id === 'abrir') { crearEquipos(); while (jugadores().length > cfg.jugadores) J.jug.delete(jugadores().pop().id); pantallaEncendida(); son.play().catch(() => {}); if (cfg.voz) try { speechSynthesis.speak(new SpeechSynthesisUtterance('')); } catch {} return fase('sala'); }
+  else if (b.id === 'seguir') { recuperarPartida(); pantallaEncendida(); return; }
+  else if (b.id === 'abrir') { J.reanuda = null; J.vetados = null; crearEquipos(); while (jugadores().length > cfg.jugadores) J.jug.delete(jugadores().pop().id); pantallaEncendida(); son.play().catch(() => {}); if (cfg.voz) try { speechSynthesis.speak(new SpeechSynthesisUtterance('')); } catch {} return fase('sala'); }
   else if (b.id === 'ya') return jugar();
   else if (b.id === 'saltar') return mandos.saltar();
   else if (b.id === 'atras' || b.id === 'otra') return fase('config');
@@ -325,12 +326,16 @@ addEventListener('keydown', ev => {
 });
 addEventListener('beforeunload', ev => { if (J.enJuego) ev.preventDefault(); });
 
-setInterval(charlar, 400);
+setInterval(() => { if (!J.reanuda) charlar(); }, 400);
+let ultimoRepaso = Date.now();
 setInterval(() => {  // presencia y cuenta atrás de la sala
   let c = false; const a = Date.now();
+  // En pausa, o si la página ha estado dormida, no se da a nadie por desconectado: al seguir tienen tiempo de volver.
+  if (J.pausa || a - ultimoRepaso > 4000) jugadores().forEach(p => { if (p.on) p.visto = a; });
+  ultimoRepaso = a;
   for (const p of jugadores()) {
     if (p.on && a - p.visto > 14000) { p.on = false; c = true; }
-    if (!J.enJuego && J.fase === 'sala' && !p.on && a - p.visto > 45000) { J.jug.delete(p.id); c = true; }
+    if (!J.enJuego && J.fase === 'sala' && !J.reanuda && !p.on && a - p.visto > 45000) { J.jug.delete(p.id); c = true; }
   }
   const llena = J.fase === 'sala' && activos().length >= cfg.jugadores;
   if (!llena) { if (cuentaAtras) c = true; cuentaAtras = 0; }
@@ -340,11 +345,14 @@ setInterval(() => {  // presencia y cuenta atrás de la sala
 
 (async () => {
   try { const g = JSON.parse(localStorage.getItem(CLAVE_CFG)); if (g) Object.assign(cfg, g, { rondas: { ...cfg.rondas, ...g.rondas } }); } catch {}
-  pintar();
+  pintar(); if (!MOVIL) ponerseAlDia();
   await cargarTodo().catch(console.error); pintar();
-  try { codigo = sessionStorage.getItem('pya_sala2') || ''; } catch {}
+  // La sala es siempre la misma en este aparato, así el enlace y el QR no cambian.
+  const claveSala = MOVIL ? 'pya_sala_movil' : 'pya_sala_tele';
+  try { codigo = localStorage.getItem(claveSala) || ''; } catch {}
   if (!/^[A-Z]{6}$/.test(codigo)) codigo = Red.azar(6);
-  try { sessionStorage.setItem('pya_sala2', codigo); } catch {}
+  if (await ocupar('sala_' + codigo)) { try { localStorage.setItem(claveSala, codigo); } catch {} }
+  else codigo = Red.azar(6);                          // ya hay otra pestaña con esta sala
   cli = Red.sala(codigo, recibir, () => { estado = MOVIL || cli.vias ? 'lista' : 'espera'; pintar(); });
   if (MOVIL) { estado = 'lista'; pintar(); }
   setTimeout(() => { if (estado === 'espera') { estado = 'error'; pintar(); } }, 20000);

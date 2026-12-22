@@ -19,6 +19,10 @@ Ese móvil lleva el juego: si cambia de aplicación o se bloquea, la partida se 
 
 En solitario no hay Ataque, Dibujo ni La mayoría, la Patata es contrarreloj, cuenta la rapidez y se guarda tu récord. La mayoría necesita al menos 3 jugadores.
 
+## El enlace no cambia
+
+El enlace del juego es siempre `https://soseki2023.github.io/pulsa-y-ataca/`, y la página se pone al día sola. Cada tele o móvil que crea partidas usa siempre la misma sala, así que su QR y su código también son fijos: se pueden imprimir.
+
 ## Jugar con tele
 
 1. Abre `tele.html` en un ordenador conectado a la tele, con Chrome o Edge. Pantalla completa con F11.
@@ -30,13 +34,13 @@ Durante la partida: **espacio** pausa y **Escape** la termina. No recargues la p
 
 ## Puntos
 
-En todas las rondas de preguntas puntúan todos los que aciertan, según el orden: 200 el primero, y baja puesto a puesto hasta 50. En el pulsador cuenta el orden al pulsar y fallar resta 50. En los retos, de 300 a 50 según el puesto. Por equipos se suma la media de sus jugadores.
+En todas las rondas de preguntas puntúan todos los que aciertan, según el orden: 200 el primero, y baja puesto a puesto hasta 50. En el pulsador responde solo el primero que pulsa, y bloquea a los demás. Acertar da 200 puntos; fallar resta 50 y abre un rebote para el resto, por 150 y luego por 100. Por equipos, si falla uno, su equipo no entra en el rebote. En los retos, de 300 a 50 según el puesto. Por equipos se suma la media de sus jugadores.
 
 **La mayoría:** preguntas de opinión. Solo puntúan los que eligen la respuesta más votada, según el orden. Si hay empate, valen todas las empatadas.
 
 **Parejas:** cada uno encuentra las parejas en su propio tablero. Puntúa de 300 a 50 según el puesto: primero quien encuentra más y, a igualdad, quien tarda menos.
 
-**Dibujo:** una persona al azar elige una de tres palabras y la dibuja en 60 segundos. Los demás escriben qué es; no importan las tildes ni una letra mal. Puntúan todos los que aciertan, según el orden, y quien dibuja gana hasta 200 según cuántos lo adivinen. A mitad de tiempo sale la primera letra. Hacen falta 2 jugadores.
+**Dibujo:** una persona elige una de tres palabras y la dibuja. Dibujan todos por turnos, y cada turno dura entre 60 segundos (hasta 4 jugadores) y 25 (con muchos). Los demás escriben qué es; no importan las tildes ni una letra mal. Puntúan todos los que aciertan, según el orden, y quien dibuja gana hasta 200 según cuántos lo adivinen. A mitad de tiempo sale la primera letra. Hacen falta 2 jugadores.
 
 **Patata caliente:** un globo se va hinchando hasta explotar. Quien lo tiene debe acertar una pregunta rápida para pasarlo. Cada pase suma 50, y si te explota pierdes 150. Fallar te bloquea 1,5 segundos y sale otra pregunta. Hay un globo por cada 7 jugadores, más o menos, y duran más cuanta más gente juega: unos 14 segundos con 2 jugadores, 24 con 10 y 46 con 28.
 
@@ -54,9 +58,13 @@ Entre rondas hay dos tiradas: una de quien gana la ronda y otra de alguien al az
 - **100 al último**, **150 al azar**, **150 al mejor** (el rival con más puntos) y **Mitad al azar:** los da de los suyos.
 - **Rivales +50** y **Rivales +100:** los demás ganan esos puntos.
 
+## Pausa y partida a medias
+
+La pausa sigue en la misma pregunta, con el mismo tiempo. Si se recarga la tele o el móvil que lleva la partida, en los ajustes sale **Seguir la partida**: vuelve al principio de la ronda en la que estabais, con los puntos de cada uno. Se guarda tres horas.
+
 ## El presentador
 
-Entretiene mientras entra la gente en la sala, da la bienvenida y explica las reglas antes de cada prueba, con voz y bocadillos. Se puede saltar (botón **Saltar** o Intro) y quitar en los ajustes. Lo que dice está en `reglas.js`.
+Entretiene mientras entra la gente en la sala, da la bienvenida y explica las reglas antes de cada prueba, con voz y bocadillos. Suelta un chiste antes de casi todas las pruebas, sin repetir hasta que salen los 50. Se puede saltar (botón **Saltar** o Intro) y quitar en los ajustes. Lo que dice está en `reglas.js`.
 
 Sus frases, las preguntas y las respuestas están grabadas en la carpeta `voz`. Lo que lleva nombres de jugadores, y las frases que cambies o añadas, lo dice la voz del dispositivo.
 

@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#FFC914"><title>Pulsa y Ataca</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='14' fill='%23E4312B' stroke='%2317130F' stroke-width='3'/></svg>">
-<link rel="stylesheet" href="estilo.css?v=12">
+<link rel="stylesheet" href="estilo.css?v=13">
 <style>
 body{overscroll-behavior:none}
 #app{min-height:100dvh;display:flex;flex-direction:column;padding:max(14px,env(safe-area-inset-top)) 16px max(16px,env(safe-area-inset-bottom));max-width:560px;margin:auto}
@@ -25,6 +25,7 @@ input{width:100%;padding:15px;font-size:20px;border:3px solid var(--tinta);borde
 .ops button:active{transform:scale(.98)}
 .ops .sel{outline:5px solid var(--tinta)}.ops .no{opacity:.3}
 #pulsador{width:min(76vw,52vh,360px);aspect-ratio:1;border-radius:50%;background:var(--rojo);color:#fff;border:10px solid var(--tinta);font-family:Titulo,Impact;font-size:42px;box-shadow:0 14px 0 var(--tinta);margin-bottom:14px}
+.bloqueado{background:#8E8674!important;font-size:30px!important}
 #pulsador:active,#pulsador.dado{transform:translateY(11px);box-shadow:0 3px 0 var(--tinta)}
 .grande{font-size:72px}
 .lista{display:grid;gap:9px;width:100%}
@@ -82,12 +83,20 @@ body.quema{background:#FF8A1F}
 </style></head><body>
 <div id="app"><header id="cab" hidden></header><div id="barra" hidden><i></i></div><div id="ronda" hidden></div><main id="m"></main></div>
 <div id="aviso" role="status" hidden></div>
-<script src="lib/mqtt.min.js"></script><script src="lib/peerjs.min.js"></script><script src="red.js?v=11"></script><script src="comun.js?v=12"></script>
+<script src="lib/mqtt.min.js"></script><script src="lib/peerjs.min.js"></script><script src="red.js?v=13"></script><script src="comun.js?v=13"></script>
 <script>
 const $ = id => document.getElementById(id), m = $('m');
 const guarda = (k, v) => { try { v === undefined ? 0 : localStorage.setItem(k, v); return localStorage.getItem(k); } catch { return v ?? null; } };
 let codigo = (new URLSearchParams(location.search).get('s') || '').toUpperCase();
-let id = guarda('pya_id'); if (!/^[A-Z]{12}$/.test(id || '')) guarda('pya_id', id = Red.azar(12));
+// Cada pestaña es un jugador. Si se recarga, recupera el suyo.
+let id = null;
+const idListo = (async () => {
+  let x = null; try { x = sessionStorage.getItem('pya_id'); } catch {}
+  x ||= guarda('pya_id'); const vale = /^[A-Z]{12}$/.test(x || '');
+  if (vale && await ocupar('id_' + x)) id = x;
+  else { id = Red.azar(12); if (!vale) guarda('pya_id', id); await ocupar('id_' + id); }
+  try { sessionStorage.setItem('pya_id', id); } catch {}
+})();
 let cli, nombre = '', e = null, llegada = 0, dibujada = 0, arma = 'robar', toques = 0, tictac;
 const vibra = p => { try { navigator.vibrate?.(p); } catch {} };
 const manda = o => cli?.enviar(o);
@@ -101,7 +110,7 @@ function entrada(error) {
   centro(`<h1>Pulsa y Ataca</h1>${error ? `<p role="alert">${esc(error)}</p>` : `<p>${invitado ? 'Sala ' + esc(codigo) : 'De 1 a 40 jugadores, con tele o sin ella.'}</p>`}
   <form id="f"><label>Tu nombre<input id="nom" maxlength="14" autocomplete="off" value="${esc(nombre || guarda('pya_nombre') || '')}" required></label>
   ${invitado ? '' : `<button class="btn" type="button" id="crear">Crear partida en este móvil</button><p class="o">o únete a una</p>
-  <label>Código de la sala<input id="cod" maxlength="6" autocapitalize="characters" autocomplete="off" value="${esc(codigo)}"></label>`}
+  <label>Código de la sala<input id="cod" maxlength="6" autocapitalize="characters" autocomplete="off" value="${esc(codigo || guarda('pya_ultima') || '')}"></label>`}
   <button class="btn ${invitado ? '' : 'claro'}">Entrar</button></form>${invitado ? '' : '<p style="margin-top:22px;font-size:16px"><a href="tele.html">Usar una tele u ordenador como pantalla</a></p>'}`);
   const listo = () => { nombre = $('nom').value.trim(); if (!nombre) { $('nom').focus(); $('nom').reportValidity(); return false; } guarda('pya_nombre', nombre); pantallaEncendida(); return true; };
   if ($('crear')) $('crear').onclick = () => listo() && anfitrion();
@@ -114,11 +123,12 @@ function entrada(error) {
 }
 
 /* --- crear la partida en este móvil, sin tele --- */
-function anfitrion() {
+async function anfitrion() {
+  await idListo;
   centro('<h2>Preparando la partida…</h2>');
   motor = document.createElement('iframe'); motor.id = 'motor'; motor.title = 'Ajustes de la partida';
   motor.allow = 'autoplay; web-share; clipboard-write; screen-wake-lock';
-  const q = new URLSearchParams(location.search); q.delete('s'); q.delete('v'); q.set('movil', '1');
+  const q = new URLSearchParams(location.search); q.delete('s'); q.delete('v'); q.set('movil', '1'); q.set('v', VERSION);
   motor.src = 'tele.html?' + q; document.body.append(motor);
   motor.onload = () => { e = null; cli = motor.contentWindow.conectarLocal(id, () => ({ t: 'hola', nombre, k: e?.k }), recibir); };
 }
@@ -135,7 +145,8 @@ $('ronda').addEventListener('click', ev => {
 });
 addEventListener('beforeunload', ev => { if (motor?.contentWindow.mandos?.enJuego()) ev.preventDefault(); });
 
-function conectar() {
+async function conectar() {
+  await idListo; guarda('pya_ultima', codigo);
   centro('<h2>Entrando en la sala…</h2>');
   cli?.cerrar(); e = null; const inicio = Date.now();
   cli = Red.entrar(codigo, id, () => ({ t: 'hola', nombre, k: e?.k }), recibir);
@@ -159,16 +170,19 @@ function trazos(n) {
 }
 function recibir(n) {
   if (n.f === 'trazos') return trazos(n);
-  aviso('');
+  if (!n.pausa) aviso('');
   if (motor && n.f === 'fuera') return;
   if (n.f === 'cerrada') return centro('<h2>La sala aún no está abierta</h2><p>Espera a que terminen de configurar la partida.</p>');
+  if (n.f === 'quitado') return centro('<h2>Te han quitado de la sala</h2><p>Habla con quien lleva la partida.</p>');
   if (n.f === 'llena') return centro('<h2>Sala completa</h2><p>Se ha llegado al número de jugadores elegido.</p>');
   if (n.f === 'fuera') { e = null; return cli.latir(); }
   if (e && n.k < e.k && n.k > 1) return;
   const previa = e; e = n; llegada = performance.now();
   const clave = x => x && [x.f, x.n, x.it, x.titulo, x.tipo, x.verde, x.paso, x.nq].join('|');
   const nueva = clave(previa) !== clave(n);
-  if (nueva) { dibujada = performance.now(); arma = 'robar'; toques = 0; }
+  if (n.pausa && !parado) parado = performance.now();
+  else if (!n.pausa && parado) { dibujada += performance.now() - parado; parado = 0; }
+  if (nueva) { if (parado) parado = performance.now(); dibujada = performance.now(); arma = 'robar'; toques = 0; }
   $('cab').hidden = false;
   $('cab').innerHTML = `<b>${esc(n.yo.nombre)}</b>${n.yo.eq ? `<span class="eq" style="background:${n.yo.eq.color}">${esc(n.yo.eq.nombre)}</span>` : ''}${n.yo.puesto ? `<span>${n.solo ? '' : n.yo.puesto + '.º · '}${n.yo.pts} pts</span>` : ''}`;
   $('ronda').hidden = !(n.st && n.ronda); $('ronda').innerHTML = `<span>${esc(n.ronda || '')}${n.paso2 ? ' · ' + n.paso2 : ''}</span>${motor && n.f !== 'fin' ? `${n.f === 'intro' ? '<button data-m="saltar">Saltar</button>' : ''}<button data-m="pausa">${n.pausa ? 'Seguir' : 'Pausa'}</button><button data-m="terminar">Terminar</button>` : ''}`;
@@ -184,7 +198,8 @@ let apoyado = null;
 document.addEventListener('pointerdown', ev => { apoyado = ev.target.closest('button'); }, true);
 m.addEventListener('click', ev => { const b = ev.target.closest('button'); if (b && ev.detail && b !== apoyado) { ev.stopPropagation(); ev.preventDefault(); } }, true);
 const MARGEN = 350;                       // ms: ignora un segundo toque nervioso sobre opciones recién salidas
-const rt = () => performance.now() - dibujada;
+let parado = 0;                           // en pausa, el cronómetro del móvil también se para
+const rt = () => (parado || performance.now()) - dibujada;
 const tocar = (el, fn) => el.addEventListener('pointerdown', ev => { ev.preventDefault(); fn(ev); });
 const pulsar = (el, fn) => { el.onclick = fn; };
 
@@ -240,16 +255,16 @@ function pinta(n, nueva) {
       if (n.solo) return centro(`<h1>${n.pases} ${n.pases === 1 ? 'acierto' : 'aciertos'}</h1><p class="num grande">+${n.gana}</p>`);
       centro(`<h1>${n.pum ? '¡Quemado!' : n.pases ? 'Te has librado' : 'No te ha tocado'}</h1>${n.gana ? `<p class="num grande">${n.gana > 0 ? '+' : ''}${n.gana}</p>` : ''}<p>${n.pases} ${n.pases === 1 ? 'pase' : 'pases'}</p>${n.quemados ? `<p class="podio">${n.quemados.length > 1 ? 'Se queman' : 'Se quema'}<br><b>${n.quemados.map(esc).join('<br>')}</b></p>` : ''}`); },
     pulsa() {
-      if (n.paso === 'hecho') return centro('<h1>Enviada</h1><p>A ver si aciertas.</p>');
-      if (n.paso === 'elige') {
-        opciones(null, []); if (nueva) vibra(40);
-        const k = n.k; setTimeout(() => { if (e.k === k) centro('<h1>Tiempo</h1><p>No has respondido en 7 segundos.</p>'); }, Math.max(0, n.lim - rt()));
-        return;
-      }
-      centro(`<p class="enun">${esc(n.texto)}</p><button id="pulsador">Pulsa</button><p>Verás las opciones al pulsar.</p>`);
+      if (!n.puede) return centro(`<p class="enun">${esc(n.texto)}</p><h2>Ya has fallado esta</h2><p>Ahora es el rebote de los demás.</p>`);
+      centro(`<p class="enun">${esc(n.texto)}</p><button id="pulsador">${n.it ? 'Rebote' : 'Pulsa'}</button><p>${n.it ? 'Han fallado. ¡Es tu oportunidad!' : 'Verás las opciones al pulsar.'}</p>`);
+      if (nueva && n.it) vibra([80, 50, 80]);
       let ya = false;
       const f = () => { if (ya || n.pausa) return; ya = true; $('pulsador').classList.add('dado'); vibra(60); manda({ t: 'pulsa', rt: rt() }); };
       tocar($('pulsador'), f); $('pulsador').onclick = f;
+    },
+    turno() {
+      if (n.mio) { opciones(null, n.malas); if (nueva) vibra([90, 50, 90]); return; }
+      centro(`<p class="enun">${esc(n.texto)}</p><button id="pulsador" class="bloqueado" disabled>Bloqueado</button><p>Responde <b>${esc(n.quien)}</b>. Si falla, hay rebote.</p>`);
     },
     ataque() {
       if (n.hecho) return centro('<h1>Ataque lanzado</h1>');
@@ -362,27 +377,27 @@ function opciones(r, malas) {
   }
   let ya = r != null;
   bs.forEach((b, i) => { b.disabled = ya || malas.includes(i); b.onclick = () => {
-    if (ya || e.pausa || (e.f === 'pulsa' && rt() < MARGEN)) return; ya = true; vibra(30); manda({ t: 'resp', v: i, rt: rt() });
+    if (ya || e.pausa || (e.f === 'turno' && rt() < MARGEN)) return; ya = true; vibra(30); manda({ t: 'resp', v: i, rt: rt() });
     bs.forEach((x, j) => x.classList.add(i === j ? 'sel' : 'no'));
   }; });
 }
 const retos = {
   toques() {
-    m.className = ''; m.innerHTML = '<button class="zona">¡Toca!</button>'; const z = m.firstChild, k = e.k;
-    tocar(z, () => { if (e.k !== k || e.pausa) return; toques++; z.textContent = toques; });
+    m.className = ''; m.innerHTML = '<button class="zona">¡Toca!</button>'; const z = m.firstChild;
+    tocar(z, () => { if (e.tipo !== 'toques' || e.f !== 'reto' || e.pausa) return; toques++; z.textContent = toques; });
     const t = setInterval(() => { if (e.tipo !== 'toques' || e.f !== 'reto') return clearInterval(t); manda({ t: 'reto', v: toques }); if (rt() > e.dur) { z.disabled = true; clearInterval(t); manda({ t: 'reto', v: toques }); } }, 400);
   },
   crono(n) {
-    if (n.v != null) return centro(`<h1>${(n.v / 1000).toFixed(2).replace('.', ',')} s</h1><p>El objetivo eran 7,00 s.</p>`);
+    if (n.v != null) return centro(`<h1>${(n.v / 1000).toFixed(2).replace('.', ',')} s</h1><p>El objetivo eran ${n.meta / 1000} s.</p>`);
     m.className = ''; m.innerHTML = '<button class="zona">0,0</button>'; const z = m.firstChild, k = e.k; let ya = false;
-    tocar(z, () => { if (ya) return; ya = true; vibra(40); manda({ t: 'reto', v: Math.round(rt()) }); });
-    const p = () => { if (e.k !== k || ya) return; const s = rt(); z.textContent = s < 2000 ? (s / 1000).toFixed(1).replace('.', ',') : 'Para en 7'; if (s < 2100) requestAnimationFrame(p); }; p();
+    tocar(z, () => { if (ya || e.pausa) return; ya = true; vibra(40); manda({ t: 'reto', v: Math.round(rt()) }); });
+    const p = () => { if (e.k !== k || ya) return; const s = rt(); z.textContent = s < 2000 ? (s / 1000).toFixed(1).replace('.', ',') : 'Para en ' + n.meta / 1000; if (s < 2100) requestAnimationFrame(p); }; p();
   },
   semaforo(n) {
     if (n.v === -1) return centro('<h1>¡En rojo no!</h1><p>Quedas fuera de este reto.</p>');
     if (n.v != null) return centro(`<h1>${n.v} ms</h1><p>Tu tiempo de reacción.</p>`);
     m.className = ''; m.innerHTML = `<button class="zona ${n.verde ? 'verde' : ''}">${n.verde ? '¡Ya!' : 'Espera…'}</button>`; let ya = false;
-    tocar(m.firstChild, () => { if (ya) return; ya = true; manda({ t: 'reto', v: n.verde ? Math.max(1, Math.round(rt())) : -1 }); });
+    tocar(m.firstChild, () => { if (ya || e.pausa) return; ya = true; manda({ t: 'reto', v: n.verde ? Math.max(1, Math.round(rt())) : -1 }); });
   }
 };
 (function reloj() {
@@ -394,5 +409,5 @@ const retos = {
   if (e?.dur && !e.pausa) $('barra').firstChild.style.transform = `scaleX(${Math.max(0, Math.min(1, (e.rem - (performance.now() - llegada)) / e.dur))})`;
   requestAnimationFrame(reloj);
 })();
-entrada();
+entrada(); ponerseAlDia();
 </script></body></html>

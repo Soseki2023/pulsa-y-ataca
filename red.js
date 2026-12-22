@@ -90,6 +90,25 @@ const Red = (() => {
   }
   return { sala, entrar, azar, propio, peerPropio };
 })();
+/* --- siempre la última versión, sin cambiar de enlace --- */
+const VERSION = 13;                       // al publicar cambios: subir aquí, en version.json y en los ?v= de las páginas
+async function ponerseAlDia() {
+  try {
+    const { v } = await (await fetch('version.json?t=' + Date.now(), { cache: 'no-store' })).json();
+    if (!(v > VERSION) || sessionStorage.getItem('pya_recarga') === String(v)) return;
+    sessionStorage.setItem('pya_recarga', v);
+    await fetch(location.href, { cache: 'reload' }); location.reload();
+  } catch {}
+}
+// Reserva un nombre en este navegador: así dos pestañas no son el mismo jugador ni la misma sala.
+async function ocupar(nombre) {
+  if (!navigator.locks) return true;
+  for (let i = 0; i < 5; i++) {
+    if (await new Promise(r => navigator.locks.request('pya_' + nombre, { ifAvailable: true }, l => { r(!!l); return l ? new Promise(() => {}) : undefined; }))) return true;
+    await new Promise(r => setTimeout(r, 200));      // al recargar, la página anterior tarda un instante en soltarlo
+  }
+  return false;
+}
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 async function pantallaEncendida() {
   const pedir = async () => { try { await navigator.wakeLock?.request('screen'); } catch {} };

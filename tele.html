@@ -49,16 +49,16 @@ button:disabled{opacity:.4;cursor:default}
 <div id="t"><div id="sup"></div><div id="barra"><i></i></div><main id="m"></main></div>
 <div id="pausa" hidden><h1>Pausa</h1><p>Pulsa espacio para seguir</p></div>
 <audio id="son"></audio><input type="file" id="mp3" accept="audio/*" multiple hidden>
-<script src="lib/mqtt.min.js"></script><script src="lib/qrcode.js"></script><script src="lib/peerjs.min.js"></script><script src="red.js?v=3"></script><script src="juego.js?v=3"></script>
+<script src="lib/mqtt.min.js"></script><script src="lib/qrcode.js"></script><script src="lib/peerjs.min.js"></script><script src="red.js?v=4"></script><script src="juego.js?v=4"></script>
 <script>
 const $ = i => document.getElementById(i), m = $('m'), son = $('son');
 let cli, codigo = '', estado = 'espera', faseVista = 0, cuentaAtras = 0;
-const casa = new URL('./', location.href), enlace = () => { const u = new URL(casa); u.searchParams.set('s', codigo); u.searchParams.set('v', 3); if (Red.propio) u.searchParams.set('broker', Red.propio); if (Red.peerPropio) u.searchParams.set('peer', Red.peerPropio); return u.href; };
+const casa = new URL('./', location.href), enlace = () => { const u = new URL(casa); u.searchParams.set('s', codigo); u.searchParams.set('v', 4); if (Red.propio) u.searchParams.set('broker', Red.propio); if (Red.peerPropio) u.searchParams.set('peer', Red.peerPropio); return u.href; };
 
 /* --- sonido y voz --- */
 let ac;
 const nota = (f, t, d, tipo = 'square', v = .12) => { const o = ac.createOscillator(), g = ac.createGain(), s = ac.currentTime + t; o.type = tipo; o.frequency.value = f; g.gain.setValueAtTime(v, s); g.gain.exponentialRampToValueAtTime(.001, s + d); o.connect(g).connect(ac.destination); o.start(s); o.stop(s + d); };
-const SON = { entra: [[660, 0, .1], [880, .08, .12]], ronda: [[392, 0, .15], [523, .13, .15], [659, .26, .15], [784, .39, .4]], bien: [[523, 0, .12], [659, .1, .12], [1047, .2, .35]], mal: [[196, 0, .25], [147, .2, .5]], pulsador: [[220, 0, .4], [233, 0, .4]], ataque: [[880, 0, .1], [440, .1, .1], [880, .2, .1], [440, .3, .3]], verde: [[988, 0, .3]], final: [[523, 0, .2], [523, .2, .1], [523, .3, .1], [698, .4, .3], [880, .7, .3], [1047, 1, .8]] };
+const SON = { entra: [[660, 0, .1], [880, .08, .12]], ronda: [[392, 0, .15], [523, .13, .15], [659, .26, .15], [784, .39, .4]], bien: [[523, 0, .12], [659, .1, .12], [1047, .2, .35]], mal: [[196, 0, .25], [147, .2, .5]], pulsador: [[220, 0, .4], [233, 0, .4]], ataque: [[880, 0, .1], [440, .1, .1], [880, .2, .1], [440, .3, .3]], verde: [[988, 0, .3]], tic: [[1200, 0, .03]], final: [[523, 0, .2], [523, .2, .1], [523, .3, .1], [698, .4, .3], [880, .7, .3], [1047, 1, .8]] };
 ganchos.sonido = n => { if (ac) SON[n]?.forEach(a => nota(...a)); };
 ganchos.voz = t => {
   if (!window.speechSynthesis) return; speechSynthesis.cancel(); if (!t || !cfg.voz) return;
@@ -90,24 +90,36 @@ async function cargarPreguntas() {
 }
 /* --- pantallas --- */
 const seg = (k, ops, v) => `<div class="seg">${ops.map(([x, t]) => `<button data-k="${k}" data-v="${x}" aria-pressed="${String(x) === String(v)}">${t}</button>`).join('')}</div>`;
-function minutos() { const n = DURACION[cfg.duracion], r = cfg.rondas; return Math.max(1, Math.round((r.todos * (n * 17 + 14) + r.pulsador * (n * 22 + 14) + (r.musica && J.canciones.length >= 4) * (n * 17 + 14) + r.ataque * (n * 31 + 14) + r.retos * 75 + r.final * 45) / 60)); }
+function minutos() { const n = DURACION[cfg.duracion], r = cfg.rondas; return Math.max(1, Math.round((r.todos * (n * 17 + 14) + r.pulsador * (n * 22 + 14) + (r.musica && J.canciones.length >= 4) * (n * 17 + 14) + r.ataque * (n * 31 + 14) + r.retos * 75 + r.final * 45 + r.ruleta * 36 * Math.max(0, r.todos + r.pulsador + (r.musica && J.canciones.length >= 4) + r.ataque + r.retos + r.final - 1)) / 60)); }
 const chapa = (t, c) => `<span class="chapa" style="background:${c}">${esc(t)}</span>`;
 const opsHtml = (d, fn) => `<div class="ops">${d.ops.map((o, i) => `<div class="op${i} ${fn(i)}"><span>${'ABCD'[i]}. ${esc(o)}</span>${d.cuenta && !d.sinTurno ? `<span class="num">${d.cuenta[i]}</span>` : ''}</div>`).join('')}</div>`;
 function ranking(lista, dif) {
   const cols = lista.length > 24 ? 4 : lista.length > 16 ? 3 : lista.length > 8 ? 2 : 1, filas = Math.ceil(lista.length / cols), tam = Math.min(cols === 4 ? 1.7 : cols === 3 ? 2 : 3.4, ((dif ? 37 : 30) / filas - .7) / 2.1);
   return `<div class="rank" style="grid-template-columns:repeat(${cols},minmax(0,1fr));grid-template-rows:repeat(${filas},auto);font-size:calc(var(--u)*${tam})">${lista.map(({ e, dif: x }) => `<div style="background:${e.color}"><span class="num">${puesto(e)}</span><span>${esc(e.nombre)}</span>${dif && x ? `<span>${x > 0 ? '+' : ''}${x}</span>` : ''}<span class="num">${e.pts}</span></div>`).join('')}</div>`;
 }
+function anguloRueda() {
+  const x = J.fase === 'giro' ? Math.min(1, (T() - J.ini) / J.dur) : J.fase === 'giroRes' ? 1 : 0;
+  return (J.d.angulo || 0) * (1 - (1 - x) ** 3);
+}
+function rueda(d) {
+  const n = d.segs.length, a = Math.PI / n, x = Math.sin(a) * 100, y = -Math.cos(a) * 100;
+  return `<svg viewBox="-108 -114 216 222" style="height:calc(var(--u)*41);flex:none" role="img" aria-label="Ruleta"><circle r="105" fill="#17130F"/><g id="rueda" transform="rotate(${anguloRueda()})">${d.segs.map((s, i) => `<g transform="rotate(${i * 360 / n})"><path d="M0 0L${-x} ${y}A100 100 0 0 1 ${x} ${y}Z" fill="${s.b ? '#118A4E' : '#E4312B'}" stroke="#17130F" stroke-width="2"/><text transform="translate(0 -94) rotate(90)" dominant-baseline="central" fill="#fff" font-size="${s.t.length > 7 ? 11 : 14}" font-weight="800">${esc(s.t)}</text></g>`).join('')}</g><circle r="15" fill="#FFF8E1" stroke="#17130F" stroke-width="4"/><path d="M-9 -113H9L0 -92Z" fill="#FFF8E1" stroke="#17130F" stroke-width="3" stroke-linejoin="round"/></svg>`;
+}
+const conRueda = (d, h) => { m.innerHTML = `<div style="flex:1;display:flex;align-items:center;justify-content:center;gap:calc(var(--u)*5);min-height:0">${rueda(d)}<div style="width:calc(var(--u)*42);display:grid;gap:.6em;font-size:calc(var(--u)*2.6)">${h}</div></div>`; };
 const P = {
+  ruleta(d) { conRueda(d, `<h2>Lanza</h2><p class="linea">${chapa(d.quien, d.color)}</p><p>${esc(d.motivo[0].toUpperCase() + d.motivo.slice(1))}. Pulsa en tu móvil.</p>`); },
+  giro(d) { conRueda(d, `<h2>Girando…</h2><p class="linea">${chapa(d.quien, d.color)}</p>`); },
+  giroRes(d) { conRueda(d, `<h1>${d.bueno ? '¡Premio!' : '¡Castigo!'}</h1><p class="linea">${esc(d.texto)}</p>`); },
   config() {
     const r = cfg.rondas, sino = (k, t) => `<button data-r="${k}" aria-pressed="${r[k]}">${t}</button>`;
     m.innerHTML = `<div id="cfg">
     <fieldset><legend>Número de jugadores</legend><div class="paso"><button data-n="-1" aria-label="Menos">−</button><span class="num">${cfg.jugadores}</span><button data-n="1" aria-label="Más">+</button></div></fieldset>
     <fieldset><legend>Modo</legend>${seg('modo', [['equipos', 'Por equipos'], ['individual', 'Individual']], cfg.modo)}${cfg.modo === 'equipos' ? `<div style="margin-top:.8em">${seg('equipos', [2, 3, 4, 5, 6, 7, 8].map(x => [x, x]), cfg.equipos)}</div><p class="nota">${cfg.equipos} equipos de ${Math.floor(cfg.jugadores / cfg.equipos)}${cfg.jugadores % cfg.equipos ? ' o ' + Math.ceil(cfg.jugadores / cfg.equipos) : ''}</p>` : ''}</fieldset>
-    <fieldset><legend>Rondas</legend><div class="seg">${sino('todos', 'Todos a una')}${sino('pulsador', 'Pulsador')}${sino('ataque', 'Ataque')}${sino('retos', 'Retos')}${sino('final', 'Apuesta final')}${sino('musica', 'Musical')}</div>
+    <fieldset><legend>Rondas</legend><div class="seg">${sino('todos', 'Todos a una')}${sino('pulsador', 'Pulsador')}${sino('ataque', 'Ataque')}${sino('retos', 'Retos')}${sino('final', 'Apuesta final')}${sino('musica', 'Musical')}${sino('ruleta', 'Ruleta entre rondas')}</div>
       ${r.musica ? `<p class="nota">${J.canciones.length < 4 ? 'Para la ronda musical elige al menos 4 canciones de este ordenador.' : J.canciones.length + ' canciones listas.'} <button id="can" class="claro" style="padding:.3em .8em">Elegir canciones</button></p>` : ''}</fieldset>
     <fieldset><legend>Duración</legend>${seg('duracion', [['corta', 'Corta'], ['normal', 'Normal'], ['larga', 'Larga']], cfg.duracion)}<p class="nota">Unos ${minutos()} minutos, ${DURACION[cfg.duracion]} preguntas por ronda</p>
       <div style="margin-top:.8em">${seg('voz', [[true, 'Con voz'], [false, 'Sin voz']], cfg.voz)}</div></fieldset></div>
-    <div style="display:flex;gap:1em;align-items:center"><button id="abrir" style="font-size:1.4em" ${estado === 'lista' && J.banco.length && Object.values(r).some(Boolean) ? '' : 'disabled'}>Abrir la sala</button><span role="status">${estado === 'espera' ? 'Conectando…' : estado === 'error' ? 'No hay conexión con el servidor. Revisa internet y recarga la página.' : !J.banco.length ? 'No se ha podido leer preguntas.csv.' : J.banco.length + ' preguntas cargadas'}</span></div>`;
+    <div style="display:flex;gap:1em;align-items:center"><button id="abrir" style="font-size:1.4em" ${estado === 'lista' && J.banco.length && Object.entries(r).some(([k, v]) => v && k !== 'ruleta') ? '' : 'disabled'}>Abrir la sala</button><span role="status">${estado === 'espera' ? 'Conectando…' : estado === 'error' ? 'No hay conexión con el servidor. Revisa internet y recarga la página.' : !J.banco.length ? 'No se ha podido leer preguntas.csv.' : J.banco.length + ' preguntas cargadas'}</span></div>`;
   },
   sala() {
     const l = jugadores(), q = qrcode(0, 'M'); q.addData(enlace()); q.make();
@@ -139,14 +151,18 @@ function centro(h) { m.classList.add('centro'); m.innerHTML = h; }
 function pintar() {
   const nueva = faseVista !== J.nf; faseVista = J.nf;
   const foco = document.activeElement?.dataset, sel = foco && Object.entries(foco).map(([k, v]) => `[data-${k}="${CSS.escape(v)}"]`).join('');
-  m.className = nueva ? 'nuevo' : ''; P[J.fase]?.(J.d);
+  m.className = nueva && !J.fase.startsWith('giro') ? 'nuevo' : ''; P[J.fase]?.(J.d);
   if (sel) m.querySelector(sel)?.focus();
   const d = J.d;
   $('sup').innerHTML = J.fase === 'config' ? '<span class="num" style="font-size:2em">Pulsa y Ataca</span>' : `<span class="num">${esc(J.ronda?.nombre || 'Pulsa y Ataca')}${d.total > 1 ? ` · ${d.n} de ${d.total}` : ''}</span><span>${d.cat && J.fase !== 'apuesta' ? esc(d.cat) + ' · ' : ''}Sala <b>${codigo}</b>${cli && !cli.vias ? ' · Sin conexión, reintentando' : ''}</span>`;
   $('barra').style.visibility = J.dur ? 'visible' : 'hidden'; $('pausa').hidden = !J.pausa;
 }
 ganchos.cambio = pintar;
-(function reloj() { if (J.dur) $('barra').firstChild.style.transform = `scaleX(${Math.max(0, Math.min(1, (J.fin - T()) / J.dur))})`; requestAnimationFrame(reloj); })();
+let ultimoTic = 0;
+(function reloj() {
+  const g = $('rueda');
+  if (g && J.fase === 'giro') { const a = anguloRueda(), k = Math.floor(a / (360 / J.d.segs.length) + .5); g.setAttribute('transform', `rotate(${a})`); if (k !== ultimoTic) { ultimoTic = k; ganchos.sonido('tic'); } }
+  if (J.dur) $('barra').firstChild.style.transform = `scaleX(${Math.max(0, Math.min(1, (J.fin - T()) / J.dur))})`; requestAnimationFrame(reloj); })();
 
 m.addEventListener('click', ev => {
   const b = ev.target.closest('button'); if (!b) return; const s = b.dataset;

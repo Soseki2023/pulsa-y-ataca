@@ -18,6 +18,18 @@ Concurso de fiesta para 2 a 40 jugadores. La tele es el plató y cada móvil es 
 
 Durante la partida: **espacio** pausa y **Escape** la termina. No recargues la página de la tele ni la dejes en segundo plano. Si un móvil se bloquea o se recarga, vuelve a entrar con sus puntos.
 
+## La ruleta
+
+Al acabar cada ronda, salvo la última, hay dos tiradas: una de quien gana la ronda y otra de alguien al azar que todavía no haya lanzado. Por equipos, lanza quien más puntos aportó al equipo ganador. Si nadie pulsa en 10 segundos, gira sola. Se puede quitar en los ajustes.
+
+| Buenas | Malas |
+|---|---|
+| +300 puntos | −150 puntos |
+| +150 puntos | Pierde el 25 % de sus puntos |
+| Su próximo test vale doble | Empieza su próximo test con 5 s de hielo |
+| Roba 150 al rival con más puntos | Regala 100 al último |
+| Los rivales pierden 50 | Los rivales ganan 50 |
+
 ## Cambiar las preguntas
 
 Edita `preguntas.csv` con Excel o desde la web de GitHub. Una pregunta por fila, separando con punto y coma:

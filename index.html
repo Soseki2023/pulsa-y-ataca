@@ -39,7 +39,7 @@ input{width:100%;padding:15px;font-size:20px;border:3px solid var(--tinta);borde
 </style></head><body>
 <div id="app"><header id="cab" hidden></header><div id="barra" hidden><i></i></div><main id="m"></main></div>
 <div id="aviso" role="status" hidden></div>
-<script src="lib/mqtt.min.js"></script><script src="lib/peerjs.min.js"></script><script src="red.js?v=3"></script>
+<script src="lib/mqtt.min.js"></script><script src="lib/peerjs.min.js"></script><script src="red.js?v=4"></script>
 <script>
 const $ = id => document.getElementById(id), m = $('m');
 const guarda = (k, v) => { try { v === undefined ? 0 : localStorage.setItem(k, v); return localStorage.getItem(k); } catch { return v ?? null; } };
@@ -139,6 +139,14 @@ function pinta(n, nueva) {
     reto() { retos[n.tipo](n); },
     retoRes() { centro(n.pos ? `<h1>${n.pos}.º</h1><p class="num grande">+${n.gana}</p>` : '<h1>Fuera</h1><p>Esta vez no puntúas.</p>'); },
     marcador() { centro(`<h1>${n.yo.puesto}.º</h1><p class="num grande">${n.yo.pts}</p><p>puntos</p>`); },
+    ruleta() {
+      if (!n.mio) return centro(`<h2>Lanza ${esc(n.quien)}</h2><p>${esc(n.motivo[0].toUpperCase() + n.motivo.slice(1))}. Mira la tele.</p>`);
+      centro('<h2>¡Te toca la ruleta!</h2><button id="pulsador" style="background:var(--verde)">Lanzar</button>'); if (nueva) vibra([90, 50, 90]);
+      let ya = false; const f = () => { if (ya || n.pausa) return; ya = true; $('pulsador').classList.add('dado'); vibra(60); manda({ t: 'lanza' }); };
+      tocar($('pulsador'), f); $('pulsador').onclick = f;
+    },
+    giro() { centro('<h1>Girando…</h1><p>Mira la tele.</p>'); },
+    giroRes() { centro(`${n.mio ? `<h1>${n.bueno ? '¡Premio!' : '¡Castigo!'}</h1>` : `<h2>${n.bueno ? 'Premio' : 'Castigo'} para ${esc(n.quien)}</h2>`}<p>${esc(n.texto)}</p>`); if (nueva && n.mio) vibra(n.bueno ? [40, 40, 40] : 300); },
     apuesta() {
       centro(`<h2>Categoría: ${esc(n.cat)}</h2><p>¿Cuánto apuestas de los ${n.yo.pts} puntos${n.yo.eq ? ' del equipo? Cuenta la media de todos.' : '?'}</p><div class="lista cuatro">${[[0, 'Nada'], [.25, 'Un cuarto'], [.5, 'La mitad'], [1, 'Todo']].map(([v, t]) => `<button data-v="${v}" class="${n.a === v ? 'sel2' : ''}">${t}</button>`).join('')}</div>`);
       m.querySelectorAll('[data-v]').forEach(b => pulsar(b, () => manda({ t: 'apuesta', v: +b.dataset.v })));

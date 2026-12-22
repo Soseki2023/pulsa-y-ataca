@@ -2,7 +2,7 @@
 <html lang="es"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>Pulsa y Ataca: pantalla de la tele</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='14' fill='%23E4312B' stroke='%2317130F' stroke-width='3'/></svg>">
-<link rel="stylesheet" href="estilo.css">
+<link rel="stylesheet" href="estilo.css?v=12">
 <style>
 :root{--u:min(1vw,1.7778vh)}
 body{font-size:calc(var(--u)*1.7);overflow:hidden}
@@ -50,11 +50,16 @@ body[data-fase=config]{font-size:calc(var(--u)*1.55)}
 .chapa{color:#fff;padding:.1em .5em;border-radius:.4em}
 #pausa{position:fixed;inset:0;background:#17130fd9;color:var(--sol);display:grid;place-content:center;text-align:center}
 .pulsan{display:flex;flex-wrap:wrap;gap:.5em;justify-content:center;align-content:center;font-size:calc(var(--u)*2.4);font-weight:750;min-height:calc(var(--u)*13)}
-.patatas{flex:1;display:flex;flex-wrap:wrap;justify-content:center;align-content:center;gap:calc(var(--u)*3) calc(var(--u)*4);text-align:center}
+.patatas{flex:1;display:flex;flex-wrap:wrap;justify-content:center;align-content:center;gap:calc(var(--u)*2) calc(var(--u)*4);text-align:center}
 .patatas>div{width:calc(var(--u)*26);display:grid;gap:.5em;justify-items:center;align-content:center;min-height:calc(var(--u)*20)}
-.papa{width:calc(var(--u)*14);overflow:visible;animation:tiembla .18s infinite alternate}
-@keyframes tiembla{from{transform:rotate(-5deg)}to{transform:rotate(5deg)}}
-.pum .num{color:#A3201B}
+.hincha{height:calc(var(--u)*14)}.pumba{height:calc(var(--u)*14)}
+.una .hincha,.una .pumba{height:calc(var(--u)*30)}
+.escena{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;gap:calc(var(--u)*6)}
+.escena .pres{height:calc(var(--u)*45);flex:none;order:-1;margin-left:calc(var(--u)*4)}
+.habla{flex:1;max-width:calc(var(--u)*62);display:grid;gap:calc(var(--u)*2);justify-items:start}
+.habla h1{font-size:calc(var(--u)*5.6)}
+.globito{padding:calc(var(--u)*2.4) calc(var(--u)*3);font-size:calc(var(--u)*3.3);font-weight:750;line-height:1.25;width:100%;min-height:calc(var(--u)*17);display:grid;align-content:center}
+.globito::after{left:-17px;top:28%;border-width:0 0 5px 5px}
 .dibujo{flex:1;display:flex;gap:calc(var(--u)*3);min-height:0;align-items:center}
 .lienzo{display:block;width:100%;height:100%;border-radius:calc(var(--u)*1)}
 .marco{width:calc(var(--u)*43);height:calc(var(--u)*43);flex:none;border:calc(var(--u)*.6) solid var(--tinta);border-radius:calc(var(--u)*1.6);background:#fff}
@@ -82,11 +87,15 @@ body.movil #qr{width:min(56vw,230px);padding:12px}
 body.movil .eqs{grid-template-columns:1fr 1fr}
 body.movil .eqs>div{cursor:pointer}
 .vacio{color:#17130fb0}
+.charla{display:flex;align-items:center;gap:calc(var(--u)*2.6);flex:none}
+.charla .pres{height:calc(var(--u)*13);flex:none}
+.charla .globito{width:auto;flex:1;min-height:calc(var(--u)*9.5);font-size:calc(var(--u)*2.2);padding:calc(var(--u)*1.2) calc(var(--u)*2)}
+body.movil .charla .pres{height:112px}body.movil .charla .globito{font-size:17px;min-height:92px;padding:12px 16px}
 </style></head><body>
 <div id="t"><div id="sup"></div><div id="barra"><i></i></div><main id="m"></main></div>
 <div id="pausa" hidden><h1>Pausa</h1><p>Pulsa espacio para seguir</p></div>
 <audio id="son"></audio><input type="file" id="mp3" accept="audio/*" multiple hidden>
-<script src="lib/mqtt.min.js"></script><script src="lib/qrcode.js"></script><script src="lib/peerjs.min.js"></script><script src="red.js?v=10"></script><script src="comun.js?v=10"></script><script src="juego.js?v=10"></script>
+<script src="lib/mqtt.min.js"></script><script src="lib/qrcode.js"></script><script src="lib/peerjs.min.js"></script><script src="red.js?v=11"></script><script src="comun.js?v=12"></script><script src="reglas.js?v=12"></script><script src="voces.js?v=12"></script><script src="juego.js?v=12"></script>
 <script>
 const $ = i => document.getElementById(i), m = $('m'), son = $('son');
 const MOVIL = new URLSearchParams(location.search).has('movil') && parent !== window, aparato = MOVIL ? 'móvil' : 'ordenador';
@@ -94,20 +103,34 @@ if (MOVIL) { document.body.classList.add('movil'); J.sinTele = true; cfg.jugador
 const CLAVE_CFG = MOVIL ? 'pya_cfg_movil' : 'pya_cfg';
 let local = null;   // jugador que va en este mismo móvil
 let cli, codigo = '', estado = 'espera', faseVista = 0, cuentaAtras = 0;
-const casa = new URL('./', location.href), enlace = () => { const u = new URL(casa); u.searchParams.set('s', codigo); u.searchParams.set('v', 10); if (Red.propio) u.searchParams.set('broker', Red.propio); if (Red.peerPropio) u.searchParams.set('peer', Red.peerPropio); return u.href; };
+const casa = new URL('./', location.href), enlace = () => { const u = new URL(casa); u.searchParams.set('s', codigo); u.searchParams.set('v', 12); if (Red.propio) u.searchParams.set('broker', Red.propio); if (Red.peerPropio) u.searchParams.set('peer', Red.peerPropio); return u.href; };
 
 /* --- sonido y voz --- */
 let ac;
 const nota = (f, t, d, tipo = 'square', v = .12) => { const o = ac.createOscillator(), g = ac.createGain(), s = ac.currentTime + t; o.type = tipo; o.frequency.value = f; g.gain.setValueAtTime(v, s); g.gain.exponentialRampToValueAtTime(.001, s + d); o.connect(g).connect(ac.destination); o.start(s); o.stop(s + d); };
 const SON = { entra: [[660, 0, .1], [880, .08, .12]], ronda: [[392, 0, .15], [523, .13, .15], [659, .26, .15], [784, .39, .4]], bien: [[523, 0, .12], [659, .1, .12], [1047, .2, .35]], mal: [[196, 0, .25], [147, .2, .5]], pulsador: [[220, 0, .4], [233, 0, .4]], ataque: [[880, 0, .1], [440, .1, .1], [880, .2, .1], [440, .3, .3]], verde: [[988, 0, .3]], tic: [[1200, 0, .03]], pasa: [[520, 0, .06], [780, .06, .08]], pum: [[110, 0, .5], [70, .05, .7], [55, .1, .9]], final: [[523, 0, .2], [523, .2, .1], [523, .3, .1], [698, .4, .3], [880, .7, .3], [1047, 1, .8]] };
 ganchos.sonido = n => { if (ac) SON[n]?.forEach(a => nota(...a)); };
-ganchos.voz = t => {
-  if (!window.speechSynthesis) return; speechSynthesis.cancel(); if (!t || !cfg.voz) return;
-  const u = new SpeechSynthesisUtterance(t); u.lang = 'es-ES'; u.rate = 1.08;
-  const v = speechSynthesis.getVoices().find(x => x.lang.replace('_', '-').startsWith('es-ES')); if (v) u.voice = v; speechSynthesis.speak(u);
+// Voz: primero la grabada (masculina, igual en todos los aparatos). Lo que lleva nombres de jugadores no se
+// puede grabar antes: lo dice la voz del aparato, masculina si la hay y, si no, en tono más grave.
+let clip = null, turno = 0;
+const HOMBRE = /pablo|[aá]lvaro|jorge|diego|carlos|enrique|juan|\bmale\b|hombre|es-es-x-ee[df]/i;
+ganchos.voz = async t => {
+  const mio = ++turno; try { clip?.stop(); } catch {} clip = null; window.speechSynthesis?.cancel();
+  if (!t || !cfg.voz) return;
+  const k = claveVoz(t);
+  if (ac && VOCES[k]) try {
+    const b = await ac.decodeAudioData(await (await fetch(`voz/${k}.mp3`)).arrayBuffer()); if (mio !== turno) return;
+    clip = ac.createBufferSource(); clip.buffer = b; clip.connect(ac.destination); clip.start(); return;
+  } catch { if (mio !== turno) return; }
+  if (!window.speechSynthesis) return;
+  const u = new SpeechSynthesisUtterance(t), es = speechSynthesis.getVoices().filter(x => /^es/i.test(x.lang)), nac = es.filter(x => /es[-_]ES/i.test(x.lang));
+  const h = nac.find(x => HOMBRE.test(x.name)) || es.find(x => HOMBRE.test(x.name)), v = h || nac[0] || es[0];
+  u.lang = v?.lang || 'es-ES'; if (v) u.voice = v; u.rate = 1.05; u.pitch = h ? 1 : .6; speechSynthesis.speak(u);
 };
 ganchos.musica = (q, c) => {
   if (q === 'suena') { son.src = c.url; son.onloadedmetadata = () => { if (son.duration > 60) son.currentTime = 20 + Math.random() * 20; }; son.play().catch(() => {}); }
+  if (q === 'pausa') { ac?.suspend(); window.speechSynthesis?.pause(); }
+  if (q === 'sigue') { ac?.resume(); window.speechSynthesis?.resume(); }
   if (q === 'para') { son.pause(); son.removeAttribute('src'); }
   if (son.src && q === 'pausa') son.pause(); if (son.getAttribute('src') && q === 'sigue') son.play().catch(() => {});
 };
@@ -140,9 +163,9 @@ async function cargarTodo() {
 const seg = (k, ops, v) => `<div class="seg">${ops.map(([x, t]) => `<button data-k="${k}" data-v="${x}" aria-pressed="${String(x) === String(v)}">${t}</button>`).join('')}</div>`;
 function minutos() {
   const n = DURACION[cfg.duracion], r = cfg.rondas, k = cfg.jugadores;
-  const t = [r.todos && n * 17 + 14, r.pulsador && n * 25 + 16, r.musica && J.canciones.length >= 4 && n * 17 + 14, r.ataque && k > 1 && n * 31 + 14,
-    r.mayoria && k > 2 && Math.ceil(n * .7) * 17 + 14, r.patata && PATATAS[cfg.duracion] * 42 + 14, r.parejas && PAREJAS[cfg.duracion] * 55 + 14, r.dibujo && k > 1 && DIBUJOS[cfg.duracion] * 68 + 14, r.retos && 75, r.final && 45].filter(Boolean);
-  return Math.max(1, Math.round((t.reduce((a, b) => a + b, 0) + (r.ruleta ? (k > 1 ? 36 : 18) * Math.max(0, t.length - 1) + 25 : 0)) / 60));
+  const t = [r.todos && n * 17 + 16, r.pulsador && n * 25 + 20, r.musica && J.canciones.length >= 4 && n * 17 + 14, r.ataque && k > 1 && n * 31 + 14,
+    r.mayoria && k > 2 && Math.ceil(n * .7) * 17 + 14, r.patata && PATATAS[cfg.duracion] * (duraGlobo(k) / 1000 + 11) + 14, r.parejas && PAREJAS[cfg.duracion] * 55 + 14, r.dibujo && k > 1 && DIBUJOS[cfg.duracion] * 68 + 14, r.retos && 80, r.final && 45].filter(Boolean);
+  return Math.max(1, Math.round((t.reduce((a, b) => a + b, 0) + (r.ruleta ? (k > 1 ? 36 : 18) * Math.max(0, t.length - 1) + 42 : 0) + (r.presentador ? 9 : 0)) / 60));
 }
 const chapa = (t, c) => `<span class="chapa" style="background:${c}">${esc(t)}</span>`;
 const opsHtml = (d, fn) => `<div class="ops">${d.ops.map((o, i) => `<div class="op${i} ${fn(i)}"><span>${'ABCD'[i]}. ${esc(o)}</span>${d.cuenta ? `<span class="num">${d.cuenta[i]}</span>` : ''}</div>`).join('')}</div>`;
@@ -155,7 +178,7 @@ function anguloRueda() {
   return (J.d.angulo || 0) * frenazo(x);
 }
 const conRueda = (d, h) => { m.innerHTML = `<div style="flex:1;display:flex;align-items:center;justify-content:center;gap:calc(var(--u)*5);min-height:0">${ruedaSVG(d.segs, anguloRueda())}<div style="width:calc(var(--u)*42);display:grid;gap:.6em;font-size:calc(var(--u)*2.6)">${h}</div></div>`; };
-const PATATA = `<svg class="papa" viewBox="0 0 120 120" aria-hidden="true"><path d="M60 26C62 14 74 16 76 6" fill="none" stroke="#17130F" stroke-width="5" stroke-linecap="round"/><path d="M76 -4l4 7 8-1-5 7 4 7-8-2-6 5 0-8-7-4 8-3z" fill="#E4312B"/><path d="M24 78C14 52 34 24 62 25c30 1 44 28 37 53-6 22-24 34-44 32-15-1-26-14-31-32z" fill="#B9772F" stroke="#17130F" stroke-width="5"/><g fill="#7F4C17"><circle cx="40" cy="92" r="3"/><circle cx="82" cy="88" r="4"/><circle cx="72" cy="38" r="3"/></g><g fill="#17130F"><circle cx="49" cy="61" r="5"/><circle cx="76" cy="61" r="5"/><path d="M52 84c4-9 17-9 21 0z"/></g></svg>`;
+const nodoCharla = document.createRange().createContextualFragment(presentadorSala()).firstChild;   // se reutiliza para que no parpadee
 const lienzo = Lienzo();
 ganchos.trazo = e => e ? lienzo.aplica(e) : lienzo.limpia();
 const conLienzo = h => { m.innerHTML = `<div class="dibujo"><div class="marco"></div><div class="lado">${h}</div></div>`; m.querySelector('.marco').append(lienzo.canvas); };
@@ -178,22 +201,27 @@ const P = {
     m.innerHTML = `<div id="cfg">
     <fieldset><legend>Número de jugadores</legend><div class="paso"><button data-n="-1" aria-label="Menos">−</button><span class="num">${cfg.jugadores}</span><button data-n="1" aria-label="Más">+</button><input type="range" id="cuantos" min="1" max="40" value="${cfg.jugadores}" aria-label="Número de jugadores"></div>${cfg.jugadores < 3 ? `<p class="nota">${cfg.jugadores === 1 ? 'En solitario no hay Ataque, Dibujo ni La mayoría, y la Patata es contrarreloj.' : 'La mayoría necesita al menos 3 jugadores.'}</p>` : ''}</fieldset>
     <fieldset ${cfg.jugadores === 1 ? 'hidden' : ''}><legend>Modo</legend>${seg('modo', [['equipos', 'Por equipos'], ['individual', 'Individual']], cfg.modo)}${cfg.modo === 'equipos' ? `<div style="margin-top:.8em">${seg('equipos', [2, 3, 4, 5, 6, 7, 8].filter(x => x <= cfg.jugadores).map(x => [x, x]), cfg.equipos)}</div><p class="nota">${cfg.equipos} equipos de ${Math.floor(cfg.jugadores / cfg.equipos)}${cfg.jugadores % cfg.equipos ? ' o ' + Math.ceil(cfg.jugadores / cfg.equipos) : ''}</p>` : ''}</fieldset>
-    <fieldset><legend>Rondas</legend><div class="seg">${sino('todos', 'Todos a una')}${sino('pulsador', 'Pulsador')}${sino('parejas', 'Parejas')}${sino('mayoria', 'La mayoría')}${sino('ataque', 'Ataque')}${sino('dibujo', 'Dibujo')}${sino('patata', 'Patata caliente')}${sino('retos', 'Retos')}${sino('final', 'Apuesta final')}${sino('musica', 'Musical')}${sino('ruleta', 'Ruleta')}</div>
+    <fieldset><legend>Rondas</legend><div class="seg">${sino('todos', 'Todos a una')}${sino('pulsador', 'Pulsador')}${sino('parejas', 'Parejas')}${sino('mayoria', 'La mayoría')}${sino('ataque', 'Ataque')}${sino('dibujo', 'Dibujo')}${sino('patata', 'Patata caliente')}${sino('retos', 'Retos')}${sino('final', 'Apuesta final')}${sino('musica', 'Musical')}${sino('ruleta', 'Ruleta')}${sino('presentador', 'Presentador')}</div>
       ${r.musica ? `<p class="nota">${J.canciones.length < 4 ? `Para la ronda musical elige al menos 4 canciones de este ${aparato}.` : J.canciones.length + ' canciones listas.'} <button id="can" class="claro" style="padding:.3em .8em">Elegir canciones</button></p>` : ''}</fieldset>
     <fieldset><legend>Duración</legend>${seg('duracion', [['corta', 'Corta'], ['normal', 'Normal'], ['larga', 'Larga']], cfg.duracion)}<p class="nota">Unos ${minutos()} minutos, ${DURACION[cfg.duracion]} preguntas por ronda</p>
       <div style="margin-top:.8em">${seg('voz', [[true, 'Con voz'], [false, 'Sin voz']], cfg.voz)}</div></fieldset></div>
-    <div class="pieb" style="display:flex;gap:1em;align-items:center"><button id="abrir" style="font-size:1.4em" ${estado === 'lista' && J.banco.length && Object.entries(r).some(([k, v]) => v && k !== 'ruleta') ? '' : 'disabled'}>${cfg.jugadores === 1 && MOVIL ? 'Jugar' : 'Abrir la sala'}</button>${MOVIL ? '<button id="salir" class="claro">Salir</button>' : ''}<span role="status">${estado === 'espera' ? 'Conectando…' : estado === 'error' ? 'No hay conexión con el servidor. Revisa internet y recarga la página.' : !J.banco.length ? 'No se ha podido leer preguntas.csv.' : J.banco.length + ' preguntas cargadas'}</span></div>`;
+    <div class="pieb" style="display:flex;gap:1em;align-items:center"><button id="abrir" style="font-size:1.4em" ${estado === 'lista' && J.banco.length && Object.entries(r).some(([k, v]) => v && k !== 'ruleta' && k !== 'presentador') ? '' : 'disabled'}>${cfg.jugadores === 1 && MOVIL ? 'Jugar' : 'Abrir la sala'}</button>${MOVIL ? '<button id="salir" class="claro">Salir</button>' : ''}<span role="status">${estado === 'espera' ? 'Conectando…' : estado === 'error' ? 'No hay conexión con el servidor. Revisa internet y recarga la página.' : !J.banco.length ? 'No se ha podido leer preguntas.csv.' : J.banco.length + ' preguntas cargadas'}</span></div>`;
   },
   sala() {
     const l = jugadores(), q = qrcode(0, 'M'); q.addData(enlace()); q.make();
     const nom = p => `<button data-id="${p.id}" class="${p.on ? '' : 'off'}" title="Quitar de la sala">${esc(p.nombre)}</button>`;
     m.innerHTML = `<div id="sala"><div><div id="qr">${q.createSvgTag({ scalable: true, margin: 0 })}</div><p style="margin-top:.8em">Escanea con la cámara o entra en<br><b>${esc(casa.host + casa.pathname)}</b></p><p class="num cod">${codigo}</p>${MOVIL ? `<button id="compartir" class="claro">Compartir enlace</button>${cli?.vias ? '' : '<p role="status">Sin conexión: de momento no puede entrar nadie más.</p>'}` : ''}</div>
-    <div style="display:flex;flex-direction:column;gap:1em;min-height:0"><h2>${l.length} de ${cfg.jugadores} jugadores</h2>
-    <div style="flex:1;min-height:0;overflow:hidden;font-size:${l.length > 30 ? .72 : l.length > 18 ? .85 : 1}em">${porEquipos() ? `<div class="eqs">${J.equipos.map(e => `<div data-eq="${e.i}" style="background:${e.color}"><b>${e.nombre}</b><ul>${l.filter(p => p.eq === e.i).map(p => `<li>${esc(p.nombre)}</li>`).join('') || '<li>Sin jugadores</li>'}</ul></div>`).join('')}</div><div class="gente" style="margin-top:1em">${l.filter(p => p.eq == null).map(nom).join('')}</div>` : `<div class="gente">${l.map(nom).join('')}</div>`}${l.length ? '' : '<p class="vacio">Aquí irán saliendo los nombres.</p>'}</div>
+    <div style="display:flex;flex-direction:column;gap:1em;min-height:0">${J.charla?.frase ? '<div id="charla"></div>' : ''}<h2>${l.length} de ${cfg.jugadores} jugadores</h2>
+    <div id="nombres" style="flex:1;min-height:0;overflow:hidden">${porEquipos() ? `<div class="eqs">${J.equipos.map(e => `<div data-eq="${e.i}" style="background:${e.color}"><b>${e.nombre}</b><ul>${l.filter(p => p.eq === e.i).map(p => `<li>${esc(p.nombre)}</li>`).join('') || '<li>Sin jugadores</li>'}</ul></div>`).join('')}</div><div class="gente" style="margin-top:1em">${l.filter(p => p.eq == null).map(nom).join('')}</div>` : `<div class="gente">${l.map(nom).join('')}</div>`}${l.length ? '' : '<p class="vacio">Aquí irán saliendo los nombres.</p>'}</div>
     ${MOVIL && porEquipos() ? '<p>Toca un equipo para unirte a él.</p>' : ''}
     <div class="pieb" style="display:flex;gap:1em;align-items:center"><button id="ya" style="font-size:1.4em" ${l.length ? '' : 'disabled'}>Empezar</button><button id="atras" class="claro">Cambiar ajustes</button><span role="status">${cuentaAtras ? `Estáis todos. Empieza en ${cuentaAtras}` : ''}</span></div></div></div>`;
+    if ($('charla')) $('charla').replaceWith(nodoCharla);
+    if (!MOVIL) for (let t = .95; t > .4 && $('nombres').scrollHeight > $('nombres').clientHeight + 1; t -= .05) $('nombres').style.fontSize = t + 'em';   // que quepan todos
   },
-  intro(d) { centro(`<h1>${esc(d.titulo)}</h1><p class="sub">${esc(d.texto)}</p>`); },
+  intro(d) {
+    if (d.frases) { if (nuevaEscena) { m.innerHTML = conPresentador(d, '<button id="saltar" class="claro">Saltar</button>'); } return; }
+    centro(`<h1>${esc(d.titulo)}</h1><p class="sub">${esc(d.texto)}</p>`);
+  },
   pregunta(d) { m.innerHTML = `<div class="enun">${esc(d.texto)}</div>${opsHtml(d, () => '')}<p class="pie">${d.mayoria ? '<b>¿Qué dirá la mayoría?</b> · ' : ''}${activos().filter(p => p.r).length} de ${activos().length} han respondido</p>`; },
   solucion(d) { m.innerHTML = `<div class="enun">${esc(d.texto)}</div>${opsHtml(d, i => buena(d, i) ? 'si' : 'no')}<p class="pie">${d.podio.length ? d.podio.map((x, i) => `<b>${i + 1}.º</b> ${esc(x)}`).join(' &nbsp; ') : d.mayoria ? 'Nadie ha respondido' : 'Nadie ha acertado'}</p>`; },
   pulsa(d) {
@@ -202,7 +230,7 @@ const P = {
   },
   patata() {
     const l = J.patatas;
-    m.innerHTML = `<div class="patatas">${l.map(x => `<div class="${x.pum ? 'pum' : ''}">${x.pum ? '<p class="num" style="font-size:2.4em">¡Pum!</p>' : PATATA}<p class="linea">${chapa(x.p.nombre, ent(x.p).color)}</p>${l.length < 3 && !x.pum ? `<p>${esc(x.q.texto)}</p>` : ''}</div>`).join('')}</div>`;
+    m.innerHTML = `<div class="patatas ${l.length === 1 ? 'una' : ''}">${l.map(x => `<div class="${x.pum ? 'pum' : ''}">${x.pum ? reventon : globo(x.ini - J.ini, x.fin - x.ini)}<p class="linea">${chapa(x.p.nombre, ent(x.p).color)}</p>${l.length < 3 && !x.pum ? `<p>${esc(x.q.texto)}</p>` : ''}</div>`).join('')}</div>`;
   },
   patataRes(d) { centro(`<h1>¡Quemados!</h1><p class="linea" style="line-height:1.7">${d.quemados.map(p => chapa(p.nombre, ent(p).color)).join(' ')}</p>${d.top.length ? `<p class="sub">Más pases: ${d.top.map(p => `${esc(p.nombre)} (${p.pases})`).join(', ')}</p>` : ''}`); },
   ataque() { centro(`<h1>¡Al ataque!</h1>${J.ataques.map(a => `<p class="linea">${chapa(a.p.nombre, ent(a.p).color)} ${a.hecho ? 'ha elegido' : 'elige víctima…'}</p>`).join('')}`); },
@@ -219,10 +247,11 @@ const P = {
   }
 };
 function centro(h) { m.classList.add('centro'); m.innerHTML = h; }
+let nuevaEscena = false;
 function pintar() {
-  const nueva = faseVista !== J.nf; faseVista = J.nf;
+  const nueva = nuevaEscena = faseVista !== J.nf; faseVista = J.nf;
   const foco = document.activeElement?.dataset, sel = foco && Object.entries(foco).map(([k, v]) => `[data-${k}="${CSS.escape(v)}"]`).join('');
-  m.className = nueva && !J.fase.startsWith('giro') ? 'nuevo' : ''; P[J.fase]?.(J.d);
+  m.className = nueva && !J.fase.startsWith('giro') && !J.d.frases ? 'nuevo' : ''; P[J.fase]?.(J.d);
   if (sel) m.querySelector(sel)?.focus();
   const d = J.d;
   $('sup').innerHTML = J.fase === 'config' ? '<span class="num" style="font-size:2em">Pulsa y Ataca</span>' : `<span class="num">${esc(J.ronda?.nombre || 'Pulsa y Ataca')}${d.total > 1 ? ` · ${d.n} de ${d.total}` : ''}</span><span>${d.cat && J.fase !== 'apuesta' ? esc(d.cat) + ' · ' : ''}Sala <b>${codigo}</b>${cli && !cli.vias ? ' · Sin conexión, reintentando' : ''}</span>`;
@@ -233,6 +262,9 @@ function pintar() {
 ganchos.cambio = pintar;
 let ultimoTic = 0;
 (function reloj() {
+  if (J.fase === 'sala' && J.charla?.frase) animaPresentador(performance.now() - J.charla.ini, [J.charla.frase], [[0, J.charla.dur]]);
+  if (J.fase === 'intro' && J.d.tiempos) animaPresentador((T() - J.ini) / VEL, J.d.frases, J.d.tiempos, J.pausa);
+  if (J.fase === 'patata' && !J.pausa) animaGlobos(T() - J.ini);
   const g = $('rueda');
   if (g && J.fase === 'giro') { const a = anguloRueda(), k = Math.floor(a / (360 / J.d.segs.length) + .5); g.setAttribute('transform', `rotate(${a})`); if (k !== ultimoTic) { ultimoTic = k; ganchos.sonido('tic'); } }
   if (J.dur) $('barra').firstChild.style.transform = `scaleX(${Math.max(0, Math.min(1, (J.fin - T()) / J.dur))})`; requestAnimationFrame(reloj); })();
@@ -251,6 +283,7 @@ m.addEventListener('click', ev => {
   else if (b.id === 'can') return $('mp3').click();
   else if (b.id === 'abrir') { crearEquipos(); while (jugadores().length > cfg.jugadores) J.jug.delete(jugadores().pop().id); pantallaEncendida(); son.play().catch(() => {}); if (cfg.voz) try { speechSynthesis.speak(new SpeechSynthesisUtterance('')); } catch {} return fase('sala'); }
   else if (b.id === 'ya') return jugar();
+  else if (b.id === 'saltar') return mandos.saltar();
   else if (b.id === 'atras' || b.id === 'otra') return fase('config');
   guardarCfg(); pintar();
 });
@@ -270,6 +303,7 @@ function conectarLocal(id, saludo, recibe) {
   return { enviar: o => recibir({ id, ...o }), latir, cerrar: () => { clearInterval(t); local = null; }, silencio: 0, dentro: true };
 }
 const mandos = {
+  saltar() { if (J.fase === 'intro' && !J.pausa) J.saltar = true; },
   pausa() { if (J.enJuego) pausar(); },
   terminar() { if (J.enJuego) { if (J.pausa) pausar(); abortar = true; } },
   otra() { fase('config'); },
@@ -285,11 +319,13 @@ if (MOVIL) {
 $('mp3').onchange = ev => { J.canciones.forEach(c => URL.revokeObjectURL(c.url)); J.canciones = [...ev.target.files].map(f => ({ nombre: f.name.replace(/\.[^.]+$/, '').replace(/^\d+[\s.\-_]+/, '').replace(/_/g, ' '), url: URL.createObjectURL(f) })); pintar(); };
 addEventListener('keydown', ev => {
   if (!J.enJuego) return;
+  if (ev.key === 'Enter' && J.fase === 'intro') { ev.preventDefault(); mandos.saltar(); }
   if (ev.code === 'Space') { ev.preventDefault(); pausar(); }
   if (ev.key === 'Escape' && confirm('¿Terminar la partida y volver a la sala?')) { if (J.pausa) pausar(); abortar = true; }
 });
 addEventListener('beforeunload', ev => { if (J.enJuego) ev.preventDefault(); });
 
+setInterval(charlar, 400);
 setInterval(() => {  // presencia y cuenta atrás de la sala
   let c = false; const a = Date.now();
   for (const p of jugadores()) {

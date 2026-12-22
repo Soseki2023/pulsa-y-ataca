@@ -32,3 +32,37 @@ function Lienzo() {
     }
   };
 }
+
+/* --- presentador: dos capas de la imagen (cuerpo y cabeza) con párpados y boca dibujados encima --- */
+const presentador = (caja = '135 0 415 1000') => `<svg class="pres" viewBox="${caja}" role="img" aria-label="Presentador">
+<image href="img/cuerpo.webp" width="667" height="1000"/>
+<g class="pcab"><image href="img/cabeza.webp" width="667" height="1000"/><g transform="scale(.651)">
+<g class="parpado"><path d="M338 230C345 200 372 190 392 192C418 195 436 220 436 245C436 262 432 272 426 272L374 272C356 268 345 252 338 230Z" fill="#EFA062"/><path d="M340 236C356 262 372 270 430 270" fill="none" stroke="#17130F" stroke-width="6" stroke-linecap="round"/>
+<path d="M519 266C525 238 550 222 575 223C605 224 630 248 638 274C634 290 622 302 606 303C575 303 540 298 519 284Z" fill="#EFA062"/><path d="M521 282C550 298 590 306 634 284" fill="none" stroke="#17130F" stroke-width="6" stroke-linecap="round"/></g>
+<g class="boca" transform="translate(464 340) scale(1 0)"><path d="M-48 -5C-20 4 20 7 48 3C38 26 16 36 -4 34C-28 31 -44 16 -48 -5Z" fill="#4A1512"/><path d="M-38 -1C-14 5 16 8 40 5L36 11C12 13 -14 11 -34 6Z" fill="#fff"/><path d="M-22 27C-10 18 14 19 24 27C12 35 -10 35 -22 27Z" fill="#D2605A"/></g></g></g></svg>`;
+const presentadorSala = () => `<div class="charla">${presentador('150 -14 350 410')}<div class="globito"><p></p></div></div>`;
+const conPresentador = (n, saltar) => `<div class="escena"><div class="habla"><h1>${esc(n.titulo)}</h1><div class="globito"><p></p></div><div class="puntos">${n.frases.map(() => '<i></i>').join('')}</div>${saltar || ''}</div>${presentador()}</div>`;
+let bocaSig = 0, bocaA = 0;
+// ms: tiempo desde que empezó la escena. tiempos: [inicio, fin de la voz] de cada frase.
+function animaPresentador(ms, frases, tiempos, quieto) {
+  const g = document.querySelector('.globito'); if (!g || !tiempos) return;
+  let i = 0; while (i < tiempos.length - 1 && ms >= tiempos[i + 1][0]) i++;
+  if (g.dataset.i !== i + frases[i]) {
+    g.dataset.i = i + frases[i]; g.firstChild.textContent = frases[i]; g.classList.remove('sale'); void g.offsetWidth; g.classList.add('sale');
+    document.querySelectorAll('.puntos i').forEach((p, k) => p.classList.toggle('va', k <= i));
+  }
+  const habla = !quieto && ms >= tiempos[i][0] && ms < tiempos[i][1], ya = performance.now();
+  document.querySelector('.pres')?.classList.toggle('hablando', habla);
+  if (ya > bocaSig) { bocaSig = ya + 75 + Math.random() * 60; bocaA = habla ? (Math.random() < .2 ? 0 : .25 + Math.random() * .75) : 0; document.querySelector('.boca')?.setAttribute('transform', `translate(464 340) scale(${1 - bocaA * .12} ${bocaA})`); }
+}
+
+/* --- globo que se hincha (patata caliente) --- */
+const globo = (ini, dur) => `<svg class="hincha" data-ini="${ini}" data-dur="${dur}" viewBox="0 0 200 260" role="img" aria-label="Globo hinchándose"><path d="M100 214C92 230 110 238 100 258" fill="none" stroke="#17130F" stroke-width="4" stroke-linecap="round"/><g class="gl"><path d="M100 206L88 222H112Z" fill="#B3201B" stroke="#17130F" stroke-width="5" stroke-linejoin="round"/><path d="M100 208C50 190 18 146 18 98C18 48 54 12 100 12C146 12 182 48 182 98C182 146 150 190 100 208Z" fill="#E4312B" stroke="#17130F" stroke-width="6"/><path d="M52 92C50 64 66 42 88 36" fill="none" stroke="#fff" stroke-width="11" stroke-linecap="round" opacity=".75"/><g fill="#17130F"><circle cx="78" cy="104" r="8"/><circle cx="124" cy="104" r="8"/><path class="gboca" d="M84 146C88 128 114 128 118 146Z"/></g></g></svg>`;
+const reventon = '<svg class="pumba" viewBox="0 0 200 200" aria-hidden="true"><path d="M100 4L118 56L160 20L148 72L198 72L154 104L190 146L138 136L136 192L100 148L66 194L62 138L10 150L46 106L2 76L52 72L38 22L82 56Z" fill="#FF8A1F" stroke="#17130F" stroke-width="6" stroke-linejoin="round"/><text x="100" y="112" text-anchor="middle" font-family="Titulo,Impact" font-size="27" fill="#17130F">¡Pum!</text></svg>';
+function animaGlobos(ms) {
+  document.querySelectorAll('.hincha').forEach(s => {
+    const p = Math.max(0, Math.min(1, (ms - s.dataset.ini) / s.dataset.dur)), tiembla = p > .7 ? (p - .7) * 12 : 0, r = Math.sin(performance.now() / 28) * tiembla;
+    const e = .3 + .7 * p + Math.sin(performance.now() / 260) * .015;
+    s.querySelector('.gl').setAttribute('transform', `translate(100 214) rotate(${r}) scale(${e}) translate(-100 -214)`);
+  });
+}

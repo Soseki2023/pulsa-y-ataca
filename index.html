@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#FFC914"><title>Pulsa y Ataca</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='14' fill='%23E4312B' stroke='%2317130F' stroke-width='3'/></svg>">
-<link rel="stylesheet" href="estilo.css">
+<link rel="stylesheet" href="estilo.css?v=12">
 <style>
 body{overscroll-behavior:none}
 #app{min-height:100dvh;display:flex;flex-direction:column;padding:max(14px,env(safe-area-inset-top)) 16px max(16px,env(safe-area-inset-bottom));max-width:560px;margin:auto}
@@ -51,6 +51,17 @@ body.quema{background:#FF8A1F}
 .tabla div{display:flex;gap:10px;align-items:center;color:#fff;border-radius:10px;padding:7px 12px;text-align:left}
 .tabla span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tabla .yo{outline:4px solid var(--papel);outline-offset:-1px}
+#esp{width:100%;display:grid;gap:12px}#pre{width:100%}
+.escena{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;gap:26px}
+.escena .pres{flex:1;min-height:200px;height:auto;max-height:62vh;max-width:100%}
+.habla{width:100%;display:grid;gap:12px;justify-items:center;text-align:center}
+.habla h1{font-size:clamp(30px,9vw,44px)}
+.puntos{order:-1}
+.globito{width:100%;min-height:126px;display:grid;align-content:center;padding:16px 18px;font-size:20px;font-weight:700}
+.globito::after{left:calc(50% - 13px);bottom:-17px;border-width:0 5px 5px 0}
+.conglobo{display:flex;gap:12px;align-items:center;min-height:132px}.conglobo .enun{flex:1}.conglobo .hincha{width:100px;flex:none}
+.globos{display:flex;flex-wrap:wrap;justify-content:center;gap:14px 22px}.globos div{display:grid;justify-items:center;gap:4px}.globos .hincha{width:96px}
+.pumba{width:min(70%,240px)}
 .memo{flex:1;display:grid;gap:9px;max-height:calc(var(--filas)*118px);min-height:0}
 .memo button{border-radius:14px;background:var(--tinta);font-size:clamp(28px,9vw,46px);line-height:1;min-height:52px;touch-action:none}
 .memo .ab{background:var(--papel);box-shadow:inset 0 0 0 3px var(--tinta)}
@@ -66,10 +77,12 @@ body.quema{background:#FF8A1F}
 #adi{display:flex;gap:8px;margin:0}#adi[hidden]{display:none}#adi .btn{width:auto;padding:0 18px}
 #dice{text-align:center;min-height:1.4em}
 #aviso{position:fixed;inset:auto 0 0;background:var(--tinta);color:var(--papel);padding:12px 16px max(12px,env(safe-area-inset-bottom));text-align:center}
+.charla{display:flex;align-items:center;gap:20px;margin-top:10px}.charla .pres{height:132px;flex:none}.charla .globito{width:auto;flex:1;min-height:110px;font-size:17px;padding:12px 15px}
+.charla .globito::after{left:-17px;top:40%;bottom:auto;border-width:0 0 5px 5px}
 </style></head><body>
 <div id="app"><header id="cab" hidden></header><div id="barra" hidden><i></i></div><div id="ronda" hidden></div><main id="m"></main></div>
 <div id="aviso" role="status" hidden></div>
-<script src="lib/mqtt.min.js"></script><script src="lib/peerjs.min.js"></script><script src="red.js?v=10"></script><script src="comun.js?v=10"></script>
+<script src="lib/mqtt.min.js"></script><script src="lib/peerjs.min.js"></script><script src="red.js?v=11"></script><script src="comun.js?v=12"></script>
 <script>
 const $ = id => document.getElementById(id), m = $('m');
 const guarda = (k, v) => { try { v === undefined ? 0 : localStorage.setItem(k, v); return localStorage.getItem(k); } catch { return v ?? null; } };
@@ -158,7 +171,7 @@ function recibir(n) {
   if (nueva) { dibujada = performance.now(); arma = 'robar'; toques = 0; }
   $('cab').hidden = false;
   $('cab').innerHTML = `<b>${esc(n.yo.nombre)}</b>${n.yo.eq ? `<span class="eq" style="background:${n.yo.eq.color}">${esc(n.yo.eq.nombre)}</span>` : ''}${n.yo.puesto ? `<span>${n.solo ? '' : n.yo.puesto + '.º · '}${n.yo.pts} pts</span>` : ''}`;
-  $('ronda').hidden = !(n.st && n.ronda); $('ronda').innerHTML = `<span>${esc(n.ronda || '')}${n.paso2 ? ' · ' + n.paso2 : ''}</span>${motor && n.f !== 'fin' ? `<button data-m="pausa">${n.pausa ? 'Seguir' : 'Pausa'}</button><button data-m="terminar">Terminar</button>` : ''}`;
+  $('ronda').hidden = !(n.st && n.ronda); $('ronda').innerHTML = `<span>${esc(n.ronda || '')}${n.paso2 ? ' · ' + n.paso2 : ''}</span>${motor && n.f !== 'fin' ? `${n.f === 'intro' ? '<button data-m="saltar">Saltar</button>' : ''}<button data-m="pausa">${n.pausa ? 'Seguir' : 'Pausa'}</button><button data-m="terminar">Terminar</button>` : ''}`;
   $('barra').hidden = !n.dur;
   if (n.pausa) aviso('Partida en pausa');
   if (!nueva && n.f === 'reto' && n.tipo === 'toques') return;
@@ -175,16 +188,25 @@ const rt = () => performance.now() - dibujada;
 const tocar = (el, fn) => el.addEventListener('pointerdown', ev => { ev.preventDefault(); fn(ev); });
 const pulsar = (el, fn) => { el.onclick = fn; };
 
+let charlaDe = '', charlaIni = 0;
 const mayus = t => t[0].toUpperCase() + t.slice(1);
 const tabla = l => { const c = l.findIndex(x => x.yo), ver = l.filter((x, i) => i < 10 || Math.abs(i - c) < 2); return `<div class="tabla">${ver.map(x => `<div class="${x.yo ? 'yo' : ''}" style="background:${x.color}"><b>${x.puesto}</b><span>${esc(x.nombre)}</span>${x.dif ? `<small>${x.dif > 0 ? '+' : ''}${x.dif}</small>` : ''}<b>${x.pts}</b></div>`).join('')}</div>`; };
 const podio = l => l?.length ? `<p class="podio">${l.map((x, i) => `<b>${i + 1}.º</b> ${esc(Array.isArray(x) ? x.join(', ') : x)}`).join('<br>')}</p>` : '';
 function pinta(n, nueva) {
   const P = {
     sala() {
-      centro(`<h1>Estás dentro</h1>${n.equipos ? `<p>Elige equipo. Si no eliges, se reparte solo.</p><div class="lista">${n.equipos.map((x, i) => `<button data-i="${i}" class="${n.yo.eq?.i === i ? 'sel2' : ''}" style="background:${x.color}"><span>${esc(x.nombre)}</span><span>${x.n}</span></button>`).join('')}</div>` : `<p>Jugáis cada uno por su cuenta. ${n.st ? 'Empieza en cuanto estéis todos.' : 'Mira la tele.'}</p>`}`);
+      if (nueva || !$('esp')) {
+        centro('<h1>Estás dentro</h1><div id="esp"></div><div id="pre" hidden></div>'); $('pre').innerHTML = presentadorSala();
+      }
+      $('esp').innerHTML = n.equipos ? `<p>Elige equipo. Si no eliges, se reparte solo.</p><div class="lista">${n.equipos.map((x, i) => `<button data-i="${i}" class="${n.yo.eq?.i === i ? 'sel2' : ''}" style="background:${x.color}"><span>${esc(x.nombre)}</span><span>${x.n}</span></button>`).join('')}</div>`
+        : `<p>Jugáis cada uno por su cuenta. ${n.st ? 'Empieza en cuanto estéis todos.' : 'Mira la tele.'}</p>`;
+      $('pre').hidden = !n.charla; if (n.charla && charlaDe !== n.charla[0]) { charlaDe = n.charla[0]; charlaIni = performance.now(); }
       m.querySelectorAll('[data-i]').forEach(b => pulsar(b, () => manda({ t: 'equipo', v: +b.dataset.i })));
     },
-    intro() { centro(`<h1>${esc(n.titulo)}</h1><p>${esc(n.texto)}</p>`); if (nueva) vibra(80); },
+    intro() {
+      if (n.frases) { if (nueva) { m.className = ''; m.innerHTML = conPresentador(n); vibra(80); } return; }
+      centro(`<h1>${esc(n.titulo)}</h1><p>${esc(n.texto)}</p>`); if (nueva) vibra(80);
+    },
     pregunta() { opciones(n.r, []); },
     solucion() {
       const mas = !n.st ? '' : (n.votos ? `<p class="podio">${n.votos.map(([o, v]) => `${esc(o)}: <b>${v}</b>`).join('<br>')}</p>` : '') + (n.solo ? '' : podio(n.podio));
@@ -205,11 +227,11 @@ function pinta(n, nueva) {
       if (nueva && n.gana) vibra([40, 40, 40]);
     },
     patata() {
-      if (n.pum) { centro(`<h1>¡Pum!</h1><p>${n.solo ? 'Se acabó el tiempo.' : 'Te ha explotado la patata.'}</p>`); if (nueva) vibra(600); return; }
-      if (n.nq == null) return centro(`<h2>No tienes la patata</h2><p>Atento, que puede llegarte.${n.pases ? ` Llevas ${n.pases} ${n.pases === 1 ? 'pase' : 'pases'}.` : ''}</p>${n.tienen?.length ? `<p class="podio">${n.tienen.length > 1 ? 'La tienen' : 'La tiene'}<br><b>${n.tienen.map(esc).join('<br>')}</b></p>` : ''}`);
+      if (n.pum) { centro(`${reventon}<p>${n.solo ? 'Se acabó el tiempo.' : 'Te ha explotado el globo.'}</p>`); if (nueva) vibra(600); return; }
+      if (n.nq == null) return centro(`<h2>No tienes el globo</h2><p>Atento, que puede llegarte.${n.pases ? ` Llevas ${n.pases} ${n.pases === 1 ? 'pase' : 'pases'}.` : ''}</p>${n.tienen?.length ? `<div class="globos">${n.tienen.map(([q, i, d]) => `<div>${globo(i, d)}<b>${esc(q)}</b></div>`).join('')}</div>` : ''}`);
       if (!nueva) return;
       vibra(n.fallo ? 200 : [120, 60, 120]);
-      m.className = ''; m.innerHTML = `<h2>${n.fallo ? '¡Fallaste! Otra' : n.solo ? `Aciertos: ${n.pases}` : '¡Tienes la patata!'}</h2><p class="enun">${esc(n.texto)}</p><div class="ops tres">${n.ops.map((o, i) => `<button class="op${i}">${'ABC'[i]}. ${esc(o)}</button>`).join('')}</div>`;
+      m.className = ''; m.innerHTML = `<h2>${n.fallo ? '¡Fallaste! Otra' : n.solo ? `Aciertos: ${n.pases}` : '¡Tienes el globo!'}</h2><div class="conglobo"><p class="enun">${esc(n.texto)}</p>${globo(...n.globo)}</div><div class="ops tres">${n.ops.map((o, i) => `<button class="op${i}">${'ABC'[i]}. ${esc(o)}</button>`).join('')}</div>`;
       const bs = [...m.querySelectorAll('.ops button')], nq = n.nq; let ya = false;
       if (n.fallo) { bs.forEach(b => { b.disabled = true; b.style.opacity = .35; }); setTimeout(() => bs.forEach(b => { b.disabled = false; b.style.opacity = ''; }), 1500); }
       bs.forEach((b, i) => { b.onclick = () => { if (ya || e.pausa || rt() < MARGEN) return; ya = true; vibra(30); bs.forEach((x, j) => x.classList.add(i === j ? 'sel' : 'no')); manda({ t: 'patata', v: i, nq }); }; });
@@ -364,6 +386,10 @@ const retos = {
   }
 };
 (function reloj() {
+  const pasa = e ? e.t + (e.pausa ? 0 : performance.now() - llegada) : 0;
+  if (e?.f === 'sala' && e.charla) animaPresentador(performance.now() - charlaIni, [e.charla[0]], [[0, e.charla[1]]]);
+  if (e?.f === 'intro' && e.tiempos) animaPresentador(pasa, e.frases, e.tiempos, e.pausa);
+  if (e?.f === 'patata' && !e.pausa) animaGlobos(pasa);
   const g = $('rueda'); if (g && e?.f === 'giro' && !e.pausa) g.setAttribute('transform', `rotate(${e.angulo * frenazo(1 - (e.rem - (performance.now() - llegada)) / e.dur)})`);
   if (e?.dur && !e.pausa) $('barra').firstChild.style.transform = `scaleX(${Math.max(0, Math.min(1, (e.rem - (performance.now() - llegada)) / e.dur))})`;
   requestAnimationFrame(reloj);

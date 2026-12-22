@@ -38,7 +38,7 @@ En todas las rondas de preguntas puntúan todos los que aciertan, según el orde
 
 **Dibujo:** una persona al azar elige una de tres palabras y la dibuja en 60 segundos. Los demás escriben qué es; no importan las tildes ni una letra mal. Puntúan todos los que aciertan, según el orden, y quien dibuja gana hasta 200 según cuántos lo adivinen. A mitad de tiempo sale la primera letra. Hacen falta 2 jugadores.
 
-**Patata caliente:** sale una patata por cada 7 jugadores, más o menos. Quien la tiene debe acertar una pregunta rápida para pasarla. Cada pase suma 50, y si te explota pierdes 150. Fallar te bloquea 1,5 segundos y sale otra pregunta. Explotan en un momento secreto, entre 20 y 38 segundos.
+**Patata caliente:** un globo se va hinchando hasta explotar. Quien lo tiene debe acertar una pregunta rápida para pasarlo. Cada pase suma 50, y si te explota pierdes 150. Fallar te bloquea 1,5 segundos y sale otra pregunta. Hay un globo por cada 7 jugadores, más o menos, y duran más cuanta más gente juega: unos 14 segundos con 2 jugadores, 24 con 10 y 46 con 28.
 
 ## La ruleta
 
@@ -53,6 +53,12 @@ Entre rondas hay dos tiradas: una de quien gana la ronda y otra de alguien al az
 - **Reparte todo** y **Reparte mitad:** entre los rivales, a partes iguales.
 - **100 al último**, **150 al azar**, **150 al mejor** (el rival con más puntos) y **Mitad al azar:** los da de los suyos.
 - **Rivales +50** y **Rivales +100:** los demás ganan esos puntos.
+
+## El presentador
+
+Entretiene mientras entra la gente en la sala, da la bienvenida y explica las reglas antes de cada prueba, con voz y bocadillos. Se puede saltar (botón **Saltar** o Intro) y quitar en los ajustes. Lo que dice está en `reglas.js`.
+
+Sus frases, las preguntas y las respuestas están grabadas en la carpeta `voz`. Lo que lleva nombres de jugadores, y las frases que cambies o añadas, lo dice la voz del dispositivo.
 
 ## Cambiar las preguntas
 
@@ -78,4 +84,4 @@ Los nombres y las respuestas pasan por esos servicios y no son privados, así qu
 
 ## Licencias
 
-MQTT.js, PeerJS y qrcode-generator, licencia MIT. Tipografías Bowlby One y Archivo, licencia SIL OFL.
+MQTT.js, PeerJS y qrcode-generator, licencia MIT. Voz: Piper, modelo es_ES davefx, dominio público (CC0). Tipografías Bowlby One y Archivo, licencia SIL OFL.

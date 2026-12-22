@@ -13,3 +13,24 @@ a{color:inherit}
 .op0,.op1,.op2,.op3{color:#fff}
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* presentador */
+.pres{height:100%;width:auto;overflow:visible;transform-origin:50% 100%;animation:respira 3.4s ease-in-out infinite alternate}
+.pcab{transform-box:view-box;transform-origin:319px 285px;animation:cabecea 4.2s ease-in-out infinite alternate}
+.hablando .pcab{animation:asiente .85s ease-in-out infinite alternate}
+.parpado{opacity:0;animation:parpadea 4.1s linear infinite}
+@keyframes respira{to{transform:scaleY(1.008)}}
+@keyframes cabecea{from{transform:rotate(-1deg)}to{transform:rotate(1.4deg)}}
+@keyframes asiente{from{transform:rotate(-2deg) translateY(1px)}to{transform:rotate(2deg) translateY(-3px)}}
+@keyframes parpadea{0%,95.9%{opacity:0}96%,99%{opacity:1}99.1%,100%{opacity:0}}
+.globito{position:relative;background:var(--papel);border:5px solid var(--tinta);border-radius:26px;text-align:left}
+.globito::after{content:"";position:absolute;background:var(--papel);border:solid var(--tinta);width:26px;height:26px;transform:rotate(45deg)}
+.globito.sale p{animation:sale .28s cubic-bezier(.2,.9,.3,1.3)}
+@keyframes sale{from{transform:scale(.92) translateY(8px);opacity:0}}
+.puntos{display:flex;gap:8px}.puntos i{width:12px;height:12px;border-radius:50%;border:3px solid var(--tinta)}.puntos .va{background:var(--tinta)}
+/* globo */
+.hincha{overflow:visible}
+.pumba{animation:pumba .45s cubic-bezier(.1,.9,.3,1.6)}
+@keyframes pumba{from{transform:scale(.2) rotate(-25deg)}}
+.charla .pres{overflow:hidden!important;border-bottom:5px solid var(--tinta)}
+.globito p{position:relative;z-index:1}

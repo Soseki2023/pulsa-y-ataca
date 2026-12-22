@@ -34,6 +34,9 @@ const Canciones = (() => {
     }
     return r.titulo ? (r.artista ? `${r.artista} - ${r.titulo}` : r.titulo) : null;
   }
+  // Quita coletillas del nombre: «- Remastered 2003», «(2011 Remaster)», «(Official Video)», «- Single Version»…
+  const COLA = /\s*(?:[-–]\s*|[(\[]\s*)(?:\d{4}\s*)?(?:(?:digital(?:ly)?\s*)?re-?master(?:ed|izado|izada)?(?:\s*version)?(?:\s*\d{4})?|(?:official|oficial)[^)\]]*|(?:video|audio)\s*(?:official|oficial)|lyrics?(?:\s*video)?|(?:single|album|radio)\s*(?:version|edit)|radio edit)\s*[)\]]?\s*$/i;
+  const limpiar = n => { let x = n, y; while ((y = x.replace(COLA, '').trim()) !== x && y) x = y; return x; };
   const seOye = f => new Promise(r => {
     const a = new Audio(), u = URL.createObjectURL(f), fin = x => { clearTimeout(t); URL.revokeObjectURL(u); r(x); }, t = setTimeout(() => fin(true), 4000);
     a.preload = 'metadata'; a.onloadedmetadata = () => fin(true); a.onerror = () => fin(false); a.src = u;
@@ -41,7 +44,7 @@ const Canciones = (() => {
   const clave = n => n.toLowerCase().normalize('NFD').replace(/[^a-z0-9]/g, '');
 
   return {
-    todas: async () => (await orden('readonly', s => s.getAll())).sort((a, b) => a.nombre.localeCompare(b.nombre, 'es')),
+    todas: async () => (await orden('readonly', s => s.getAll())).map(c => ({ ...c, nombre: limpiar(c.nombre) })).sort((a, b) => a.nombre.localeCompare(b.nombre, 'es')),
     quitar: id => orden('readwrite', s => s.delete(id)),
     vaciar: () => orden('readwrite', s => s.clear()),
     async anadir(archivos, avance) {
@@ -49,7 +52,7 @@ const Canciones = (() => {
       navigator.storage?.persist?.().catch(() => {});
       for (const [i, f] of l.entries()) {
         avance?.(i + 1, l.length);
-        const nombre = ((await etiqueta(f).catch(() => null)) || deArchivo(f.name)).slice(0, 80);
+        const nombre = limpiar((await etiqueta(f).catch(() => null)) || deArchivo(f.name)).slice(0, 80);
         if (!nombre || ya.has(clave(nombre))) { r.repetidas++; continue; }
         if (!await seOye(f)) { r.malas++; continue; }
         try { const audio = new Blob([await f.arrayBuffer()], { type: f.type || 'audio/mpeg' }); await orden('readwrite', s => s.add({ nombre, audio })); }

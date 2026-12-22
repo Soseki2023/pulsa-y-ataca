@@ -1,40 +1,90 @@
-/* Conexión entre la tele y los móviles a través de un servidor MQTT público.
-   La primera letra del código de sala indica qué servidor se usa. */
+/* Conexión entre la tele y los móviles.
+   La tele escucha a la vez por varios servidores MQTT públicos y por PeerJS (conexión
+   directa entre navegadores). Cada móvil prueba todas las vías y se queda con la primera
+   por la que le contesta la tele. Si esa vía se cae, vuelve a probarlas todas. */
 const Red = (() => {
-  const SERVIDORES = {
-    A: 'wss://broker.emqx.io:8084/mqtt',
-    B: 'wss://broker.hivemq.com:8884/mqtt',
-    C: 'wss://test.mosquitto.org:8081/mqtt'
-  };
   const params = new URLSearchParams(location.search);
-  const propio = params.get('broker');           // para usar o probar otro servidor
-  const url = letra => propio || SERVIDORES[letra];
-  const base = codigo => `pulsa-y-ataca/v1/${codigo}/`;
+  const propio = params.get('broker'), peerPropio = params.get('peer');   // para usar o probar otros servidores
+  const SERVIDORES = propio || peerPropio ? [propio].filter(Boolean) : [
+    'wss://broker.emqx.io:8084/mqtt',
+    'wss://broker.hivemq.com:8884/mqtt',
+    'wss://mqtt.eclipseprojects.io:443/mqtt',
+    'wss://test.mosquitto.org:8081/mqtt'
+  ];
+  const usarPeer = !propio || !!peerPropio;
+  const opcionesPeer = () => { if (!peerPropio) return {}; const [host, port] = peerPropio.split(':'); return { host, port: +port, path: '/', secure: false }; };
+  const base = codigo => `pulsa-y-ataca/v2/${codigo}/`;
+  const idPeer = codigo => 'pulsa-y-ataca-v2-' + codigo;
   const azar = (n, abc = 'BCDFGHJKLMNPQRSTVWXYZ') =>
     Array.from(crypto.getRandomValues(new Uint32Array(n)), v => abc[v % abc.length]).join('');
+  const leer = (b, fn) => { let o; try { o = JSON.parse(b); } catch { return; } fn(o); };
+  const abrir = url => mqtt.connect(url, { clientId: 'pya_' + azar(12), keepalive: 20, reconnectPeriod: 8000, connectTimeout: 8000, clean: true });
 
-  function abrir(letra, opciones = {}) {
-    return mqtt.connect(url(letra), {
-      clientId: 'pya_' + azar(12), keepalive: 20, reconnectPeriod: 1500,
-      connectTimeout: 7000, clean: true, ...opciones
+  /* --- lado de la tele --- */
+  function sala(codigo, alRecibir, alCambiar) {
+    const vias = new Set(), rutas = new Map();     // id del móvil -> función para contestarle
+    const entra = (o, ruta) => { if (o && typeof o.id === 'string') { rutas.set(o.id, ruta); alRecibir(o); } };
+    const estado = (via, ok) => { if (vias.has(via) !== ok) { ok ? vias.add(via) : vias.delete(via); alCambiar(); } };
+    SERVIDORES.forEach(url => {
+      const c = abrir(url), b = base(codigo);
+      c.on('connect', () => c.subscribe(b + 'j', { qos: 1 }, err => { if (!err) estado(url, true); }));
+      c.on('close', () => estado(url, false)); c.on('error', () => {});
+      c.on('message', (_, m) => leer(m, o => entra(o, r => c.publish(b + 'p/' + o.id, r, { qos: 1 }))));
     });
+    if (usarPeer) (function escuchar() {
+      const p = new Peer(idPeer(codigo), opcionesPeer());
+      p.on('open', () => estado('peer', true));
+      p.on('connection', c => c.on('data', m => leer(m, o => entra(o, r => { if (c.open) c.send(r); }))));
+      p.on('disconnected', () => { estado('peer', false); setTimeout(() => { if (!p.destroyed && p.disconnected) p.reconnect(); }, 3000); });
+      p.on('error', e => { if (['unavailable-id', 'network', 'server-error', 'socket-error', 'socket-closed'].includes(e.type) && !p.open) { p.destroy(); setTimeout(escuchar, 4000); } });
+    })();
+    return { enviar: (id, o) => rutas.get(id)?.(JSON.stringify(o)), get vias() { return vias.size; } };
   }
-  // La tele prueba los servidores en orden y se queda con el primero que responde.
-  async function primeroLibre(preferida) {
-    const letras = Object.keys(SERVIDORES);
-    if (preferida) letras.sort((a, b) => (b === preferida) - (a === preferida));
-    for (const letra of letras) {
-      const c = abrir(letra);
-      const ok = await new Promise(r => {
-        const t = setTimeout(() => r(false), 7000);
-        c.once('connect', () => { clearTimeout(t); r(true); });
-      });
-      if (ok) return { letra, cliente: c };
-      c.end(true);
+
+  /* --- lado del móvil --- */
+  function entrar(codigo, id, saludo, alRecibir) {
+    let vias = [], buena = null, visto = 0, inicio = 0, cerrado = false;
+    const texto = o => JSON.stringify({ id, ...o });
+    const cerrar = v => { try { v.cerrar(); } catch {} };
+    function llega(v, o) {
+      if (!vias.includes(v)) return;
+      visto = Date.now();
+      if (buena !== v) {
+        if (buena) return;
+        buena = v; vias.filter(x => x !== v).forEach(cerrar); vias = [v];
+        v.enviar(texto(saludo()));                 // fija esta vía en la tele
+      }
+      if (o.f !== 'eco') alRecibir(o);
     }
-    return null;
+    function probar() {
+      vias.forEach(cerrar); vias = []; buena = null; inicio = Date.now();
+      SERVIDORES.forEach(url => {
+        const c = abrir(url), b = base(codigo), v = { enviar: t => c.connected && c.publish(b + 'j', t, { qos: 1 }), cerrar: () => c.end(true) };
+        vias.push(v); c.on('error', () => {});
+        c.on('connect', () => c.subscribe(b + 'p/' + id, { qos: 1 }, () => v.enviar(texto(saludo()))));
+        c.on('message', (_, m) => leer(m, o => llega(v, o)));
+      });
+      if (usarPeer) {
+        const p = new Peer(opcionesPeer()); let c;
+        const v = { enviar: t => c?.open && c.send(t), cerrar: () => p.destroy() };
+        vias.push(v); p.on('error', () => {});
+        p.on('open', () => { if (c) return; c = p.connect(idPeer(codigo), { reliable: true }); c.on('open', () => v.enviar(texto(saludo()))); c.on('data', m => leer(m, o => llega(v, o))); });
+      }
+    }
+    probar();
+    const latido = setInterval(() => {
+      if (cerrado) return;
+      vias.forEach(v => v.enviar(texto(saludo())));
+      if (Date.now() - Math.max(visto, inicio) > (buena ? 11000 : 20000)) probar();
+    }, 3500);
+    return {
+      enviar: o => buena?.enviar(texto(o)),
+      latir: () => vias.forEach(v => v.enviar(texto(saludo()))),
+      cerrar: () => { cerrado = true; clearInterval(latido); vias.forEach(cerrar); vias = []; },
+      get silencio() { return Date.now() - Math.max(visto, inicio); }, get dentro() { return !!buena; }
+    };
   }
-  return { SERVIDORES, abrir, primeroLibre, base, azar, propio };
+  return { sala, entrar, azar, propio, peerPropio };
 })();
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 async function pantallaEncendida() {

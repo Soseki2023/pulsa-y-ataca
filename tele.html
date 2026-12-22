@@ -49,11 +49,11 @@ button:disabled{opacity:.4;cursor:default}
 <div id="t"><div id="sup"></div><div id="barra"><i></i></div><main id="m"></main></div>
 <div id="pausa" hidden><h1>Pausa</h1><p>Pulsa espacio para seguir</p></div>
 <audio id="son"></audio><input type="file" id="mp3" accept="audio/*" multiple hidden>
-<script src="lib/mqtt.min.js"></script><script src="lib/qrcode.js"></script><script src="red.js"></script><script src="juego.js"></script>
+<script src="lib/mqtt.min.js"></script><script src="lib/qrcode.js"></script><script src="lib/peerjs.min.js"></script><script src="red.js?v=2"></script><script src="juego.js?v=2"></script>
 <script>
 const $ = i => document.getElementById(i), m = $('m'), son = $('son');
 let cli, codigo = '', estado = 'espera', faseVista = 0, cuentaAtras = 0;
-const casa = new URL('./', location.href), enlace = () => { const u = new URL(casa); u.searchParams.set('s', codigo); if (Red.propio) u.searchParams.set('broker', Red.propio); return u.href; };
+const casa = new URL('./', location.href), enlace = () => { const u = new URL(casa); u.searchParams.set('s', codigo); if (Red.propio) u.searchParams.set('broker', Red.propio); if (Red.peerPropio) u.searchParams.set('peer', Red.peerPropio); return u.href; };
 
 /* --- sonido y voz --- */
 let ac;
@@ -70,7 +70,7 @@ ganchos.musica = (q, c) => {
   if (q === 'para') { son.pause(); son.removeAttribute('src'); }
   if (son.src && q === 'pausa') son.pause(); if (son.getAttribute('src') && q === 'sigue') son.play().catch(() => {});
 };
-ganchos.enviar = (id, o) => cli?.publish(Red.base(codigo) + 'p/' + id, JSON.stringify(o), { qos: 1 });
+ganchos.enviar = (id, o) => cli?.enviar(id, o);
 
 /* --- preguntas --- */
 function leerCSV(t) {
@@ -142,7 +142,7 @@ function pintar() {
   m.className = nueva ? 'nuevo' : ''; P[J.fase]?.(J.d);
   if (sel) m.querySelector(sel)?.focus();
   const d = J.d;
-  $('sup').innerHTML = J.fase === 'config' ? '<span class="num" style="font-size:2em">Pulsa y Ataca</span>' : `<span class="num">${esc(J.ronda?.nombre || 'Pulsa y Ataca')}${d.total > 1 ? ` · ${d.n} de ${d.total}` : ''}</span><span>${d.cat && J.fase !== 'apuesta' ? esc(d.cat) + ' · ' : ''}Sala <b>${codigo}</b>${cli && !cli.connected ? ' · Sin conexión, reintentando' : ''}</span>`;
+  $('sup').innerHTML = J.fase === 'config' ? '<span class="num" style="font-size:2em">Pulsa y Ataca</span>' : `<span class="num">${esc(J.ronda?.nombre || 'Pulsa y Ataca')}${d.total > 1 ? ` · ${d.n} de ${d.total}` : ''}</span><span>${d.cat && J.fase !== 'apuesta' ? esc(d.cat) + ' · ' : ''}Sala <b>${codigo}</b>${cli && !cli.vias ? ' · Sin conexión, reintentando' : ''}</span>`;
   $('barra').style.visibility = J.dur ? 'visible' : 'hidden'; $('pausa').hidden = !J.pausa;
 }
 ganchos.cambio = pintar;
@@ -186,14 +186,10 @@ setInterval(() => {  // presencia y cuenta atrás de la sala
   try { const g = JSON.parse(localStorage.getItem('pya_cfg')); if (g) Object.assign(cfg, g, { rondas: { ...cfg.rondas, ...g.rondas } }); } catch {}
   pintar();
   await cargarPreguntas().catch(console.error); pintar();
-  let antes = null; try { antes = sessionStorage.getItem('pya_sala'); } catch {}
-  const r = await Red.primeroLibre(antes?.[0]);
-  if (!r) { estado = 'error'; return pintar(); }
-  codigo = antes?.[0] === r.letra ? antes : r.letra + Red.azar(5);
-  try { sessionStorage.setItem('pya_sala', codigo); } catch {}
-  cli = r.cliente; const tema = Red.base(codigo) + 'j';
-  cli.on('message', (_, b) => { try { recibir(JSON.parse(b)); } catch (x) { console.error(x); } });
-  cli.subscribe(tema, { qos: 1 }); cli.on('close', pintar); cli.on('connect', pintar);
-  estado = 'lista'; pintar();
+  try { codigo = sessionStorage.getItem('pya_sala2') || ''; } catch {}
+  if (!/^[A-Z]{6}$/.test(codigo)) codigo = Red.azar(6);
+  try { sessionStorage.setItem('pya_sala2', codigo); } catch {}
+  cli = Red.sala(codigo, recibir, () => { estado = cli.vias ? 'lista' : 'espera'; pintar(); });
+  setTimeout(() => { if (estado === 'espera') { estado = 'error'; pintar(); } }, 20000);
 })();
 </script></body></html>

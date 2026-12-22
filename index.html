@@ -39,15 +39,15 @@ input{width:100%;padding:15px;font-size:20px;border:3px solid var(--tinta);borde
 </style></head><body>
 <div id="app"><header id="cab" hidden></header><div id="barra" hidden><i></i></div><main id="m"></main></div>
 <div id="aviso" role="status" hidden></div>
-<script src="lib/mqtt.min.js"></script><script src="red.js"></script>
+<script src="lib/mqtt.min.js"></script><script src="lib/peerjs.min.js"></script><script src="red.js?v=2"></script>
 <script>
 const $ = id => document.getElementById(id), m = $('m');
 const guarda = (k, v) => { try { v === undefined ? 0 : localStorage.setItem(k, v); return localStorage.getItem(k); } catch { return v ?? null; } };
 let codigo = (new URLSearchParams(location.search).get('s') || '').toUpperCase();
 let id = guarda('pya_id'); if (!/^[A-Z]{12}$/.test(id || '')) guarda('pya_id', id = Red.azar(12));
-let cli, nombre = '', e = null, llegada = 0, dibujada = 0, ultima = 0, arma = 'robar', toques = 0, tictac;
+let cli, nombre = '', e = null, llegada = 0, dibujada = 0, arma = 'robar', toques = 0, tictac;
 const vibra = p => { try { navigator.vibrate?.(p); } catch {} };
-const manda = (o, qos = 1) => cli?.publish(Red.base(codigo) + 'j', JSON.stringify({ id, ...o }), { qos });
+const manda = o => cli?.enviar(o);
 const aviso = t => { $('aviso').hidden = !t; $('aviso').textContent = t || ''; };
 const centro = html => { m.className = 'centro'; m.innerHTML = html; };
 
@@ -60,30 +60,28 @@ function entrada(error) {
   $('f').onsubmit = ev => {
     ev.preventDefault(); codigo = $('cod').value.trim().toUpperCase(); nombre = $('nom').value.trim();
     if (!nombre) return;
-    if (!/^[ABC][A-Z]{5}$/.test(codigo)) return entrada('El código tiene 6 letras. Está en la tele.');
+    if (!/^[A-Z]{6}$/.test(codigo)) return entrada('El código tiene 6 letras. Está en la tele.');
     guarda('pya_nombre', nombre); pantallaEncendida(); conectar();
   };
 }
 function conectar() {
   centro('<h2>Conectando con la tele…</h2>');
-  cli?.end(true); ultima = 0; e = null;
-  cli = Red.abrir(codigo[0], { will: { topic: Red.base(codigo) + 'j', payload: JSON.stringify({ id, t: 'adios' }), qos: 0 } });
-  const hola = () => manda({ t: 'hola', nombre, k: e?.k }, 0);
-  cli.on('connect', () => cli.subscribe(Red.base(codigo) + 'p/' + id, { qos: 1 }, hola));
-  cli.on('message', (_, b) => { try { recibir(JSON.parse(b)); } catch (x) { console.error(x); } });
-  clearInterval(tictac); const inicio = Date.now();
+  cli?.cerrar(); e = null; const inicio = Date.now();
+  cli = Red.entrar(codigo, id, () => ({ t: 'hola', nombre, k: e?.k }), recibir);
+  clearInterval(tictac);
   tictac = setInterval(() => {
-    if (cli.connected) hola();
-    aviso(!cli.connected ? 'Sin conexión. Reintentando…' : !ultima && Date.now() - inicio > 7000 ? 'No encuentro la sala. ¿Es correcto el código ' + codigo + '?' : '');
-  }, 4000);
+    if (cli.dentro) { if (cli.silencio > 9000) aviso('Sin conexión. Reintentando…'); }
+    else if (e) aviso('Sin conexión. Reintentando…');
+    else if (Date.now() - inicio > 12000) aviso('No encuentro la sala ' + codigo + '. Comprueba el código o prueba con datos móviles en vez de wifi.');
+  }, 1000);
 }
-document.addEventListener('visibilitychange', () => { if (!document.hidden && cli) cli.connected ? manda({ t: 'hola', nombre, k: e?.k }, 0) : cli.reconnect(); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden) cli?.latir(); });
 
 function recibir(n) {
-  ultima = Date.now(); aviso('');
+  aviso('');
   if (n.f === 'cerrada') return centro('<h2>La sala aún no está abierta</h2><p>Espera a que terminen de configurar la partida en la tele.</p>');
   if (n.f === 'llena') return centro('<h2>Sala completa</h2><p>Se ha llegado al número de jugadores elegido.</p>');
-  if (n.f === 'fuera') return manda({ t: 'hola', nombre }, 0);
+  if (n.f === 'fuera') { e = null; return cli.latir(); }
   if (e && n.k < e.k && n.k > 1) return;
   const previa = e; e = n; llegada = performance.now();
   const clave = x => x && [x.f, x.n, x.it, x.titulo, x.tipo, x.verde].join('|');
@@ -168,7 +166,7 @@ const retos = {
   toques() {
     m.className = ''; m.innerHTML = '<button class="zona">¡Toca!</button>'; const z = m.firstChild, k = e.k;
     tocar(z, () => { if (e.k !== k || e.pausa) return; toques++; z.textContent = toques; });
-    const t = setInterval(() => { if (e.tipo !== 'toques' || e.f !== 'reto') return clearInterval(t); manda({ t: 'reto', v: toques }, 0); if (rt() > e.dur) { z.disabled = true; clearInterval(t); manda({ t: 'reto', v: toques }); } }, 400);
+    const t = setInterval(() => { if (e.tipo !== 'toques' || e.f !== 'reto') return clearInterval(t); manda({ t: 'reto', v: toques }); if (rt() > e.dur) { z.disabled = true; clearInterval(t); manda({ t: 'reto', v: toques }); } }, 400);
   },
   crono(n) {
     if (n.v != null) return centro(`<h1>${(n.v / 1000).toFixed(2).replace('.', ',')} s</h1><p>El objetivo eran 7,00 s.</p>`);

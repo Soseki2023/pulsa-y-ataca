@@ -32,8 +32,10 @@ En los ajustes, pulsa **Elegir canciones** y selecciona al menos 4 archivos de a
 
 ## Cómo se conectan los móviles
 
-GitHub Pages solo sirve páginas, así que la tele y los móviles se hablan a través de un servidor MQTT público y gratuito (EMQX, HiveMQ o Mosquitto, el primero que responda). Los móviles pueden usar wifi o datos. Por ahí pasan los nombres y las respuestas sin cifrar, así que usad motes, no datos personales. Los servidores están en `red.js`.
+GitHub Pages solo sirve páginas, así que la tele y los móviles se hablan por servicios públicos y gratuitos: varios servidores MQTT y PeerJS, que conecta los navegadores directamente. La tele escucha por todos a la vez y cada móvil usa el primero que le funciona, con wifi o con datos.
+
+Los nombres y las respuestas pasan por esos servicios y no son privados, así que usad motes, no datos personales. Las direcciones están en `red.js`.
 
 ## Licencias
 
-MQTT.js y qrcode-generator, licencia MIT. Tipografías Bowlby One y Archivo, licencia SIL OFL.
+MQTT.js, PeerJS y qrcode-generator, licencia MIT. Tipografías Bowlby One y Archivo, licencia SIL OFL.

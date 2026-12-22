@@ -79,7 +79,7 @@ function recibir(m) {
       J.jug.set(p.id, p); ganchos.sonido('entra');
     }
     const antes = p.on; p.on = true; p.visto = Date.now();
-    if (!antes) { p.clave = ''; difundir(); } else if (m.k !== p.k) enviarA(p, true);
+    if (!antes) { p.clave = ''; difundir(); } else if (m.k !== p.k) enviarA(p, true); else ganchos.enviar(p.id, { f: 'eco' });
     return;
   }
   if (!p) return ganchos.enviar(m.id, { f: 'fuera' });

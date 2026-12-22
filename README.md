@@ -66,6 +66,10 @@ La pausa sigue en la misma pregunta, con el mismo tiempo. Si se recarga la tele 
 
 Cada móvil tiene un botón de altavoz arriba a la derecha, apagado al entrar. Al encenderlo suenan en ese móvil la voz del presentador y los efectos. Las canciones de la ronda de música solo suenan en la tele o en el móvil que creó la partida: si jugáis a distancia, quita esa ronda.
 
+## Jugar solo
+
+Con una persona salen todas las pruebas. La mayoría pasa a ser «¿Qué diría yo?», Al ataque es un duelo contra el presentador, y en el dibujo pinta él. Sus dibujos están en `garabatos.js`.
+
 ## Las bromas del presentador
 
 Después de cada clasificación comenta cómo ha ido la prueba. Las frases están en `COMENTARIOS`, y las reglas de cada prueba en `REGLAS`, las dos en `reglas.js`.

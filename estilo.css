@@ -41,3 +41,7 @@ a{color:inherit}
 .temas{display:grid;gap:8px;width:100%}.temas button,.temas div{display:flex;justify-content:space-between;align-items:center;gap:10px;color:#fff;border-radius:14px;text-align:left}
 @media (prefers-reduced-motion:reduce){.nave,.fuego,.chispa{animation:none}}
 .resumen{margin:0;width:100%;display:grid;gap:.35em;text-align:left}.resumen div{display:grid;grid-template-columns:8.2em 1fr;gap:.6em;align-items:baseline}.resumen dt{font-weight:800}.resumen dd{margin:0}
+.lee i{font-style:normal;visibility:hidden}.pct{display:inline-block;background:var(--tinta);color:var(--sol);border-radius:99px;padding:.2em .8em;font-weight:800}
+.rie .pres{animation:risa .34s ease-in-out infinite alternate}.rie .globito{animation:tiembla .17s linear 8 alternate}
+@keyframes risa{from{transform:rotate(-2.5deg) translateY(0)}to{transform:rotate(2.5deg) translateY(-2.5%)}}@keyframes tiembla{from{transform:rotate(-.6deg)}to{transform:rotate(.6deg)}}
+@media (prefers-reduced-motion:reduce){.rie .pres,.rie .globito{animation:none}}

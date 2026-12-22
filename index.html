@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#FFC914"><title>Pulsa y Ataca</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='14' fill='%23E4312B' stroke='%2317130F' stroke-width='3'/></svg>">
-<link rel="stylesheet" href="estilo.css?v=18">
+<link rel="stylesheet" href="estilo.css?v=19">
 <style>
 body{overscroll-behavior:none}
 #app{min-height:100dvh;display:flex;flex-direction:column;padding:max(14px,env(safe-area-inset-top)) 16px max(16px,env(safe-area-inset-bottom));max-width:560px;margin:auto}
@@ -90,7 +90,7 @@ body.quema{background:#FF8A1F}
 </style></head><body>
 <div id="app"><header id="cab" hidden></header><div id="barra" hidden><i></i></div><div id="ronda" hidden></div><main id="m"></main></div>
 <div id="aviso" role="status" hidden></div>
-<script src="lib/mqtt.min.js"></script><script src="lib/peerjs.min.js"></script><script src="red.js?v=18"></script><script src="comun.js?v=18"></script>
+<script src="lib/mqtt.min.js"></script><script src="lib/peerjs.min.js"></script><script src="red.js?v=19"></script><script src="comun.js?v=19"></script>
 <script>
 const $ = id => document.getElementById(id), m = $('m');
 const guarda = (k, v) => { try { v === undefined ? 0 : localStorage.setItem(k, v); return localStorage.getItem(k); } catch { return v ?? null; } };
@@ -196,7 +196,7 @@ $('cab').addEventListener('click', ev => {
 async function oir(n) {
   if (!altavoz) return;
   if (n.f === 'suena') return sonar(n.v);
-  await vocesListas; if (altavoz && typeof claveVoz === 'function' && typeof VOCES !== 'undefined') decir(n.v);
+  await vocesListas; if (altavoz && typeof claveVoz === 'function' && typeof VOCES !== 'undefined') n.f === 'prep' ? prepararVoz(n.l) : decir(n.v, undefined, n.d || 0);
 }
 let pido = {}, preguntado = '', apuntado = 0;   // pido: qué contesta a «¿Quién eres?»
 const pedir = x => { pido = x; preguntado = ''; centro('<h2>Volviendo a la partida…</h2>'); cli.latir(); };
@@ -215,7 +215,8 @@ function enOtroSitio() {
 }
 function recibir(n) {
   if (n.f === 'trazos') return trazos(n);
-  if (n.f === 'voz' || n.f === 'suena') return oir(n);
+  if (n.f === 'corte') { if (e?.f === 'pulsa' && e.lee) e.lee.tope = n.v; return; }
+  if (n.f === 'voz' || n.f === 'suena' || n.f === 'prep') return oir(n);
   if (altavoz && ac) { if (n.pausa) { ac.suspend(); window.speechSynthesis?.pause(); } else if (ac.state !== 'running') { ac.resume(); window.speechSynthesis?.resume(); } }
   if (!n.pausa) aviso('');
   if (motor && n.f === 'fuera') return;
@@ -280,7 +281,7 @@ function pinta(n, nueva) {
     solucion() {
       const mas = !n.st ? '' : (n.votos ? `<p class="podio">${n.votos.map(([o, v]) => `${esc(o)}: <b>${v}</b>`).join('<br>')}</p>` : '') + (n.solo ? '' : podio(n.podio));
       if (n.gana > 0) { centro(`<h1>¡Bien!</h1><p class="num grande">+${n.gana}</p>${n.pos && !n.solo ? `<p>${n.pos}.º en acertar</p>` : ''}${mas}`); if (nueva) vibra([40, 40, 40]); }
-      else centro(`<h1>${n.bien === true ? '¡Bien!' : n.bien === false ? (n.mayoria ? 'En minoría' : 'Fallaste') : n.gana < 0 ? 'Fallaste' : 'Solución'}</h1>${n.gana < 0 ? `<p class="num grande">${n.gana}</p>` : ''}<p>${n.mayoria ? (n.buena ? 'La mayoría dice: ' : '') : 'Respuesta: '}${esc(n.buena)}</p>${mas}`);
+      else centro(`<h1>${n.bien === true ? '¡Bien!' : n.bien === false ? (n.presen ? 'Yo no diría eso' : n.mayoria ? 'En minoría' : 'Fallaste') : n.gana < 0 ? 'Fallaste' : 'Solución'}</h1>${n.gana < 0 ? `<p class="num grande">${n.gana}</p>` : ''}<p>${n.mayoria ? (n.presen ? 'El presentador dice: ' : n.buena ? 'La mayoría dice: ' : '') : 'Respuesta: '}${esc(n.buena)}</p>${mas}`);
     },
     parejas() { if (nueva) memoria(n); },
     dibElige() {
@@ -309,8 +310,8 @@ function pinta(n, nueva) {
       if (n.solo) return centro(`<h1>${n.pases} ${n.pases === 1 ? 'acierto' : 'aciertos'}</h1><p class="num grande">+${n.gana}</p>`);
       centro(`<h1>${n.pum ? '¡Quemado!' : n.pases ? 'Te has librado' : 'No te ha tocado'}</h1>${n.gana ? `<p class="num grande">${n.gana > 0 ? '+' : ''}${n.gana}</p>` : ''}<p>${n.pases} ${n.pases === 1 ? 'pase' : 'pases'}</p>${n.quemados ? `<p class="podio">${n.quemados.length > 1 ? 'Se queman' : 'Se quema'}<br><b>${n.quemados.map(esc).join('<br>')}</b></p>` : ''}`); },
     pulsa() {
-      if (!n.puede) return centro(`<p class="enun">${esc(n.texto)}</p><h2>Ya has fallado esta</h2><p>Ahora es el rebote de los demás.</p>`);
-      centro(`<p class="enun">${esc(n.texto)}</p><button id="pulsador">${n.it ? 'Rebote' : 'Pulsa'}</button><p>${n.it ? 'Han fallado. ¡Es tu oportunidad!' : 'Verás las opciones al pulsar.'}</p>`);
+      if (!n.puede) return centro(`<p class="enun">${textoLee(n.texto)}</p><h2>Ya has fallado esta</h2><p>Ahora es el rebote de los demás.</p>`);
+      centro(`<p class="enun">${textoLee(n.texto)}</p><button id="pulsador">${n.it ? 'Rebote' : 'Pulsa'}</button><p>${n.it ? 'Han fallado. ¡Es tu oportunidad!' : 'Al pulsar, la pregunta y las respuestas se quedan cortadas.'}</p>`);
       if (nueva && n.it) vibra([80, 50, 80]);
       let ya = false;
       const f = () => { if (ya || n.pausa) return; ya = true; $('pulsador').classList.add('dado'); vibra(60); manda({ t: 'pulsa', rt: rt() }); };
@@ -318,13 +319,13 @@ function pinta(n, nueva) {
     },
     turno() {
       if (n.mio) { opciones(null, n.malas); if (nueva) vibra([90, 50, 90]); return; }
-      centro(`<p class="enun">${esc(n.texto)}</p><button id="pulsador" class="bloqueado" disabled>Bloqueado</button><p>Responde <b>${esc(n.quien)}</b>. Si falla, hay rebote.</p>`);
+      centro(`<p class="enun">${esc(n.texto)}</p><p>${leidoPct(n.pct)}</p><button id="pulsador" class="bloqueado" disabled>Bloqueado</button><p>Responde <b>${esc(n.quien)}</b>. Si falla, hay rebote.</p>`);
     },
     ataque() {
       if (n.hecho) return centro('<h1>Ataque lanzado</h1>');
       if (!n.mio) return centro(`<h2>${esc(n.quienes.join(' y '))} ${n.quienes.length > 1 ? 'atacan' : 'ataca'}</h2><p>Cruza los dedos.</p>`);
       const N = { robar: 'Robar 150', congelar: 'Congelar', doble: 'Doblar' };
-      m.className = ''; m.innerHTML = `<h2>¡Atacas tú!</h2><div class="lista armas">${n.armas.map(a => `<button data-a="${a}" class="${a === arma ? 'sel' : ''}">${N[a]}</button>`).join('')}</div><p>${arma === 'doble' ? 'Tu próxima pregunta vale el doble.' : arma === 'congelar' ? 'Empezará la próxima pregunta con 5 segundos de retraso. ¿A quién?' : '¿A quién le robas?'}</p><div class="lista">${arma === 'doble' ? '<button data-r="">Doblar mi próxima pregunta</button>' : n.rivales.map(r => `<button data-r="${r.id}" style="background:${r.color}"><span>${esc(r.nombre)}</span><span>${r.pts}</span></button>`).join('')}</div>`;
+      m.className = ''; m.innerHTML = `<h2>¡Atacas tú!</h2><div class="lista armas">${n.armas.map(a => `<button data-a="${a}" class="${a === arma ? 'sel' : ''}">${N[a]}</button>`).join('')}</div><p>${arma === 'doble' ? 'Tu próxima pregunta vale el doble.' : arma === 'congelar' ? n.rey ? 'Si fallas la próxima, no podrá robarte.' : 'Empezará la próxima pregunta con 5 segundos de retraso. ¿A quién?' : n.rey ? 'Quítale puntos al presentador.' : '¿A quién le robas?'}</p><div class="lista">${arma === 'doble' ? '<button data-r="">Doblar mi próxima pregunta</button>' : n.rivales.map(r => `<button data-r="${r.id}" style="background:${r.color}"><span>${esc(r.nombre)}</span><span>${r.pts}</span></button>`).join('')}</div>`;
       m.querySelectorAll('[data-a]').forEach(b => pulsar(b, () => { arma = b.dataset.a; P.ataque(); }));
       m.querySelectorAll('[data-r]').forEach(b => pulsar(b, () => manda({ t: 'ataque', arma, rival: b.dataset.r })));
       if (nueva) vibra([60, 40, 120]);
@@ -421,7 +422,7 @@ function adivinar(n, nueva) {
 }
 function opciones(r, malas) {
   m.className = '';
-  m.innerHTML = `<p class="enun">${esc(e.texto)}${e.doble ? ' <u>Vale doble</u>' : ''}${e.mayoria ? '<br><small>¿Qué dirá la mayoría?</small>' : ''}</p><div class="ops">${e.ops.map((o, i) => `<button class="op${i} ${r === i ? 'sel' : r != null || malas.includes(i) ? 'no' : ''}" data-i="${i}">${'ABCD'[i]}. ${esc(o)}</button>`).join('')}</div>`;
+  m.innerHTML = `<p class="enun">${esc(e.texto)}${e.doble ? ' <u>Vale doble</u>' : ''}${e.mayoria ? `<br><small>${e.yo ? '¿Qué diría el presentador?' : '¿Qué dirá la mayoría?'}</small>` : ''}</p>${e.pct != null ? `<p>${leidoPct(e.pct)}</p>` : ''}<div class="ops">${e.ops.map((o, i) => `<button class="op${i} ${r === i ? 'sel' : r != null || malas.includes(i) ? 'no' : ''}" data-i="${i}">${'ABCD'[i]}. ${esc(o)}</button>`).join('')}</div>`;
   const bs = [...m.querySelectorAll('.ops button')];
   const falta = (e.hielo || 0) - rt();
   if (falta > 0 && r == null) {
@@ -459,6 +460,7 @@ const retos = {
   if (e?.f === 'sala' && e.charla) animaPresentador(performance.now() - charlaIni, [e.charla[0]], [[0, e.charla[1]]]);
   if (e?.f === 'intro' && e.tiempos) animaPresentador(pasa, e.frases, e.tiempos, e.pausa);
   if (e?.f === 'patata' && !e.pausa) animaGlobos(pasa);
+  if (e?.f === 'pulsa') animaLee(pasa, e.lee);
   const g = $('rueda'); if (g && e?.f === 'giro' && !e.pausa) g.setAttribute('transform', `rotate(${e.angulo * frenazo(1 - (e.rem - (performance.now() - llegada)) / e.dur)})`);
   if (e?.dur && !e.pausa) $('barra').firstChild.style.transform = `scaleX(${Math.max(0, Math.min(1, (e.rem - (performance.now() - llegada)) / e.dur))})`;
   requestAnimationFrame(reloj);

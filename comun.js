@@ -49,7 +49,7 @@ const presentadorVuela = () => `<svg class="vuelo" viewBox="-60 -40 790 1330" ro
 <path d="M85 1050C85 1005 590 1005 590 1050V1100C590 1160 85 1160 85 1100Z" fill="#17130F"/><path d="M110 1092C200 1132 475 1132 565 1092" fill="none" stroke="#FFC917" stroke-width="12" stroke-dasharray="30 22"/>
 <path d="M140 1040C140 930 535 930 535 1040C535 1085 140 1085 140 1040Z" fill="#E4312B" stroke="#17130F" stroke-width="10"/><path d="M185 1010C205 980 250 966 295 962" fill="none" stroke="#fff" stroke-width="15" stroke-linecap="round" opacity=".7"/>
 <svg x="0" y="-10" width="667" height="1000" overflow="visible">${presentador('0 0 667 1000')}</svg></g></svg>`;
-const conPresentador = (n, saltar) => `<div class="escena"><div class="habla"><h1>${esc(n.titulo)}</h1><div class="globito"><p></p></div><div class="puntos">${n.frases.map(() => '<i></i>').join('')}</div>${n.resumen ? `<dl class="resumen">${n.resumen.map(([a, b]) => `<div><dt>${esc(a)}</dt><dd>${esc(b)}</dd></div>`).join('')}</dl>` : ''}${saltar || ''}</div>${presentador()}</div>`;
+const conPresentador = (n, saltar) => `<div class="escena${n.risa ? ' rie' : ''}"><div class="habla"><h1>${esc(n.titulo)}</h1><div class="globito"><p></p></div><div class="puntos">${n.frases.map(() => '<i></i>').join('')}</div>${n.resumen ? `<dl class="resumen">${n.resumen.map(([a, b]) => `<div><dt>${esc(a)}</dt><dd>${esc(b)}</dd></div>`).join('')}</dl>` : ''}${saltar || ''}</div>${presentador()}</div>`;
 let bocaSig = 0, bocaA = 0;
 // ms: tiempo desde que empezó la escena. tiempos: [inicio, fin de la voz] de cada frase.
 function animaPresentador(ms, frases, tiempos, quieto) {
@@ -75,6 +75,20 @@ function animaGlobos(ms) {
   });
 }
 
+/* --- la pregunta del pulsador se escribe al ritmo de la voz ---
+   lee: { de: parte ya leída (0 a 1), ini: cuándo sigue la voz, dur: lo que dura entera, tope: dónde se cortó } */
+const parteLeida = (ms, l) => Math.min(l.tope ?? 1, l.de + Math.max(0, ms - l.ini) / l.dur);
+const textoLee = t => `<span class="lee"><span></span><i>${esc(t)}</i></span>`;      // el resto ocupa su sitio, pero no se ve
+const letrasLeidas = (t, parte) => Math.max(parte > 0 ? 1 : 0, Math.floor(t.length * parte + 1e-6));
+const cortar = (t, parte) => parte < 1 ? t.slice(0, letrasLeidas(t, parte)).trimEnd() + '…' : t;
+function animaLee(ms, l) {                   // la pregunta y, en el rebote, también las respuestas
+  if (l) document.querySelectorAll('.lee').forEach(x => {
+    const t = x.dataset.t ||= x.textContent, k = String(letrasLeidas(t, parteLeida(ms, l))); if (x.dataset.k === k) return;
+    x.dataset.k = k; x.firstChild.textContent = t.slice(0, k); x.lastChild.textContent = t.slice(k);
+  });
+}
+const leidoPct = p => p < 100 ? `<span class="pct">Pregunta al ${p} %</span>` : '<span class="pct">Pregunta completa</span>';
+
 /* --- sonido y voz, en la tele y en los móviles con el altavoz encendido --- */
 let ac;
 const nota = (f, t, d, tipo = 'square', v = .12) => { const o = ac.createOscillator(), g = ac.createGain(), s = ac.currentTime + t; o.type = tipo; o.frequency.value = f; g.gain.setValueAtTime(v, s); g.gain.exponentialRampToValueAtTime(.001, s + d); o.connect(g).connect(ac.destination); o.start(s); o.stop(s + d); };
@@ -86,20 +100,32 @@ function sonar(n) {
 }
 // Voz: primero la grabada (masculina, igual en todos los aparatos). Lo que lleva nombres de jugadores no se
 // puede grabar antes: lo dice la voz del aparato, masculina si la hay y, si no, en tono más grave.
-let clip = null, turnoVoz = 0;
+let clip = null, turnoVoz = 0, hablando = false;      // hablando: desde que se pide una frase hasta que acaba de sonar
+const cargadas = new Map();
+function cargarVoz(k) {
+  if (!cargadas.has(k)) {
+    if (cargadas.size > 80) cargadas.delete(cargadas.keys().next().value);
+    cargadas.set(k, fetch(`voz/${k}.mp3`).then(r => { if (!r.ok) throw Error(r.status); return r.arrayBuffer(); }).then(b => ac.decodeAudioData(b)).catch(e => { cargadas.delete(k); throw e; }));
+  }
+  return cargadas.get(k);
+}
+const prepararVoz = l => { if (ac) l.forEach(t => { const k = claveVoz(t); if (VOCES[k]) cargarVoz(k).catch(() => {}); }); };      // así no hay espera al empezar cada frase
 const HOMBRE = /pablo|[aá]lvaro|jorge|diego|carlos|enrique|juan|\bmale\b|hombre|es-es-x-ee[df]/i;
-async function decir(t, antes = () => 0) {
-  const mio = ++turnoVoz; try { clip?.stop(); } catch {} clip = null; window.speechSynthesis?.cancel();
+async function decir(t, antes = () => 0, desde = 0) {      // desde: por dónde seguir leyendo, en milisegundos
+  const mio = ++turnoVoz, fin = () => { if (mio === turnoVoz) hablando = false; };
+  try { clip?.stop(); } catch {} clip = null; window.speechSynthesis?.cancel(); hablando = !!t;
   if (!t) return;
+  const k = claveVoz(t); if (ac && VOCES[k]) cargarVoz(k).catch(() => {});
   const calla = Math.max(antes(), Math.min(1900, finEfecto - performance.now()));   // primero, silencio
   if (calla > 0) { await new Promise(r => setTimeout(r, calla + 60)); if (mio !== turnoVoz) return; }
-  const k = claveVoz(t);
   if (ac && VOCES[k]) try {
-    const b = await ac.decodeAudioData(await (await fetch(`voz/${k}.mp3`)).arrayBuffer()); if (mio !== turnoVoz) return;
-    clip = ac.createBufferSource(); clip.buffer = b; clip.connect(ac.destination); clip.start(); return;
+    const b = await cargarVoz(k); if (mio !== turnoVoz) return;
+    clip = ac.createBufferSource(); clip.buffer = b; clip.connect(ac.destination); clip.onended = fin; clip.start(0, desde / 1000); return;
   } catch { if (mio !== turnoVoz) return; }
-  if (!window.speechSynthesis) return;
+  if (!window.speechSynthesis) return fin();
+  if (desde) t = t.slice(Math.floor(desde / 62));
   const u = new SpeechSynthesisUtterance(t), es = speechSynthesis.getVoices().filter(x => /^es/i.test(x.lang)), nac = es.filter(x => /es[-_]ES/i.test(x.lang));
+  if (!speechSynthesis.getVoices().length) setTimeout(() => { if (mio === turnoVoz && !speechSynthesis.speaking) fin(); }, 1500);
   const h = nac.find(x => HOMBRE.test(x.name)) || es.find(x => HOMBRE.test(x.name)), v = h || nac[0] || es[0];
-  u.lang = v?.lang || 'es-ES'; if (v) u.voice = v; u.rate = 1.05; u.pitch = h ? 1 : .6; speechSynthesis.speak(u);
+  u.onend = u.onerror = fin; u.lang = v?.lang || 'es-ES'; if (v) u.voice = v; u.rate = 1.05; u.pitch = h ? 1 : .6; speechSynthesis.speak(u);
 }

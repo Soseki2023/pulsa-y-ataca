@@ -142,6 +142,12 @@ function recibir(n) {
   document.body.classList.toggle('quema', n.f === 'patata' && n.nq != null);
   pinta(n, nueva);
 }
+// Un botón solo cuenta si el dedo se apoyó en él. Así, si la pantalla cambia con el dedo puesto,
+// al levantarlo no se pulsa lo que haya aparecido debajo. (detail 0 = teclado)
+let apoyado = null;
+document.addEventListener('pointerdown', ev => { apoyado = ev.target.closest('button'); }, true);
+m.addEventListener('click', ev => { const b = ev.target.closest('button'); if (b && ev.detail && b !== apoyado) { ev.stopPropagation(); ev.preventDefault(); } }, true);
+const MARGEN = 350;                       // ms: ignora un segundo toque nervioso sobre opciones recién salidas
 const rt = () => performance.now() - dibujada;
 const tocar = (el, fn) => el.addEventListener('pointerdown', ev => { ev.preventDefault(); fn(ev); });
 const pulsar = (el, fn) => { el.onclick = fn; };
@@ -170,7 +176,7 @@ function pinta(n, nueva) {
       m.className = ''; m.innerHTML = `<h2>${n.fallo ? '¡Fallaste! Otra' : n.solo ? `Aciertos: ${n.pases}` : '¡Tienes la patata!'}</h2><p class="enun">${esc(n.texto)}</p><div class="ops tres">${n.ops.map((o, i) => `<button class="op${i}">${'ABC'[i]}. ${esc(o)}</button>`).join('')}</div>`;
       const bs = [...m.querySelectorAll('.ops button')], nq = n.nq; let ya = false;
       if (n.fallo) { bs.forEach(b => { b.disabled = true; b.style.opacity = .35; }); setTimeout(() => bs.forEach(b => { b.disabled = false; b.style.opacity = ''; }), 1500); }
-      bs.forEach((b, i) => { b.onclick = () => { if (ya || e.pausa) return; ya = true; vibra(30); bs.forEach((x, j) => x.classList.add(i === j ? 'sel' : 'no')); manda({ t: 'patata', v: i, nq }); }; });
+      bs.forEach((b, i) => { b.onclick = () => { if (ya || e.pausa || rt() < MARGEN) return; ya = true; vibra(30); bs.forEach((x, j) => x.classList.add(i === j ? 'sel' : 'no')); manda({ t: 'patata', v: i, nq }); }; });
     },
     patataRes() {
       if (n.solo) return centro(`<h1>${n.pases} ${n.pases === 1 ? 'acierto' : 'aciertos'}</h1><p class="num grande">+${n.gana}</p>`);
@@ -244,7 +250,7 @@ function opciones(r, malas) {
   }
   let ya = r != null;
   bs.forEach((b, i) => { b.disabled = ya || malas.includes(i); b.onclick = () => {
-    if (ya || e.pausa) return; ya = true; vibra(30); manda({ t: 'resp', v: i, rt: rt() });
+    if (ya || e.pausa || (e.f === 'pulsa' && rt() < MARGEN)) return; ya = true; vibra(30); manda({ t: 'resp', v: i, rt: rt() });
     bs.forEach((x, j) => x.classList.add(i === j ? 'sel' : 'no'));
   }; });
 }

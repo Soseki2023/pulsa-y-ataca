@@ -70,7 +70,8 @@ function conectar() {
   cli = Red.entrar(codigo, id, () => ({ t: 'hola', nombre, k: e?.k }), recibir);
   clearInterval(tictac);
   tictac = setInterval(() => {
-    if (cli.dentro) { if (cli.silencio > 9000) aviso('Sin conexión. Reintentando…'); }
+    const corte = $('aviso').textContent.startsWith('Sin conexión');
+    if (cli.dentro) { if (cli.silencio > 9000) aviso('Sin conexión. Reintentando…'); else if (corte) aviso(e?.pausa ? 'Partida en pausa' : ''); }
     else if (e) aviso('Sin conexión. Reintentando…');
     else if (Date.now() - inicio > 12000) aviso('No encuentro la sala ' + codigo + '. Comprueba el código o prueba con datos móviles en vez de wifi.');
   }, 1000);

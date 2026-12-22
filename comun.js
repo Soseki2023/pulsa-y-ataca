@@ -41,6 +41,14 @@ const presentador = (caja = '135 0 415 1000') => `<svg class="pres" viewBox="${c
 <path d="M519 266C525 238 550 222 575 223C605 224 630 248 638 274C634 290 622 302 606 303C575 303 540 298 519 284Z" fill="#EFA062"/><path d="M521 282C550 298 590 306 634 284" fill="none" stroke="#17130F" stroke-width="6" stroke-linecap="round"/></g>
 <g class="boca" transform="translate(464 340) scale(1 0)"><path d="M-48 -5C-20 4 20 7 48 3C38 26 16 36 -4 34C-28 31 -44 16 -48 -5Z" fill="#4A1512"/><path d="M-38 -1C-14 5 16 8 40 5L36 11C12 13 -14 11 -34 6Z" fill="#fff"/><path d="M-22 27C-10 18 14 19 24 27C12 35 -10 35 -22 27Z" fill="#D2605A"/></g></g></g></svg>`;
 const presentadorSala = () => `<div class="charla">${presentador('150 -14 350 410')}<div class="globito"><p></p></div></div>`;
+// Llegada del presentador: de pie sobre un pulsador gigante que vuela, con foco y estrellas.
+const presentadorVuela = () => `<svg class="vuelo" viewBox="-60 -40 790 1330" role="img" aria-label="El presentador llega volando sobre un pulsador gigante">
+<path d="M335 -40L-60 1290H730Z" fill="#FFF3CF" opacity=".55"/>
+<g fill="#fff" stroke="#17130F" stroke-width="7" stroke-linejoin="round">${[[30, 330, 1], [640, 210, 1.3], [660, 700, .8], [-10, 760, 1.2]].map(([x, y, s]) => `<path class="chispa" d="M0 -38L10 -10L38 0L10 10L0 38L-10 10L-38 0L-10 -10Z" transform="translate(${x} ${y}) scale(${s})"/>`).join('')}</g>
+<g class="nave"><g class="fuego" stroke="#17130F" stroke-width="8" stroke-linejoin="round"><path d="M205 1130C190 1200 225 1230 235 1280C262 1235 290 1205 275 1130Z" fill="#FF8A1F"/><path d="M300 1140C285 1215 325 1240 337 1290C352 1240 390 1215 372 1140Z" fill="#FF8A1F"/><path d="M398 1130C383 1205 412 1235 438 1280C448 1230 483 1200 468 1130Z" fill="#FF8A1F"/></g>
+<path d="M85 1050C85 1005 590 1005 590 1050V1100C590 1160 85 1160 85 1100Z" fill="#17130F"/><path d="M110 1092C200 1132 475 1132 565 1092" fill="none" stroke="#FFC917" stroke-width="12" stroke-dasharray="30 22"/>
+<path d="M140 1040C140 930 535 930 535 1040C535 1085 140 1085 140 1040Z" fill="#E4312B" stroke="#17130F" stroke-width="10"/><path d="M185 1010C205 980 250 966 295 962" fill="none" stroke="#fff" stroke-width="15" stroke-linecap="round" opacity=".7"/>
+<svg x="0" y="-10" width="667" height="1000" overflow="visible">${presentador('0 0 667 1000')}</svg></g></svg>`;
 const conPresentador = (n, saltar) => `<div class="escena"><div class="habla"><h1>${esc(n.titulo)}</h1><div class="globito"><p></p></div><div class="puntos">${n.frases.map(() => '<i></i>').join('')}</div>${saltar || ''}</div>${presentador()}</div>`;
 let bocaSig = 0, bocaA = 0;
 // ms: tiempo desde que empezó la escena. tiempos: [inicio, fin de la voz] de cada frase.
@@ -65,4 +73,33 @@ function animaGlobos(ms) {
     const e = .3 + .7 * p + Math.sin(performance.now() / 260) * .015;
     s.querySelector('.gl').setAttribute('transform', `translate(100 214) rotate(${r}) scale(${e}) translate(-100 -214)`);
   });
+}
+
+/* --- sonido y voz, en la tele y en los móviles con el altavoz encendido --- */
+let ac;
+const nota = (f, t, d, tipo = 'square', v = .12) => { const o = ac.createOscillator(), g = ac.createGain(), s = ac.currentTime + t; o.type = tipo; o.frequency.value = f; g.gain.setValueAtTime(v, s); g.gain.exponentialRampToValueAtTime(.001, s + d); o.connect(g).connect(ac.destination); o.start(s); o.stop(s + d); };
+const SON = { entra: [[660, 0, .1], [880, .08, .12]], ronda: [[392, 0, .15], [523, .13, .15], [659, .26, .15], [784, .39, .4]], bien: [[523, 0, .12], [659, .1, .12], [1047, .2, .35]], mal: [[196, 0, .25], [147, .2, .5]], pulsador: [[220, 0, .4], [233, 0, .4]], ataque: [[880, 0, .1], [440, .1, .1], [880, .2, .1], [440, .3, .3]], verde: [[988, 0, .3]], tic: [[1200, 0, .03]], pasa: [[520, 0, .06], [780, .06, .08]], pum: [[110, 0, .5], [70, .05, .7], [55, .1, .9]], final: [[523, 0, .2], [523, .2, .1], [523, .3, .1], [698, .4, .3], [880, .7, .3], [1047, 1, .8]] };
+let finEfecto = 0;                          // cuándo acaba el último efecto, para no hablar encima
+function sonar(n) {
+  if (!ac || !SON[n]) return; SON[n].forEach(a => nota(...a));
+  if (!['tic', 'pasa', 'entra'].includes(n)) finEfecto = Math.max(finEfecto, performance.now() + 1000 * Math.max(...SON[n].map(a => a[1] + a[2])));
+}
+// Voz: primero la grabada (masculina, igual en todos los aparatos). Lo que lleva nombres de jugadores no se
+// puede grabar antes: lo dice la voz del aparato, masculina si la hay y, si no, en tono más grave.
+let clip = null, turnoVoz = 0;
+const HOMBRE = /pablo|[aá]lvaro|jorge|diego|carlos|enrique|juan|\bmale\b|hombre|es-es-x-ee[df]/i;
+async function decir(t, antes = () => 0) {
+  const mio = ++turnoVoz; try { clip?.stop(); } catch {} clip = null; window.speechSynthesis?.cancel();
+  if (!t) return;
+  const calla = Math.max(antes(), Math.min(1900, finEfecto - performance.now()));   // primero, silencio
+  if (calla > 0) { await new Promise(r => setTimeout(r, calla + 60)); if (mio !== turnoVoz) return; }
+  const k = claveVoz(t);
+  if (ac && VOCES[k]) try {
+    const b = await ac.decodeAudioData(await (await fetch(`voz/${k}.mp3`)).arrayBuffer()); if (mio !== turnoVoz) return;
+    clip = ac.createBufferSource(); clip.buffer = b; clip.connect(ac.destination); clip.start(); return;
+  } catch { if (mio !== turnoVoz) return; }
+  if (!window.speechSynthesis) return;
+  const u = new SpeechSynthesisUtterance(t), es = speechSynthesis.getVoices().filter(x => /^es/i.test(x.lang)), nac = es.filter(x => /es[-_]ES/i.test(x.lang));
+  const h = nac.find(x => HOMBRE.test(x.name)) || es.find(x => HOMBRE.test(x.name)), v = h || nac[0] || es[0];
+  u.lang = v?.lang || 'es-ES'; if (v) u.voice = v; u.rate = 1.05; u.pitch = h ? 1 : .6; speechSynthesis.speak(u);
 }

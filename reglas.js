@@ -100,6 +100,10 @@ const CHISTES = [
   'A ver esos pulgares. Que se note que lleváis todo el año entrenando en el sofá.'
 ];
 const OBJETIVO = n => `¡${n} segundos!`;
+// Temas de las preguntas: cada uno es un archivo de la carpeta «preguntas». El remix los mezcla todos.
+const TEMAS = [['cultura', 'Cultura general', '#1F5FD6'], ['ciencias', 'Ciencias', '#118A4E'], ['historia', 'Historia', '#A8480A'], ['cine', 'Cine y tele de los 80 y 90', '#7A2BBF'], ['rosa', 'Salsa rosa', '#D6247F'], ['remix', 'Remix de todo', '#17130F']];
+const VOTAD = 'Votad el tema de las preguntas en vuestro móvil. Gana el más votado.';
+const INVITA = '¿Os atrevéis con mi concurso? Poned vuestro nombre y entrad, ¡que esto despega!';
 const COMPLETO = '¡Estamos todos! Empezamos en unos segundos.';
 const YA_SOMOS = (n, faltan) => faltan === 1 ? '¡Solo falta uno!' : faltan === 2 ? '¡Ya solo faltan dos!' : `¡Ya somos ${n}!`;
 // nombre del archivo de voz de cada frase

@@ -62,6 +62,10 @@ Entre rondas hay dos tiradas: una de quien gana la ronda y otra de alguien al az
 
 La pausa sigue en la misma pregunta, con el mismo tiempo. Si se recarga la tele o el móvil que lleva la partida, en los ajustes sale **Seguir la partida**: vuelve al principio de la ronda en la que estabais, con los puntos de cada uno. Se guarda tres horas.
 
+## Si jugáis cada uno en su casa
+
+Cada móvil tiene un botón de altavoz arriba a la derecha, apagado al entrar. Al encenderlo suenan en ese móvil la voz del presentador y los efectos. Las canciones de la ronda de música solo suenan en la tele o en el móvil que creó la partida: si jugáis a distancia, quita esa ronda.
+
 ## Si alguien se sale
 
 Al abrir otra vez el enlace le sale **Volver a la partida**. Si entra desde otra pestaña, otro navegador u otro aparato con el mismo nombre, recupera su sitio y sus puntos. Si pone otro nombre, el juego le pregunta quién es.
@@ -74,7 +78,9 @@ Sus frases, las preguntas y las respuestas están grabadas en la carpeta `voz`. 
 
 ## Cambiar las preguntas
 
-Edita `preguntas.csv` con Excel o desde la web de GitHub. Una pregunta por fila, separando con punto y coma:
+En la sala de espera cada jugador vota un tema. Gana el más votado, los empates se deciden a suertes y, si nadie vota, sale el remix, que los mezcla todos.
+
+Hay un archivo por tema en la carpeta `preguntas`: `cultura.csv`, `ciencias.csv`, `historia.csv`, `cine.csv` y `rosa.csv`. Edítalos con Excel o desde la web de GitHub. Una pregunta por fila, separando con punto y coma:
 
 `Categoria;Pregunta;Correcta;Falsa1;Falsa2;Falsa3`
 

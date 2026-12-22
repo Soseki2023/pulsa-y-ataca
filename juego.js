@@ -4,7 +4,7 @@ const COLORES = [
   ['Rosas', '#D6247F'], ['Naranjas', '#C65100'], ['Turquesas', '#0B7F8C'], ['Negros', '#17130F']
 ];
 const DURACION = { corta: 5, normal: 8, larga: 12 };   // preguntas por ronda
-const TIEMPO = { pregunta: 15000, solucion: 5500, pulsa: 20000, elegir: 7000, ataque: 14000, intro: 7000, marcador: 7000, apuesta: 14000, toques: 8000, crono: 13000, ruleta: 10000, giro: 5500, giroRes: 5000, patataRes: 7500, parejas: 60000, dibElige: 10000, dibujo: 60000, dibRes: 8000 };
+const TIEMPO = { tema: 4500, pregunta: 15000, solucion: 5500, pulsa: 20000, elegir: 7000, ataque: 14000, intro: 7000, marcador: 7000, apuesta: 14000, toques: 8000, crono: 13000, ruleta: 10000, giro: 5500, giroRes: 5000, patataRes: 7500, parejas: 60000, dibElige: 10000, dibujo: 60000, dibRes: 8000 };
 // Dibujan todos, uno detrás de otro. Cuantos más sois, más corto es cada turno.
 const turnoDibujo = n => ({ elige: n > 8 ? 7000 : 10000, dibuja: Math.max(25000, Math.min(60000, 68000 - 2000 * n)), final: n > 8 ? 5000 : 8000 });
 const PAREJAS = { corta: 1, normal: 2, larga: 3 };
@@ -16,7 +16,7 @@ const cfg = { jugadores: 28, modo: 'equipos', equipos: 4, duracion: 'normal', vo
   rondas: { todos: true, pulsador: true, parejas: true, mayoria: true, musica: true, ataque: true, dibujo: true, patata: true, presentador: true, retos: true, final: true, ruleta: true } };
 const VEL = Number(new URLSearchParams(location.search).get('vel')) || 1; // solo para pruebas
 
-const J = { fase: 'config', d: {}, fin: 0, dur: 0, ronda: null, equipos: [], jug: new Map(), banco: [], opiniones: [], palabras: [], usadas: new Set(), canciones: [], enJuego: false };
+const J = { fase: 'config', d: {}, fin: 0, dur: 0, ronda: null, equipos: [], jug: new Map(), banco: [], todas: [], opiniones: [], palabras: [], usadas: new Set(), canciones: [], enJuego: false };
 const ganchos = { cambio() {}, sonido() {}, voz() {}, musica() {}, enviar() {}, trazo() {} };
 
 /* --- reloj con pausa --- */
@@ -69,6 +69,16 @@ function repartir(puntos) {
   });
 }
 
+/* --- tema de las preguntas: lo votan los jugadores en la sala --- */
+const votosTema = () => TEMAS.map(([id]) => activos().filter(p => p.voto === id).length);
+const temaDe = id => TEMAS.find(t => t[0] === id) || TEMAS.at(-1);
+function elegirTema(id) {                    // sin id, gana el más votado; si hay empate, a suertes; sin votos, el remix
+  if (!id) { const v = votosTema(), max = Math.max(...v); id = max ? barajar(TEMAS.filter((_, i) => v[i] === max))[0][0] : 'remix'; }
+  J.tema = temaDe(id)[0];
+  J.banco = J.tema === 'remix' ? J.todas : J.todas.filter(q => q.tema === J.tema);
+  if (!J.banco.length) J.banco = J.todas;
+}
+
 /* --- volver a la partida desde otra pestaña, otro navegador u otro aparato --- */
 const igual = (a, b) => limpio(String(a || '')) === limpio(String(b || '')) && limpio(String(a || '')) !== '';
 function cambiarAparato(p, id) {             // el jugador sigue siendo el mismo, con sus puntos, pero desde otro sitio
@@ -110,7 +120,7 @@ function recibir(m) {
       if (J.enJuego && porEquipos()) p.eq = equipoMenor();
       J.jug.set(p.id, p); ganchos.sonido('entra');
     }
-    const antes = p.on; p.on = true; p.visto = Date.now();
+    p.audio = !!m.a; const antes = p.on; p.on = true; p.visto = Date.now();
     if (!antes) { p.clave = ''; difundir(); } else if (m.k !== p.k) enviarA(p, true); else ganchos.enviar(p.id, { f: 'eco' });
     return;
   }
@@ -120,7 +130,8 @@ function recibir(m) {
   const d = J.d, pasado = T() - J.ini;
   // El móvil mide su propio tiempo de reacción para compensar la latencia (hasta 1,5 s).
   const rt = Math.max(pasado - 1500 * VEL, Math.min(pasado, Number(m.rt) * VEL || pasado));
-  if (m.t === 'equipo' && J.fase === 'sala' && porEquipos() && J.equipos[m.v]) p.eq = m.v;
+  if (m.t === 'tema' && J.fase === 'sala' && !J.reanuda && TEMAS.some(t => t[0] === m.v)) p.voto = m.v;
+  else if (m.t === 'equipo' && J.fase === 'sala' && porEquipos() && J.equipos[m.v]) p.eq = m.v;
   else if (m.t === 'resp' && J.fase === 'pregunta' && !p.r && T() >= (p.hielo || 0) - 400 && d.ops[m.v] !== undefined) p.r = { v: m.v, rt };
   else if (m.t === 'pulsa' && J.fase === 'pulsa' && puedePulsar(p) && !J.pulsan.some(x => x.p === p)) {
     if (!J.pulsan.length) { ganchos.voz(''); ganchos.sonido('pulsador'); }       // el primero corta la lectura de la pregunta
@@ -172,6 +183,8 @@ function vista(p) {
   const v = { f, yo, ronda: J.ronda?.nombre, pausa: !!J.pausa };
   if (J.sinTele) Object.assign(v, vistaSinTele(p));
   if (f === 'sala') Object.assign(v, { charla: J.charla?.frase ? [J.charla.frase, J.charla.dur] : null, modo: cfg.modo, equipos: porEquipos() ? J.equipos.map(x => ({ nombre: x.nombre, color: x.color, n: jugadores().filter(q => q.eq === x.i).length })) : null });
+  if (f === 'sala' && !J.reanuda) { const n = votosTema(); v.temas = TEMAS.map(([id, nombre, color], i) => ({ id, nombre, color, n: n[i], mio: p.voto === id })); }
+  if (f === 'tema') Object.assign(v, { nombre: d.nombre, color: d.color, votos: d.votos });
   if (f === 'intro') Object.assign(v, { titulo: d.titulo, texto: d.texto, frases: d.frases, tiempos: d.tiempos });
   if (f === 'pregunta') Object.assign(v, { n: d.n, texto: d.texto, ops: d.ops, mayoria: !!d.mayoria, r: p.r ? p.r.v : null, hielo: p.hielo && !p.r ? Math.max(0, (p.hielo - J.ini) / VEL) : 0, doble: !!p.doble });
   if (f === 'solucion') Object.assign(v, { n: d.n, pos: p.pos || 0, mayoria: !!d.mayoria, bien: p.r ? buena(d, p.r.v) : null, buena: textoBuena(d), gana: p.gana || 0 });
@@ -245,7 +258,7 @@ function charlar() {
   if (a < C.hasta || lleno) return;
   if (C.aviso && a > C.aviso) { C.aviso = 0; if (n > 1) return di(YA_SOMOS(n, cfg.jugadores - n)); }
   if (a > C.sig) {
-    if (!C.cola.length) { const l = ESPERA.filter(f => !f.si || vale[f.si]).map(f => f.f || f); C.cola = C.frase ? barajar(l) : [l[0], ...barajar(l.slice(1))]; }
+    if (!C.cola.length) { const l = ESPERA.filter(f => !f.si || vale[f.si]).map(f => f.f || f); C.cola = C.frase ? barajar([VOTAD, ...l]) : [...(n ? [] : [INVITA]), l[0], VOTAD, ...barajar(l.slice(1))]; }
     C.vez = (C.vez || 0) + 1; di(C.vez > 1 && C.vez % 2 === 0 ? chascarrillo() : C.cola.shift());      // un aviso, un chiste
   }
 }
@@ -672,7 +685,7 @@ const copia = x => Object.fromEntries(DATOS.map(k => [k, x[k]]));
 function guardarPartida(ronda) {
   try {
     if (!ronda) return localStorage.removeItem(CAJON());
-    localStorage.setItem(CAJON(), JSON.stringify({ cuando: Date.now(), ronda, ruletaVista: J.ruletaVista, cfg, jug: jugadores().map(copia), equipos: J.equipos.map(copia), usadas: [...J.usadas] }));
+    localStorage.setItem(CAJON(), JSON.stringify({ cuando: Date.now(), ronda, tema: J.tema, ruletaVista: J.ruletaVista, cfg, jug: jugadores().map(copia), equipos: J.equipos.map(copia), usadas: [...J.usadas] }));
   } catch {}
 }
 function partidaGuardada() {
@@ -713,6 +726,12 @@ async function jugar() {
       r.retos && { id: 'retos', f: rondaRetos },
       r.final && { id: 'final', test: true, final: true, f: async () => { await intro('final'); await rondaFinal(); } }
     ].filter(Boolean);
+    const votan = votosTema(), hay = votan.some(Boolean); elegirTema(R?.tema);
+    if (!R) {
+      const [id, nombre, color] = temaDe(J.tema); jugadores().forEach(p => { p.voto = null; });
+      ganchos.sonido('ronda'); ganchos.voz(hay && jugadores().length > 1 ? `¡Ha ganado ${nombre}!` : `Hoy jugamos con ${nombre}.`);
+      fase('tema', { id, nombre, color, votos: hay ? votan[TEMAS.findIndex(t => t[0] === id)] : 0 }, TIEMPO.tema); await espera(TIEMPO.tema);
+    }
     J.ruletaVista = !!R?.ruletaVista; if (cfg.rondas.presentador && !R) await intro('bienvenida');
     const desde = R ? Math.max(0, plan.findIndex(x => ORDEN.indexOf(x.id) >= ORDEN.indexOf(R.ronda))) : 0;
     for (const [i, x] of plan.entries()) {

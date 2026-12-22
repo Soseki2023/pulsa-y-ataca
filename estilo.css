@@ -34,3 +34,9 @@ a{color:inherit}
 @keyframes pumba{from{transform:scale(.2) rotate(-25deg)}}
 .charla .pres{overflow:hidden!important;border-bottom:5px solid var(--tinta)}
 .globito p{position:relative;z-index:1}
+
+.vuelo{height:100%;width:auto;overflow:visible}.vuelo .pres{overflow:visible!important;border:0!important;height:1000px!important;width:667px}
+.nave{animation:nave 3.2s ease-in-out infinite alternate;transform-origin:335px 1100px}.fuego{animation:fuego .22s linear infinite alternate;transform-origin:335px 1130px}.chispa{animation:chispa 1.7s ease-in-out infinite alternate}.chispa:nth-child(2n){animation-delay:-.9s}
+@keyframes nave{from{transform:translateY(-12px) rotate(-3deg)}to{transform:translateY(16px) rotate(3deg)}}@keyframes fuego{from{transform:scaleY(.8)}to{transform:scaleY(1.1)}}@keyframes chispa{from{opacity:.25}to{opacity:1}}
+.temas{display:grid;gap:8px;width:100%}.temas button,.temas div{display:flex;justify-content:space-between;align-items:center;gap:10px;color:#fff;border-radius:14px;text-align:left}
+@media (prefers-reduced-motion:reduce){.nave,.fuego,.chispa{animation:none}}

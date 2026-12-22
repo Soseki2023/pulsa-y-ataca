@@ -6,9 +6,10 @@ const Red = (() => {
   const params = new URLSearchParams(location.search);
   const propio = params.get('broker'), peerPropio = params.get('peer');   // para usar o probar otros servidores
   const SERVIDORES = propio || peerPropio ? [propio].filter(Boolean) : [
+    'wss://public:public@public.cloud.shiftr.io',      // puerto 443: pasa casi todos los cortafuegos
+    'wss://iot.coreflux.cloud:443/mqtt',
     'wss://broker.emqx.io:8084/mqtt',
     'wss://broker.hivemq.com:8884/mqtt',
-    'wss://mqtt.eclipseprojects.io:443/mqtt',
     'wss://test.mosquitto.org:8081/mqtt'
   ];
   const usarPeer = !propio || !!peerPropio;
@@ -18,7 +19,10 @@ const Red = (() => {
   const azar = (n, abc = 'BCDFGHJKLMNPQRSTVWXYZ') =>
     Array.from(crypto.getRandomValues(new Uint32Array(n)), v => abc[v % abc.length]).join('');
   const leer = (b, fn) => { let o; try { o = JSON.parse(b); } catch { return; } fn(o); };
-  const abrir = url => mqtt.connect(url, { clientId: 'pya_' + azar(12), keepalive: 20, reconnectPeriod: 8000, connectTimeout: 8000, clean: true });
+  function abrir(url) {
+    const [, usuario, clave] = url.match(/\/\/([^:@/]+):([^@/]+)@/) || [];
+    return mqtt.connect(url.replace(/\/\/[^@/]+@/, '//'), { clientId: 'pya_' + azar(12), username: usuario, password: clave, keepalive: 20, reconnectPeriod: 5000, connectTimeout: 15000, clean: true });
+  }
 
   /* --- lado de la tele --- */
   function sala(codigo, alRecibir, alCambiar) {
@@ -75,7 +79,7 @@ const Red = (() => {
     const latido = setInterval(() => {
       if (cerrado) return;
       vias.forEach(v => v.enviar(texto(saludo())));
-      if (Date.now() - Math.max(visto, inicio) > (buena ? 11000 : 20000)) probar();
+      if (Date.now() - Math.max(visto, inicio) > (buena ? 11000 : 30000)) probar();
     }, 3500);
     return {
       enviar: o => buena?.enviar(texto(o)),

@@ -4,7 +4,7 @@ const COLORES = [
   ['Rosas', '#D6247F'], ['Naranjas', '#C65100'], ['Turquesas', '#0B7F8C'], ['Negros', '#17130F']
 ];
 const DURACION = { corta: 5, normal: 8, larga: 12 };   // preguntas por ronda
-const TIEMPO = { pregunta: 15000, solucion: 5500, pulsa: 14000, turno: 8000, ataque: 14000, intro: 7000, marcador: 7000, apuesta: 14000, toques: 8000, crono: 13000, ruleta: 10000, giro: 5500, giroRes: 5000 };
+const TIEMPO = { pregunta: 15000, solucion: 5500, pulsa: 20000, elegir: 7000, ataque: 14000, intro: 7000, marcador: 7000, apuesta: 14000, toques: 8000, crono: 13000, ruleta: 10000, giro: 5500, giroRes: 5000 };
 const ROBO = 150, ESPERA_HIELO = 5000, CRONO = 7000;
 
 const cfg = { jugadores: 28, modo: 'equipos', equipos: 4, duracion: 'normal', voz: true,
@@ -90,8 +90,8 @@ function recibir(m) {
   const rt = Math.max(pasado - 1500 * VEL, Math.min(pasado, Number(m.rt) * VEL || pasado));
   if (m.t === 'equipo' && J.fase === 'sala' && porEquipos() && J.equipos[m.v]) p.eq = m.v;
   else if (m.t === 'resp' && J.fase === 'pregunta' && !p.r && T() >= (p.hielo || 0) - 400 && d.ops[m.v] !== undefined) p.r = { v: m.v, rt };
-  else if (m.t === 'pulsa' && J.fase === 'pulsa' && puedePulsar(p) && !J.pulsan.some(x => x.p === p)) { J.pulsan.push({ p, rt }); return; }
-  else if (m.t === 'resp' && J.fase === 'turno' && J.turno === p && J.turnoR == null && d.ops[m.v] !== undefined && !d.malas.includes(m.v)) { J.turnoR = m.v; return; }
+  else if (m.t === 'pulsa' && J.fase === 'pulsa' && p.bt == null) { p.bt = rt; p.lim = T() + TIEMPO.elegir + 1500; ganchos.sonido('pulsador'); }
+  else if (m.t === 'resp' && J.fase === 'pulsa' && p.bt != null && !p.r && T() < p.lim && J.q.ops[m.v] !== undefined) p.r = { v: m.v, rt: p.bt };
   else if (m.t === 'ataque' && J.fase === 'ataque') {
     const a = J.ataques.find(x => x.p === p && !x.hecho);
     const rival = entidades().find(e => e.id === m.rival);
@@ -108,7 +108,6 @@ function recibir(m) {
   } else return;
   difundir();
 }
-const puedePulsar = p => !J.fuera.has(ent(p));
 
 /* --- lo que ve cada móvil --- */
 function vista(p) {
@@ -118,9 +117,8 @@ function vista(p) {
   if (f === 'sala') Object.assign(v, { modo: cfg.modo, equipos: porEquipos() ? J.equipos.map(x => ({ nombre: x.nombre, color: x.color, n: jugadores().filter(q => q.eq === x.i).length })) : null });
   if (f === 'intro') Object.assign(v, { titulo: d.titulo, texto: d.texto });
   if (f === 'pregunta') Object.assign(v, { n: d.n, texto: d.texto, ops: d.ops, r: p.r ? p.r.v : null, hielo: p.hielo && !p.r ? Math.max(0, (p.hielo - J.ini) / VEL) : 0, doble: !!p.doble });
-  if (f === 'solucion') Object.assign(v, { n: d.n, bien: d.sinTurno ? null : (p.r ? p.r.v === d.ok : null), buena: d.ops[d.ok], gana: p.gana || 0 });
-  if (f === 'pulsa') Object.assign(v, { n: d.n, it: d.it, texto: d.texto, puede: puedePulsar(p) });
-  if (f === 'turno') Object.assign(v, { n: d.n, it: d.it, texto: d.texto, quien: d.quien, mio: J.turno === p, ops: J.turno === p ? d.ops : null, malas: d.malas });
+  if (f === 'solucion') Object.assign(v, { n: d.n, pos: p.pos || 0, bien: p.r ? p.r.v === d.ok : null, buena: d.ops[d.ok], gana: p.gana || 0 });
+  if (f === 'pulsa') Object.assign(v, { n: d.n, texto: d.texto, paso: p.r ? 'hecho' : p.bt != null ? 'elige' : 'libre', ops: p.bt != null && !p.r ? J.q.ops : null, lim: TIEMPO.elegir / VEL });
   if (f === 'ataque') {
     const a = J.ataques.find(x => x.p === p);
     Object.assign(v, { n: d.n, quienes: J.ataques.map(x => x.p.nombre), mio: !!a && !a.hecho, hecho: !!a?.hecho, armas: d.armas,
@@ -181,39 +179,44 @@ async function marcador() {
 }
 function cerrarRonda() { entidades().forEach(e => { e.ini = e.pts; }); jugadores().forEach(p => { p.aporta = 0; }); }
 
-/* --- ruleta entre rondas --- */
-function casillas(quedaTest) {   // alternan buenas y malas
-  const rivales = entidades().length > 1;
-  const mas = { id: 'mas100', t: '+100', b: 1 }, menos = { id: 'menos100', t: '−100', b: 0 };
-  return [
-    { id: 'mas300', t: '+300', b: 1 }, { id: 'bancarrota', t: 'Bancarrota', b: 0 },
-    quedaTest ? { id: 'doble', t: 'Doble', b: 1 } : mas, { id: 'menos150', t: '−150', b: 0 },
-    rivales ? { id: 'roba', t: 'Roba 150', b: 1 } : mas, rivales ? { id: 'reparte', t: 'Reparte todo', b: 0 } : menos,
-    { id: 'mas150', t: '+150', b: 1 }, quedaTest ? { id: 'hielo', t: 'Hielo', b: 0 } : menos,
-    { id: 'otra', t: 'Tira otra vez', b: 1 }, rivales ? { id: 'regala', t: 'Regala 100', b: 0 } : menos,
-    rivales ? { id: 'rivalesMenos', t: 'Rivales −50', b: 1 } : mas, { id: 'cuarto', t: '−25 %', b: 0 },
-    mas, rivales ? { id: 'rivalesMas', t: 'Rivales +50', b: 0 } : menos
+/* --- ruleta: 5 casillas buenas y 10 malas --- */
+function casillas(quedaTest) {
+  const B = (id, t) => ({ id, t, b: 1 }), M = (id, t) => ({ id, t, b: 0 }), rivales = entidades().length > 1;
+  const c = [
+    B('mas300', '+300'), M('bancarrota', 'Bancarrota'), M('azar150', '150 al azar'),
+    B('roba', 'Roba 150'), M('reparte', 'Reparte todo'), M('ultimo100', '100 al último'),
+    quedaTest ? B('doble', 'Doble') : B('mas200', '+200'), M('cambiazo', 'Cambiazo'), M('rivales50', 'Rivales +50'),
+    B('otra', 'Tira otra vez'), M('mitad', 'Reparte mitad'), M('lider150', '150 al mejor'),
+    B('mas150', '+150'), M('mitadAzar', 'Mitad al azar'), M('rivales100', 'Rivales +100')
   ];
+  return rivales ? c : c.map(x => x.id === 'roba' ? B('mas100', '+100') : x.b || x.id === 'bancarrota' ? x : M('menos100', '−100'));
 }
 function aplicarCasilla(p, c) {
-  const e = ent(p), n = e.nombre, otros = clasif().filter(x => x !== e), s = porEquipos();
-  const suma = v => { const antes = e.pts; sumar(e, v); const r = e.pts - antes; return r ? `${n}: ${r > 0 ? '+' : '−'}${Math.abs(r)} puntos` : `${n} no ${s ? 'tienen' : 'tiene'} puntos que perder`; };
+  const e = ent(p), n = e.nombre, otros = clasif().filter(x => x !== e), s = porEquipos(), v = (uno, varios) => s ? varios : uno;
+  const suma = x => { const antes = e.pts; sumar(e, x); const r = e.pts - antes; return r ? `${n}: ${r > 0 ? '+' : '−'}${Math.abs(r)} puntos` : `${n} no ${v('tiene', 'tienen')} puntos que perder`; };
   const fijo = c.id.match(/^(mas|menos)(\d+)$/);
   if (fijo) return suma((fijo[1] === 'mas' ? 1 : -1) * fijo[2]);
-  if (c.id === 'otra') return `${p.nombre} vuelve a lanzar`;
-  if ((c.id === 'bancarrota' || c.id === 'reparte') && !e.pts) return `${n} no ${s ? 'tienen' : 'tiene'} puntos que perder`;
-  if (c.id === 'bancarrota') { const x = e.pts; e.pts = 0; return `${n} ${s ? 'pierden' : 'pierde'} sus ${x} puntos`; }
-  if (c.id === 'reparte') {
-    const x = e.pts, toca = Math.round(x / otros.length); e.pts = 0; otros.forEach(r => sumar(r, toca));
-    return `${n} ${s ? 'reparten' : 'reparte'} sus ${x} puntos: ${toca} para cada rival`;
-  }
-  if (c.id === 'cuarto') return suma(-e.pts / 4);
   if (c.id === 'doble') { e.doble = true; return `${n}: su próxima pregunta tipo test vale el doble`; }
-  if (c.id === 'hielo') { e.congelado = true; return `${n}: 5 segundos de hielo en su próxima pregunta tipo test`; }
-  if (c.id === 'roba') { const r = otros[0], x = Math.min(150, r.pts); sumar(r, -x); sumar(e, x); return `${n} ${s ? 'roban' : 'roba'} ${x} puntos a ${r.nombre}`; }
-  if (c.id === 'regala') { const r = otros.at(-1), x = Math.min(100, e.pts); sumar(e, -x); sumar(r, x); return `${n} ${s ? 'regalan' : 'regala'} ${x} puntos a ${r.nombre}`; }
-  const v = c.id === 'rivalesMas' ? 50 : -50; otros.forEach(r => sumar(r, v));
-  return v > 0 ? `Todos salvo ${n} ganan 50 puntos` : `Todos salvo ${n} pierden 50 puntos`;
+  if (c.id === 'otra') return `${p.nombre} vuelve a lanzar`;
+  if (c.id === 'roba') { const r = otros[0], x = Math.min(150, r.pts); sumar(r, -x); sumar(e, x); return `${n} ${v('roba', 'roban')} ${x} puntos a ${r.nombre}`; }
+  const extra = c.id.match(/^rivales(\d+)$/);
+  if (extra) { otros.forEach(r => sumar(r, +extra[1])); return `Todos salvo ${n} ganan ${extra[1]} puntos`; }
+  const ultimo = otros.at(-1);
+  if (c.id === 'cambiazo') {
+    if (e.pts <= ultimo.pts) return `${n} ya ${v('va', 'van')} en última posición: no hay cambio`;
+    const x = e.pts; e.pts = ultimo.pts; ultimo.pts = x;
+    return `${n} ${v('cambia', 'cambian')} sus ${x} puntos por los ${e.pts} de ${ultimo.nombre}`;
+  }
+  if (!e.pts) return `${n} no ${v('tiene', 'tienen')} puntos que perder`;
+  if (c.id === 'bancarrota') { const x = e.pts; e.pts = 0; return `${n} ${v('pierde', 'pierden')} sus ${x} puntos`; }
+  if (c.id === 'reparte' || c.id === 'mitad') {
+    const x = c.id === 'mitad' ? Math.round(e.pts / 2) : e.pts, toca = Math.round(x / otros.length);
+    sumar(e, -x); otros.forEach(r => sumar(r, toca));
+    return `${n} ${v('reparte', 'reparten')} ${x} puntos: ${toca} para cada rival`;
+  }
+  const r = c.id === 'ultimo100' ? ultimo : c.id === 'lider150' ? otros[0] : barajar(otros)[0];
+  const x = c.id === 'mitadAzar' ? Math.round(e.pts / 2) : Math.min(+c.id.match(/\d+/)[0], e.pts);
+  sumar(e, -x); sumar(r, x); return `${n} ${v('da', 'dan')} ${x} puntos a ${r.nombre}`;
 }
 async function tirada(p, motivo, quedaTest) {
   p.tirado = true; J.lanza = { p, ya: false };
@@ -237,6 +240,13 @@ async function ruleta(ganador, quedaTest) {
   if (otro) await tirada(otro, 'por sorteo', quedaTest);
   cerrarRonda();
 }
+// Última tirada: la hace quien va ganando y puede cambiar el resultado.
+async function ruletaFinal() {
+  J.ronda = { nombre: 'La última tirada' };
+  const primero = barajar(clasif().filter(e => puesto(e) === 1))[0];
+  const p = !porEquipos() ? primero : barajar(jugadores().filter(x => ent(x) === primero)).sort((a, b) => b.on - a.on || b.aciertos - a.aciertos)[0];
+  await tirada(p, 'por ir en cabeza', false);
+}
 async function preguntaTodos(q, n, total) {
   jugadores().forEach(p => {
     const e = ent(p); p.r = null; p.gana = 0;
@@ -254,51 +264,41 @@ async function solucion(q, n, total, extra = {}) {
   fase('solucion', { ...q, n, total, cuenta, ...extra }, TIEMPO.solucion);
   await espera(TIEMPO.solucion); ganchos.musica('para');
 }
+// Todos los que aciertan puntúan según el orden: 200 el primero, y baja puesto a puesto hasta 50.
 const acertantes = q => jugadores().filter(p => p.r?.v === q.ok).sort((a, b) => a.r.rt - b.r.rt);
-function puntuar(q) {
-  const pts = new Map();
-  acertantes(q).forEach(p => {
-    p.aciertos++;
-    pts.set(p, (100 + 100 * Math.max(0, 1 - p.r.rt / TIEMPO.pregunta)) * (p.doble ? 2 : 1));
-  });
-  repartir(pts); ganchos.sonido(pts.size ? 'bien' : 'mal');
+const podio = q => acertantes(q).slice(0, 3).map(p => p.nombre);
+function porOrden(q) {
+  const pts = new Map(), n = Math.max(2, jugadores().length);
+  jugadores().forEach(p => { p.pos = 0; });
+  acertantes(q).forEach((p, i) => { p.aciertos++; p.pos = i + 1; pts.set(p, (200 - 150 * i / (n - 1)) * (p.doble ? 2 : 1)); });
+  return pts;
 }
+function puntuar(q) { const pts = porOrden(q); repartir(pts); ganchos.sonido(pts.size ? 'bien' : 'mal'); }
 async function rondaTest(lista) {
   for (const [i, q] of lista.entries()) {
     await preguntaTodos(q, i + 1, lista.length); puntuar(q);
-    await solucion(q, i + 1, lista.length, { rapido: acertantes(q)[0]?.nombre });
+    await solucion(q, i + 1, lista.length, { podio: podio(q) });
   }
 }
 async function rondaPulsador(lista) {
   for (const [i, q] of lista.entries()) {
-    const base = { cat: q.cat, texto: q.texto, n: i + 1, total: lista.length };
-    const malas = []; let ganador = null; J.fuera = new Set();
-    jugadores().forEach(p => { p.gana = 0; p.r = null; });
-    for (let it = 0; it < 3 && !ganador; it++) {
-      if (!activos().some(puedePulsar)) break;
-      J.pulsan = []; J.turno = null; J.turnoR = null;
-      if (!it) ganchos.voz(q.texto);
-      fase('pulsa', { ...base, it, malas: [...malas], ops: it ? q.ops : null }, it ? 8000 : TIEMPO.pulsa);
-      await espera(J.dur, () => J.pulsan.length);
-      if (!J.pulsan.length) await dormir(300);
-      if (!J.pulsan.length) break;
-      await dormir(300);                            // margen para comparar pulsaciones casi simultáneas
-      const p = J.pulsan.sort((a, b) => a.rt - b.rt)[0].p, e = ent(p);
-      J.turno = p; ganchos.voz(''); ganchos.sonido('pulsador');
-      fase('turno', { ...base, it, ops: q.ops, malas: [...malas], quien: p.nombre, color: e.color }, TIEMPO.turno);
-      await espera(TIEMPO.turno, () => J.turnoR != null);
-      if (J.turnoR == null) await dormir(300);
-      if (J.turnoR === q.ok) { ganador = p; p.aciertos++; p.gana = 200; p.aporta = (p.aporta || 0) + 200; sumar(e, 200); ganchos.sonido('bien'); }
-      else { if (J.turnoR != null) malas.push(J.turnoR); sumar(e, -50); J.fuera.add(e); ganchos.sonido('mal'); await espera(700); }
-    }
-    await solucion(q, i + 1, lista.length, { sinTurno: true, malas, acierta: ganador?.nombre || null });
+    J.q = q; jugadores().forEach(p => { p.gana = 0; p.r = null; p.bt = null; p.doble = false; });
+    ganchos.voz(q.texto);
+    // La tele no enseña las opciones: cada uno las ve en su móvil al pulsar.
+    fase('pulsa', { cat: q.cat, texto: q.texto, n: i + 1, total: lista.length }, TIEMPO.pulsa);
+    await espera(TIEMPO.pulsa, () => activos().length && activos().every(p => p.r || (p.bt != null && T() > p.lim)));
+    await dormir(300);
+    const pts = porOrden(q);
+    jugadores().forEach(p => { if (p.bt != null && !pts.has(p)) pts.set(p, -50); });
+    repartir(pts); ganchos.sonido(podio(q).length ? 'bien' : 'mal');
+    await solucion(q, i + 1, lista.length, { podio: podio(q) });
   }
 }
 async function rondaAtaque(lista) {
   for (const [i, q] of lista.entries()) {
     const n = i + 1, total = lista.length, ultima = n === total;
     await preguntaTodos(q, n, total); puntuar(q);
-    await solucion(q, n, total, { rapido: acertantes(q)[0]?.nombre });
+    await solucion(q, n, total, { podio: podio(q) });
     const max = Math.min(3, Math.floor(entidades().length / 2)), vistos = new Set();
     J.ataques = acertantes(q).filter(p => !vistos.has(ent(p)) && vistos.add(ent(p))).slice(0, max).map(p => ({ p, hecho: null }));
     if (!J.ataques.length) continue;
@@ -347,14 +347,14 @@ async function rondaFinal() {
   ganchos.voz(`La categoría es ${q.cat}. Haced vuestras apuestas.`);
   await espera(TIEMPO.apuesta, () => activos().length && activos().every(p => p.apuesta != null));
   await preguntaTodos(q, 1, 1);
-  const base = new Map(entidades().map(e => [e, Math.max(e.pts, 200)])), pts = new Map();
+  const base = new Map(entidades().map(e => [e, Math.max(e.pts, 200)])), pts = porOrden(q);
   jugadores().forEach(p => {
     if (!p.on && !p.r) return;
-    const bien = p.r?.v === q.ok; if (bien) p.aciertos++;
-    pts.set(p, (bien ? (p.doble ? 2 : 1) : -1) * base.get(ent(p)) * (p.apuesta ?? 0));
+    const bien = p.r?.v === q.ok;
+    pts.set(p, (pts.get(p) || 0) + (bien ? (p.doble ? 2 : 1) : -1) * base.get(ent(p)) * (p.apuesta ?? 0));
   });
   repartir(pts); ganchos.sonido('bien');
-  await solucion(q, 1, 1, { rapido: acertantes(q)[0]?.nombre });
+  await solucion(q, 1, 1, { podio: podio(q) });
 }
 
 /* --- partida completa --- */
@@ -369,18 +369,20 @@ async function jugar() {
   try {
     // test: si en la ronda responden todos a la vez (ahí se gastan el doble y el hielo de la ruleta)
     const plan = [
-      r.todos && { test: true, f: async () => { await intro('Todos a una', 'Responden todos. Cuanto más rápido, más puntos.'); await rondaTest(sacar(n)); } },
-      r.pulsador && { f: async () => { await intro('El pulsador', 'Responde el primero que pulse. Acertar suma 200, fallar resta 50 y hay rebote.'); await rondaPulsador(sacar(n)); } },
-      r.musica && J.canciones.length >= 4 && { test: true, f: async () => { await intro('Dale al play', 'Suena una canción. Adivina cuál es.'); await rondaTest(preguntasMusica(n)); } },
-      r.ataque && entidades().length > 1 && { test: true, f: async () => { await intro('Al ataque', 'Los más rápidos en acertar roban puntos, congelan a un rival o doblan su próxima pregunta.'); await rondaAtaque(sacar(n)); } },
+      r.todos && { test: true, f: async () => { await intro('Todos a una', 'Responden todos. Quien acierta puntúa según el orden: 200 el primero y va bajando.'); await rondaTest(sacar(n)); } },
+      r.pulsador && { f: async () => { await intro('El pulsador', 'Pulsa en cuanto la sepas y verás las opciones en tu móvil. Quien acierta puntúa según el orden en que pulsó. Fallar resta 50.'); await rondaPulsador(sacar(n)); } },
+      r.musica && J.canciones.length >= 4 && { test: true, f: async () => { await intro('Dale al play', 'Suena una canción. Quien acierta puntúa según el orden.'); await rondaTest(preguntasMusica(n)); } },
+      r.ataque && entidades().length > 1 && { test: true, f: async () => { await intro('Al ataque', 'Quien acierta puntúa según el orden. Además, los más rápidos roban puntos, congelan a un rival o doblan su próxima pregunta.'); await rondaAtaque(sacar(n)); } },
       r.retos && { f: rondaRetos },
-      r.final && { test: true, final: true, f: async () => { await intro('La apuesta final', 'Una sola pregunta. Apuesta parte de tus puntos antes de verla.'); await rondaFinal(); } }
+      r.final && { test: true, final: true, f: async () => { await intro('La apuesta final', 'Una sola pregunta. Apuesta parte de tus puntos antes de verla. Acertar suma la apuesta y los puntos por orden.'); await rondaFinal(); } }
     ].filter(Boolean);
     for (const [i, x] of plan.entries()) {
       await x.f();
-      if (x.final) break;
-      const ganador = await marcador(), quedan = plan.slice(i + 1);
+      const quedan = plan.slice(i + 1);
+      if (!quedan.length && !r.ruleta) break;
+      const ganador = await marcador();
       if (r.ruleta && quedan.length) await ruleta(ganador, quedan.some(y => y.test));
+      else if (r.ruleta) await ruletaFinal();
     }
     const lista = clasif(), ganan = lista.filter(e => e.pts === lista[0].pts).map(e => e.nombre);
     const mejor = [...jugadores()].sort((a, b) => b.aciertos - a.aciertos)[0];

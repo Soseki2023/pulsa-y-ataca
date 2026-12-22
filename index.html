@@ -39,7 +39,7 @@ input{width:100%;padding:15px;font-size:20px;border:3px solid var(--tinta);borde
 </style></head><body>
 <div id="app"><header id="cab" hidden></header><div id="barra" hidden><i></i></div><main id="m"></main></div>
 <div id="aviso" role="status" hidden></div>
-<script src="lib/mqtt.min.js"></script><script src="lib/peerjs.min.js"></script><script src="red.js?v=5"></script>
+<script src="lib/mqtt.min.js"></script><script src="lib/peerjs.min.js"></script><script src="red.js?v=6"></script>
 <script>
 const $ = id => document.getElementById(id), m = $('m');
 const guarda = (k, v) => { try { v === undefined ? 0 : localStorage.setItem(k, v); return localStorage.getItem(k); } catch { return v ?? null; } };
@@ -85,7 +85,7 @@ function recibir(n) {
   if (n.f === 'fuera') { e = null; return cli.latir(); }
   if (e && n.k < e.k && n.k > 1) return;
   const previa = e; e = n; llegada = performance.now();
-  const clave = x => x && [x.f, x.n, x.it, x.titulo, x.tipo, x.verde].join('|');
+  const clave = x => x && [x.f, x.n, x.it, x.titulo, x.tipo, x.verde, x.paso].join('|');
   const nueva = clave(previa) !== clave(n);
   if (nueva) { dibujada = performance.now(); arma = 'robar'; toques = 0; }
   $('cab').hidden = false;
@@ -107,17 +107,18 @@ function pinta(n, nueva) {
     },
     intro() { centro(`<h1>${esc(n.titulo)}</h1><p>${esc(n.texto)}</p>`); if (nueva) vibra(80); },
     pregunta() { opciones(n.r, []); },
-    turno() {
-      if (n.mio) { opciones(null, n.malas); if (nueva) vibra([90, 50, 90]); }
-      else centro(`<h2>Responde ${esc(n.quien)}</h2><p>${esc(n.texto)}</p>`);
-    },
     solucion() {
-      if (n.gana > 0) { centro(`<h1>¡Bien!</h1><p class="num grande">+${n.gana}</p>`); if (nueva) vibra([40, 40, 40]); }
+      if (n.gana > 0) { centro(`<h1>¡Bien!</h1><p class="num grande">+${n.gana}</p>${n.pos ? `<p>${n.pos}.º en acertar</p>` : ''}`); if (nueva) vibra([40, 40, 40]); }
       else centro(`<h1>${n.bien === true ? '¡Bien!' : n.bien === false ? 'Fallaste' : n.gana < 0 ? 'Fallaste' : 'Solución'}</h1>${n.gana < 0 ? `<p class="num grande">${n.gana}</p>` : ''}<p>${esc(n.buena)}</p>`);
     },
     pulsa() {
-      if (!n.puede) return centro('<h2>Ya has fallado esta</h2><p>Espera a la siguiente pregunta.</p>');
-      centro(`<p class="enun">${esc(n.texto)}</p><button id="pulsador">${n.it ? 'Rebote' : 'Pulsa'}</button>`);
+      if (n.paso === 'hecho') return centro('<h1>Enviada</h1><p>A ver si aciertas.</p>');
+      if (n.paso === 'elige') {
+        opciones(null, []); if (nueva) vibra(40);
+        const k = n.k; setTimeout(() => { if (e.k === k) centro('<h1>Tiempo</h1><p>No has respondido en 7 segundos.</p>'); }, Math.max(0, n.lim - rt()));
+        return;
+      }
+      centro(`<p class="enun">${esc(n.texto)}</p><button id="pulsador">Pulsa</button><p>Verás las opciones al pulsar.</p>`);
       let ya = false;
       const f = () => { if (ya || n.pausa) return; ya = true; $('pulsador').classList.add('dado'); vibra(60); manda({ t: 'pulsa', rt: rt() }); };
       tocar($('pulsador'), f); $('pulsador').onclick = f;

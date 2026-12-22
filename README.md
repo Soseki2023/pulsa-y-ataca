@@ -18,19 +18,23 @@ Concurso de fiesta para 2 a 40 jugadores. La tele es el plató y cada móvil es 
 
 Durante la partida: **espacio** pausa y **Escape** la termina. No recargues la página de la tele ni la dejes en segundo plano. Si un móvil se bloquea o se recarga, vuelve a entrar con sus puntos.
 
+## Puntos
+
+En todas las rondas de preguntas puntúan todos los que aciertan, según el orden: 200 el primero, y baja puesto a puesto hasta 50. En el pulsador cuenta el orden al pulsar y fallar resta 50. En los retos, de 300 a 50 según el puesto. Por equipos se suma la media de sus jugadores.
+
 ## La ruleta
 
-Al acabar cada ronda, salvo la última, hay dos tiradas: una de quien gana la ronda y otra de alguien al azar que todavía no haya lanzado. Por equipos, lanza quien más puntos aportó al equipo ganador. Si nadie pulsa en 10 segundos, gira sola. Se puede quitar en los ajustes.
+Entre rondas hay dos tiradas: una de quien gana la ronda y otra de alguien al azar que todavía no haya lanzado. Al final de la partida lanza quien va en cabeza, y esa tirada puede cambiar el resultado. Por equipos, lanza uno de los mejores del equipo y el efecto es para todo el equipo. Si nadie pulsa en 10 segundos, gira sola. Se puede quitar en los ajustes.
 
-| Buenas | Malas |
-|---|---|
-| +300 puntos | −150 puntos |
-| +150 puntos | Pierde el 25 % de sus puntos |
-| Su próximo test vale doble | Empieza su próximo test con 5 s de hielo |
-| Roba 150 al rival con más puntos | Regala 100 al último |
-| Los rivales pierden 50 | Los rivales ganan 50 |
-| Tira otra vez | Bancarrota: pierde todos sus puntos |
-| +100 puntos | Reparte todos sus puntos entre los rivales |
+**Buenas (5):** +300, +150, Roba 150 al rival con más puntos, Doble (su próxima pregunta tipo test; en la última tirada es +200) y Tira otra vez.
+
+**Malas (10):**
+
+- **Bancarrota** (negra): pierde todo.
+- **Cambiazo:** cambia todos sus puntos por los del último.
+- **Reparte todo** y **Reparte mitad:** entre los rivales, a partes iguales.
+- **100 al último**, **150 al azar**, **150 al mejor** (el rival con más puntos) y **Mitad al azar:** los da de los suyos.
+- **Rivales +50** y **Rivales +100:** los demás ganan esos puntos.
 
 ## Cambiar las preguntas
 

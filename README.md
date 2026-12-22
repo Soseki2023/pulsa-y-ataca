@@ -1,6 +1,6 @@
 # Pulsa y Ataca
 
-Concurso de fiesta para 2 a 40 jugadores. La tele es el plató y cada móvil es un pulsador. No hay presentador: el juego lanza las preguntas, corrige y puntúa solo.
+Concurso de fiesta para 1 a 40 jugadores, con tele o sin ella. Cada móvil es un pulsador. No hay presentador: el juego lanza las preguntas, corrige y puntúa solo.
 
 ## Publicarlo en GitHub
 
@@ -9,7 +9,17 @@ Concurso de fiesta para 2 a 40 jugadores. La tele es el plató y cada móvil es 
 3. Entra en **Settings > Pages**. En **Source** elige *Deploy from a branch*, rama `main`, carpeta `/ (root)`, y guarda.
 4. En un par de minutos estará en `https://soseki2023.github.io/pulsa-y-ataca/tele.html`.
 
-## Jugar
+## Jugar sin tele
+
+1. En un móvil, abre `https://soseki2023.github.io/pulsa-y-ataca/`, escribe tu nombre y pulsa **Crear partida en este móvil**.
+2. Elige jugadores y rondas. Con 1 jugador empieza al momento. Con más, comparte el enlace o el QR.
+3. Todo se ve en los móviles. El sonido y la voz salen por el que ha creado la partida.
+
+Ese móvil lleva el juego: si cambia de aplicación o se bloquea, la partida se pausa, y si recarga la página, se pierde. Solo él tiene los botones **Pausa** y **Terminar**.
+
+En solitario no hay Ataque ni La mayoría, la Patata es contrarreloj, cuenta la rapidez y se guarda tu récord. La mayoría necesita al menos 3 jugadores.
+
+## Jugar con tele
 
 1. Abre `tele.html` en un ordenador conectado a la tele, con Chrome o Edge. Pantalla completa con F11.
 2. Elige número de jugadores, equipos o individual, rondas y duración. Pulsa **Abrir la sala**.

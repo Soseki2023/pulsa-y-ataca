@@ -49,7 +49,7 @@ const presentadorVuela = () => `<svg class="vuelo" viewBox="-60 -40 790 1330" ro
 <path d="M85 1050C85 1005 590 1005 590 1050V1100C590 1160 85 1160 85 1100Z" fill="#17130F"/><path d="M110 1092C200 1132 475 1132 565 1092" fill="none" stroke="#FFC917" stroke-width="12" stroke-dasharray="30 22"/>
 <path d="M140 1040C140 930 535 930 535 1040C535 1085 140 1085 140 1040Z" fill="#E4312B" stroke="#17130F" stroke-width="10"/><path d="M185 1010C205 980 250 966 295 962" fill="none" stroke="#fff" stroke-width="15" stroke-linecap="round" opacity=".7"/>
 <svg x="0" y="-10" width="667" height="1000" overflow="visible">${presentador('0 0 667 1000')}</svg></g></svg>`;
-const conPresentador = (n, saltar) => `<div class="escena"><div class="habla"><h1>${esc(n.titulo)}</h1><div class="globito"><p></p></div><div class="puntos">${n.frases.map(() => '<i></i>').join('')}</div>${saltar || ''}</div>${presentador()}</div>`;
+const conPresentador = (n, saltar) => `<div class="escena"><div class="habla"><h1>${esc(n.titulo)}</h1><div class="globito"><p></p></div><div class="puntos">${n.frases.map(() => '<i></i>').join('')}</div>${n.resumen ? `<dl class="resumen">${n.resumen.map(([a, b]) => `<div><dt>${esc(a)}</dt><dd>${esc(b)}</dd></div>`).join('')}</dl>` : ''}${saltar || ''}</div>${presentador()}</div>`;
 let bocaSig = 0, bocaA = 0;
 // ms: tiempo desde que empezó la escena. tiempos: [inicio, fin de la voz] de cada frase.
 function animaPresentador(ms, frases, tiempos, quieto) {

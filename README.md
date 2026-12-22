@@ -66,6 +66,10 @@ La pausa sigue en la misma pregunta, con el mismo tiempo. Si se recarga la tele 
 
 Cada móvil tiene un botón de altavoz arriba a la derecha, apagado al entrar. Al encenderlo suenan en ese móvil la voz del presentador y los efectos. Las canciones de la ronda de música solo suenan en la tele o en el móvil que creó la partida: si jugáis a distancia, quita esa ronda.
 
+## Las bromas del presentador
+
+Después de cada clasificación comenta cómo ha ido la prueba. Las frases están en `COMENTARIOS`, y las reglas de cada prueba en `REGLAS`, las dos en `reglas.js`.
+
 ## Si alguien se sale
 
 Al abrir otra vez el enlace le sale **Volver a la partida**. Si entra desde otra pestaña, otro navegador u otro aparato con el mismo nombre, recupera su sitio y sus puntos. Si pone otro nombre, el juego le pregunta quién es.

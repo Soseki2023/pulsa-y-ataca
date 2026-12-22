@@ -2,7 +2,7 @@
 <html lang="es"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>Pulsa y Ataca: pantalla de la tele</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='14' fill='%23E4312B' stroke='%2317130F' stroke-width='3'/></svg>">
-<link rel="stylesheet" href="estilo.css?v=13">
+<link rel="stylesheet" href="estilo.css?v=14">
 <style>
 :root{--u:min(1vw,1.7778vh)}
 body{font-size:calc(var(--u)*1.7);overflow:hidden}
@@ -35,6 +35,10 @@ body[data-fase=config]{font-size:calc(var(--u)*1.55)}
 .paso input{flex:1;min-width:0;max-width:16em;height:44px;accent-color:var(--tinta)}
 .paso{display:flex;align-items:center;gap:.6em}.paso .num{font-size:calc(var(--u)*5);min-width:1.7em;text-align:center}
 .nota{font-size:.9em;margin-top:.5em}
+dialog{margin:auto;width:min(92vw,680px);max-height:88vh;border:5px solid var(--tinta);border-radius:22px;background:var(--papel);color:var(--tinta);padding:22px;font-size:17px;flex-direction:column;gap:12px}
+dialog[open]{display:flex}dialog::backdrop{background:#17130fb3}dialog h2{font-size:30px}
+#mlista{list-style:none;padding:0;overflow:auto;flex:1;min-height:0}#mlista li{display:flex;align-items:center;gap:10px;padding:6px 0;border-bottom:2px solid #17130f1f}#mlista span{flex:1;min-width:0;overflow-wrap:anywhere}#mlista button{padding:6px 12px;font-size:15px}
+.mbot{display:flex;flex-wrap:wrap;gap:8px}.mbot button{padding:11px 16px;border-radius:12px}
 .seguir{display:flex;align-items:center;justify-content:space-between;gap:1em;flex-wrap:wrap;background:var(--papel);border-radius:.8em;padding:.5em .6em .5em 1em;margin-top:.7em}
 #sala{display:grid;grid-template-columns:auto 1fr;gap:calc(var(--u)*4);flex:1;min-height:0}
 #qr{background:#fff;border-radius:calc(var(--u)*1.4);padding:calc(var(--u)*1.2);width:calc(var(--u)*31)}#qr svg{display:block;width:100%;height:auto}
@@ -95,8 +99,10 @@ body.movil .charla .pres{height:112px}body.movil .charla .globito{font-size:17px
 </style></head><body>
 <div id="t"><div id="sup"></div><div id="barra"><i></i></div><main id="m"></main></div>
 <div id="pausa" hidden><h1>Pausa</h1><p>Pulsa espacio para seguir</p></div>
-<audio id="son"></audio><input type="file" id="mp3" accept="audio/*" multiple hidden>
-<script src="lib/mqtt.min.js"></script><script src="lib/qrcode.js"></script><script src="lib/peerjs.min.js"></script><script src="red.js?v=13"></script><script src="comun.js?v=13"></script><script src="reglas.js?v=13"></script><script src="voces.js?v=13"></script><script src="juego.js?v=13"></script>
+<audio id="son"></audio><input type="file" id="mp3" accept="audio/*" multiple hidden><input type="file" id="carpeta" webkitdirectory multiple hidden>
+<dialog id="musica" aria-labelledby="mt"><h2 id="mt">Canciones</h2><p id="mres" role="status"></p><ul id="mlista"></ul>
+<div class="mbot"><button id="mmas">Añadir canciones</button><button id="mcar">Añadir una carpeta</button><button id="mnada" class="claro">Quitar todas</button><button id="mfin" class="claro">Cerrar</button></div></dialog>
+<script src="lib/mqtt.min.js"></script><script src="lib/qrcode.js"></script><script src="lib/peerjs.min.js"></script><script src="red.js?v=14"></script><script src="comun.js?v=14"></script><script src="reglas.js?v=14"></script><script src="voces.js?v=14"></script><script src="canciones.js?v=14"></script><script src="juego.js?v=14"></script>
 <script>
 const $ = i => document.getElementById(i), m = $('m'), son = $('son');
 const MOVIL = new URLSearchParams(location.search).has('movil') && parent !== window, aparato = MOVIL ? 'móvil' : 'ordenador';
@@ -128,8 +134,9 @@ ganchos.voz = async t => {
   const h = nac.find(x => HOMBRE.test(x.name)) || es.find(x => HOMBRE.test(x.name)), v = h || nac[0] || es[0];
   u.lang = v?.lang || 'es-ES'; if (v) u.voice = v; u.rate = 1.05; u.pitch = h ? 1 : .6; speechSynthesis.speak(u);
 };
+let urlSon = '';
 ganchos.musica = (q, c) => {
-  if (q === 'suena') { son.src = c.url; son.onloadedmetadata = () => { if (son.duration > 60) son.currentTime = 20 + Math.random() * 20; }; son.play().catch(() => {}); }
+  if (q === 'suena') { if (urlSon) URL.revokeObjectURL(urlSon); son.src = urlSon = URL.createObjectURL(c.audio); son.onloadedmetadata = () => { if (son.duration > 60) son.currentTime = 20 + Math.random() * 20; }; son.play().catch(() => {}); }
   if (q === 'pausa') { ac?.suspend(); window.speechSynthesis?.pause(); }
   if (q === 'sigue') { ac?.resume(); window.speechSynthesis?.resume(); }
   if (q === 'para') { son.pause(); son.removeAttribute('src'); }
@@ -204,7 +211,7 @@ const P = {
     <fieldset><legend>Número de jugadores</legend><div class="paso"><button data-n="-1" aria-label="Menos">−</button><span class="num">${cfg.jugadores}</span><button data-n="1" aria-label="Más">+</button><input type="range" id="cuantos" min="1" max="40" value="${cfg.jugadores}" aria-label="Número de jugadores"></div>${cfg.jugadores < 3 ? `<p class="nota">${cfg.jugadores === 1 ? 'En solitario no hay Ataque, Dibujo ni La mayoría, y la Patata es contrarreloj.' : 'La mayoría necesita al menos 3 jugadores.'}</p>` : ''}</fieldset>
     <fieldset ${cfg.jugadores === 1 ? 'hidden' : ''}><legend>Modo</legend>${seg('modo', [['equipos', 'Por equipos'], ['individual', 'Individual']], cfg.modo)}${cfg.modo === 'equipos' ? `<div style="margin-top:.8em">${seg('equipos', [2, 3, 4, 5, 6, 7, 8].filter(x => x <= cfg.jugadores).map(x => [x, x]), cfg.equipos)}</div><p class="nota">${cfg.equipos} equipos de ${Math.floor(cfg.jugadores / cfg.equipos)}${cfg.jugadores % cfg.equipos ? ' o ' + Math.ceil(cfg.jugadores / cfg.equipos) : ''}</p>` : ''}</fieldset>
     <fieldset><legend>Rondas</legend><div class="seg">${sino('todos', 'Todos a una')}${sino('pulsador', 'Pulsador')}${sino('parejas', 'Parejas')}${sino('mayoria', 'La mayoría')}${sino('ataque', 'Ataque')}${sino('dibujo', 'Dibujo')}${sino('patata', 'Patata caliente')}${sino('retos', 'Retos')}${sino('final', 'Apuesta final')}${sino('musica', 'Musical')}${sino('ruleta', 'Ruleta')}${sino('presentador', 'Presentador')}</div>
-      ${r.musica ? `<p class="nota">${J.canciones.length < 4 ? `Para la ronda musical elige al menos 4 canciones de este ${aparato}.` : J.canciones.length + ' canciones listas.'} <button id="can" class="claro" style="padding:.3em .8em">Elegir canciones</button></p>` : ''}</fieldset>
+      ${r.musica ? `<p class="nota">${J.canciones.length < 4 ? `Para la ronda musical añade al menos 4 canciones de este ${aparato}.${J.canciones.length ? ' Llevas ' + J.canciones.length + '.' : ''}` : J.canciones.length + ` canciones guardadas en este ${aparato}.`} <button id="can" class="claro" style="padding:.3em .8em">${J.canciones.length ? 'Ver canciones' : 'Elegir canciones'}</button></p>` : ''}</fieldset>
     <fieldset><legend>Duración</legend>${seg('duracion', [['corta', 'Corta'], ['normal', 'Normal'], ['larga', 'Larga']], cfg.duracion)}<p class="nota">Unos ${minutos()} minutos, ${DURACION[cfg.duracion]} preguntas por ronda</p>
       <div style="margin-top:.8em">${seg('voz', [[true, 'Con voz'], [false, 'Sin voz']], cfg.voz)}</div></fieldset></div>
     <div class="pieb" style="display:flex;gap:1em;align-items:center"><button id="abrir" style="font-size:1.4em" ${estado === 'lista' && J.banco.length && Object.entries(r).some(([k, v]) => v && k !== 'ruleta' && k !== 'presentador') ? '' : 'disabled'}>${cfg.jugadores === 1 && MOVIL ? 'Jugar' : 'Abrir la sala'}</button>${MOVIL ? '<button id="salir" class="claro">Salir</button>' : ''}<span role="status">${estado === 'espera' ? 'Conectando…' : estado === 'error' ? 'No hay conexión con el servidor. Revisa internet y recarga la página.' : !J.banco.length ? 'No se ha podido leer preguntas.csv.' : J.banco.length + ' preguntas cargadas'}</span></div>`;
@@ -280,7 +287,7 @@ m.addEventListener('click', ev => {
   else if (s.id) { ganchos.enviar(s.id, { f: 'quitado' }); J.jug.delete(s.id); (J.vetados ||= new Set()).add(s.id); return difundir(); }
   else if (b.id === 'salir') return parent.salirAnfitrion();
   else if (b.id === 'compartir') return compartir(b);
-  else if (b.id === 'can') return $('mp3').click();
+  else if (b.id === 'can') return verMusica();
   else if (b.id === 'seguir') { recuperarPartida(); pantallaEncendida(); return; }
   else if (b.id === 'abrir') { J.reanuda = null; J.vetados = null; crearEquipos(); while (jugadores().length > cfg.jugadores) J.jug.delete(jugadores().pop().id); pantallaEncendida(); son.play().catch(() => {}); if (cfg.voz) try { speechSynthesis.speak(new SpeechSynthesisUtterance('')); } catch {} return fase('sala'); }
   else if (b.id === 'ya') return jugar();
@@ -317,7 +324,29 @@ if (MOVIL) {
     if (parent.document.hidden) { if (J.enJuego && !J.pausa) { solo = true; pausar(); } } else if (solo) { solo = false; if (J.pausa) pausar(); }
   });
 }
-$('mp3').onchange = ev => { J.canciones.forEach(c => URL.revokeObjectURL(c.url)); J.canciones = [...ev.target.files].map(f => ({ nombre: f.name.replace(/\.[^.]+$/, '').replace(/^\d+[\s.\-_]+/, '').replace(/_/g, ' '), url: URL.createObjectURL(f) })); pintar(); };
+/* --- canciones guardadas --- */
+async function leerMusica() { try { J.canciones = await Canciones.todas(); } catch { J.canciones = []; } }
+let ocupado = false;
+function listaMusica(aviso) {
+  const n = J.canciones.length;
+  $('mres').textContent = aviso || (n ? `${n} ${n === 1 ? 'canción guardada' : 'canciones guardadas'}. El nombre es la respuesta que verán los jugadores.` : 'No hay ninguna. Añade al menos 4. Se quedan guardadas aquí para otras partidas y no se suben a ningún sitio.');
+  $('mlista').innerHTML = J.canciones.map(c => `<li><span>${esc(c.nombre)}</span><button data-q="${c.id}" class="claro" aria-label="Quitar ${esc(c.nombre)}">Quitar</button></li>`).join('');
+  $('mnada').hidden = !n; $('mcar').hidden = MOVIL;
+}
+function verMusica() { listaMusica(); $('musica').showModal(); }
+async function meterMusica(archivos) {
+  if (ocupado || !archivos.length) return; ocupado = true;
+  let aviso;
+  try {
+    const r = await Canciones.anadir(archivos, (i, t) => { $('mres').textContent = `Guardando ${i} de ${t}…`; });
+    aviso = r.nada ? 'Ahí no hay archivos de música.' : [`${r.nuevas} ${r.nuevas === 1 ? 'canción nueva' : 'canciones nuevas'}`, r.repetidas && `${r.repetidas} ya estaban`, r.malas && `${r.malas} no se pueden reproducir`, r.lleno && 'no cabe ninguna más en este navegador'].filter(Boolean).join(', ') + '.';
+  } catch { aviso = 'Este navegador no deja guardar canciones. Si estás en modo incógnito, abre una ventana normal.'; }
+  ocupado = false; await leerMusica(); listaMusica(aviso); pintar();
+}
+for (const k of ['mp3', 'carpeta']) $(k).onchange = ev => { const l = [...ev.target.files]; ev.target.value = ''; meterMusica(l); };
+$('mmas').onclick = () => $('mp3').click(); $('mcar').onclick = () => $('carpeta').click(); $('mfin').onclick = () => $('musica').close();
+$('mnada').onclick = async () => { if (!confirm('¿Quitar todas las canciones guardadas? Tus archivos originales no se borran.')) return; await Canciones.vaciar(); await leerMusica(); listaMusica(); pintar(); };
+$('mlista').onclick = async ev => { const q = ev.target.closest('[data-q]'); if (!q) return; await Canciones.quitar(+q.dataset.q); await leerMusica(); listaMusica(); pintar(); };
 addEventListener('keydown', ev => {
   if (!J.enJuego) return;
   if (ev.key === 'Enter' && J.fase === 'intro') { ev.preventDefault(); mandos.saltar(); }
@@ -346,7 +375,7 @@ setInterval(() => {  // presencia y cuenta atrás de la sala
 (async () => {
   try { const g = JSON.parse(localStorage.getItem(CLAVE_CFG)); if (g) Object.assign(cfg, g, { rondas: { ...cfg.rondas, ...g.rondas } }); } catch {}
   pintar(); if (!MOVIL) ponerseAlDia();
-  await cargarTodo().catch(console.error); pintar();
+  await cargarTodo().catch(console.error); await leerMusica(); pintar();
   // La sala es siempre la misma en este aparato, así el enlace y el QR no cambian.
   const claveSala = MOVIL ? 'pya_sala_movil' : 'pya_sala_tele';
   try { codigo = localStorage.getItem(claveSala) || ''; } catch {}

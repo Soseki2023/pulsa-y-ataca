@@ -246,7 +246,11 @@ function sacar(n) {
   });
 }
 function preguntasMusica(n) {
-  return barajar(J.canciones).slice(0, n).map(c => {
+  // Primero las que aún no han sonado en este aparato.
+  let ya = []; try { ya = JSON.parse(localStorage.getItem('pya_sonadas')) || []; } catch {}
+  const nuevas = barajar(J.canciones.filter(c => !ya.includes(c.id))), toca = [...nuevas, ...barajar(J.canciones.filter(c => ya.includes(c.id)))].slice(0, n);
+  try { localStorage.setItem('pya_sonadas', JSON.stringify(nuevas.length <= n ? toca.filter(c => !nuevas.includes(c)).map(c => c.id) : [...ya, ...toca.map(c => c.id)])); } catch {}
+  return toca.map(c => {
     const ops = barajar([c, ...barajar(J.canciones.filter(x => x.nombre !== c.nombre)).slice(0, 3)]).map(x => x.nombre);
     return { cat: 'Música', texto: '¿Qué canción está sonando?', ops, ok: ops.indexOf(c.nombre), audio: c };
   });

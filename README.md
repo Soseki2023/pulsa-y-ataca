@@ -82,7 +82,9 @@ Las preguntas de La mayoría están en `mayoria.csv`, con entre 2 y 4 opciones: 
 
 ## Ronda musical
 
-En los ajustes, pulsa **Elegir canciones** y selecciona al menos 4 archivos de audio de tu ordenador. El nombre del archivo es la respuesta, así que ponles nombres como `Artista - Canción.mp3`. Las canciones no se suben a ningún sitio.
+En los ajustes, pulsa **Elegir canciones** y añade al menos 4 archivos de música, sueltos o una carpeta entera. Se quedan guardados en ese navegador para las siguientes partidas y no se suben a ningún sitio. Hay que añadirlos en cada aparato que lleve partidas.
+
+La respuesta sale del título y el artista que llevan dentro los MP3. Si no los llevan, sale del nombre del archivo: ponles nombres como `Artista - Canción.mp3`.
 
 ## Cómo se conectan los móviles
 

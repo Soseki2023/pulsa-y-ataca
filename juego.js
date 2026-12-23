@@ -608,7 +608,8 @@ function robar(p, m) {                       // devuelve si ha cambiado algo
   if (i === PELUCHE) s.escudo = true; if (i === LUPA) s.lupa = true;
   if (s.ruido >= d.aguante) {
     if (s.escudo) { s.escudo = false; s.ruido = Math.max(0, d.aguante - 4); s.obj.push(NANA); }      // el peluche lo vuelve a dormir una vez
-    else { s.est = 'pillado'; d.susto = T(); d.quien = p.nombre; ganchos.sonido('gruñe'); return true; }
+    else { s.est = 'pillado'; d.susto = T(); d.quien = p.nombre; if (p.id !== J.anfitrion) ganchos.sonido('gruñe');      // a quien juega en este mismo aparato ya le ruge su pantalla
+      return true; }
   }
   if (s.obj.filter(x => x !== NANA).length >= SACO) { s.pts += SACO_LLENO; s.est = 'fuera'; s.lleno = true; }
   return true;

@@ -68,7 +68,7 @@ Cada móvil tiene un botón de altavoz arriba a la derecha, apagado al entrar. A
 
 ## Don Ronquido
 
-Cada jugador coge objetos junto a un monstruo dormido. Dan puntos y hacen ruido; si el ruido llega a su aguante secreto (de 10 a 22), se despierta y se pierde el saco. Los objetos están en `OBJETOS`, en `comun.js`.
+Cada jugador coge objetos junto a un monstruo dormido. Dan puntos y hacen ruido; si el ruido llega a su aguante secreto (de 10 a 22), se despierta y se pierde el saco. Los objetos están en `OBJETOS`, en `comun.js`, y sus sonidos en `ruidos.js`.
 
 ## Jugar solo
 

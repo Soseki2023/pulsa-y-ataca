@@ -91,7 +91,7 @@ const Red = (() => {
   return { sala, entrar, azar, propio, peerPropio };
 })();
 /* --- siempre la última versión, sin cambiar de enlace --- */
-const VERSION = 21;                       // al publicar cambios: subir aquí, en version.json y en los ?v= de las páginas
+const VERSION = 22;                       // al publicar cambios: subir aquí, en version.json y en los ?v= de las páginas
 async function ponerseAlDia() {
   try {
     const { v } = await (await fetch('version.json?t=' + Date.now(), { cache: 'no-store' })).json();

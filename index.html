@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#FFC914"><title>Pulsa y Ataca</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='14' fill='%23E4312B' stroke='%2317130F' stroke-width='3'/></svg>">
-<link rel="stylesheet" href="estilo.css?v=21">
+<link rel="stylesheet" href="estilo.css?v=22">
 <style>
 body{overscroll-behavior:none}
 #app{min-height:100dvh;display:flex;flex-direction:column;padding:max(14px,env(safe-area-inset-top)) 16px max(16px,env(safe-area-inset-bottom));max-width:560px;margin:auto}
@@ -94,7 +94,7 @@ body.quema{background:#FF8A1F}
 </style></head><body>
 <div id="app"><header id="cab" hidden></header><div id="barra" hidden><i></i></div><div id="ronda" hidden></div><main id="m"></main></div>
 <div id="aviso" role="status" hidden></div>
-<script src="lib/mqtt.min.js"></script><script src="lib/peerjs.min.js"></script><script src="red.js?v=21"></script><script src="comun.js?v=21"></script>
+<script src="lib/mqtt.min.js"></script><script src="lib/peerjs.min.js"></script><script src="red.js?v=22"></script><script src="comun.js?v=22"></script><script src="ruidos.js?v=22"></script>
 <script>
 const $ = id => document.getElementById(id), m = $('m');
 const guarda = (k, v) => { try { v === undefined ? 0 : localStorage.setItem(k, v); return localStorage.getItem(k); } catch { return v ?? null; } };
@@ -183,7 +183,7 @@ function trazos(n) {
   if (n.i !== trazosVistos) return manda({ t: 'lienzo' });      // se perdió algo: lo pide entero
   n.v.forEach(x => lienzo.aplica(x)); trazosVistos += n.v.length;
 }
-let antesR = '', cuantosR = 0;            // Don Ronquido: para vibrar solo cuando cambia algo
+let antesR = '', cuantosR = 0, oidosR = 0;            // Don Ronquido: para vibrar solo cuando cambia algo
 /* --- altavoz de este móvil: apagado hasta que lo enciendas --- */
 let altavoz = false, vocesListas = null;
 const carga = f => new Promise((si, no) => { const s = document.createElement('script'); s.src = f + '?v=' + VERSION; s.onload = si; s.onerror = no; document.head.append(s); });
@@ -198,9 +198,11 @@ $('cab').addEventListener('click', ev => {
   } else { turnoVoz++; try { clip?.stop(); } catch {} clip = null; window.speechSynthesis?.cancel(); }
   $('alta').outerHTML = botonAltavoz(); cli?.latir();
 });
+// El primer toque en la página da permiso para sonar.
+for (const t of ['touchend', 'click']) document.addEventListener(t, () => { if (e?.pausa) return; try { ac ||= new (window.AudioContext || webkitAudioContext)(); if (ac.state !== 'running') ac.resume(); } catch {} }, { passive: true });
 async function oir(n) {
   if (!altavoz) return;
-  if (n.f === 'suena') return sonar(n.v);
+  if (n.f === 'suena') return n.v === 'gruñe' ? undefined : sonar(n.v);      // el rugido suena en el móvil de quien lo despierta
   await vocesListas; if (altavoz && typeof claveVoz === 'function' && typeof VOCES !== 'undefined') n.f === 'prep' ? prepararVoz(n.l) : decir(n.v, undefined, n.d || 0);
 }
 let pido = {}, preguntado = '', apuntado = 0;   // pido: qué contesta a «¿Quién eres?»
@@ -302,6 +304,10 @@ function pinta(n, nueva) {
       if (nueva && n.gana) vibra([40, 40, 40]);
     },
     ronca() {
+      // Lo que acaba de coger suena en este móvil, con el altavoz encendido o no.
+      if (nueva || n.obj.length < oidosR) oidosR = nueva ? n.obj.length : 0;
+      n.obj.slice(oidosR).forEach((x, i) => RUIDOS.suena(x, i * .7)); const recien = n.obj.length > oidosR; oidosR = n.obj.length;
+      if (!nueva && n.est !== 'dentro' && antesR === 'dentro') RUIDOS.suena(n.est === 'pillado' ? 'rugido' : 'salir', recien ? .45 : 0);
       const hechos = n.obj.length, ult = OBJETOS[n.obj.at(-1)], pct = x => Math.min(100, 100 * x / n.max);
       const cosas = `<div class="saco" aria-label="Tu saco">${n.obj.map(i => `<span title="${OBJETOS[i][1]}">${OBJETOS[i][0]}</span>`).join('') || '<small>Tu saco está vacío</small>'}</div>`;
       const otros = n.gente?.length ? `<p class="otros">${n.gente.map(([q, c, s]) => `<span class="${s}">${esc(q)}${s === 'pillado' ? ' ¡pillado!' : s === 'fuera' ? ' a salvo' : c ? ' ' + c : ''}</span>`).join('')}</p>` : '';

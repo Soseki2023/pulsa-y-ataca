@@ -110,7 +110,7 @@ html,body{overflow-x:clip}
 #app .tabla:has(>:nth-child(9))>div{min-height:35px;font-size:15px;padding-block:0}#app .tabla:has(>:nth-child(9)) .mini{width:30px;height:30px}
 @media(max-height:720px){
 #app .llega{margin-bottom:0}#app .llega .vuelo{height:128px}#app .llega .globito{min-height:74px;font-size:16px;padding:8px 12px}
-#app .llega~h1{font-size:33px}#app main:has(#f){gap:7px}#app #f{gap:8px;margin-top:0}.elige .ese{width:104px;height:88px}.elige button{height:54px}#app #f input{padding:11px}#app #f .btn{padding:13px}
+#app .llega~h1{font-size:min(10vw,36px)}#app main:has(#f){gap:7px}#app #f{gap:8px;margin-top:0}.elige .ese{width:104px;height:88px}.elige button{height:54px}#app #f input{padding:11px}#app #f .btn{padding:13px}
 #pulsador{width:min(70vw,37vh)}#app .enun{font-size:18px;padding:9px 13px}.gran{width:min(28vw,15vh)}#app h1.salto{font-size:46px}#app .grande{font-size:54px}#app .acertada{font-size:19px;padding:8px 14px}
 #app .ronda-r{gap:6px}#app .dos .btn{min-height:70px}#app .otros{max-height:56px}}
 
@@ -139,6 +139,12 @@ body[data-fase=turno] #m{gap:calc(var(--u)*1)}body[data-fase=turno] #t .enun{fon
 #t .seguir button{background:var(--sol);color:var(--tinta)}#pausa{z-index:35}
 dialog button{background:var(--sol)}dialog button.claro{color:var(--tinta);border-color:var(--tinta)}
 #t .pista{letter-spacing:.02em}#t .vacio{color:#ffffffb8}
-body.movil .pieb{background:linear-gradient(#0C071800,#0C0718 22%,#0C0718 85%,#0C071800)!important;padding-top:22px!important}
+body.movil #m{display:flex;flex-direction:column}
+body.movil .pieb{background:linear-gradient(#170A2E00,#170A2E 26px)!important;margin:auto -16px calc(-16px - env(safe-area-inset-bottom));padding:26px 16px calc(16px + env(safe-area-inset-bottom))!important}
+body.movil #sala{flex:1;padding-top:14px}body.movil #sala>div:last-child{flex:1;min-height:0;display:flex!important;flex-direction:column;justify-content:flex-start}body.movil #sala .pieb{margin-top:auto}body.movil #votos{flex:1 0 auto;display:flex;flex-direction:column}body.movil #votos .temas{flex:1;grid-auto-rows:minmax(58px,132px);align-content:stretch}body.movil .temas button{min-height:0!important}
+body.movil #sala:not(.vacia) #qr{width:min(42vw,170px)}
+body.movil .pieb{z-index:5}body.movil .pieb>p,body.movil .pieb>[role=status]{flex:1;min-width:0}
+body.movil .temas button{opacity:1!important;min-height:clamp(58px,10vh,96px);font-size:18px!important}
+#app .llega~h1{font-size:min(10.6vw,56px);white-space:nowrap}
 body.movil #t .temas button[aria-pressed=true]{outline-color:#fff}
 .quieto *{animation:none!important}

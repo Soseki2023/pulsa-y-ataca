@@ -27,7 +27,7 @@ const Plato = (() => {
   const X = c.getContext('2d', { alpha: false }), PI = Math.PI; let W = 0, H = 0, esc = 'base', luz = 0, meta = 1, verde = 0, susto = 0, quieto = false, ult = 0, lentos = 0, vistos = 0, pedido = 0;
   const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)); let A = hex(DECORADO.base[0]), B = hex(DECORADO.base[1]);
   const rgb = (v, a = 1) => `rgba(${v.map(Math.round).join()},${a})`, azar = i => { const x = Math.sin(i * 127.1 + 3.7) * 43758.5453; return x - Math.floor(x); };
-  function medida() { W = c.width = Math.min(960, Math.max(320, innerWidth)); H = c.height = Math.round(W * innerHeight / Math.max(1, innerWidth)); repinta(); }
+  function medida() { const pie = innerWidth < innerHeight; W = c.width = Math.round(Math.min(960, Math.max(320, innerWidth) * (pie ? Math.min(1.75, devicePixelRatio || 1) : 1))); H = c.height = Math.round(W * innerHeight / Math.max(1, innerWidth)); repinta(); }
   function anillos(t, l, tono) {
     for (let k = 0; k < 6; k++) { const r = 170 + k * 92, n = 14 + k * 4; X.strokeStyle = k % 3 === 0 ? tono : k % 3 === 1 ? '#FFC914' : '#FF6A3D'; X.lineWidth = k % 2 ? 16 : 34;
       for (let i = 0; i < n; i++) { const a = PI + PI * (i + .5) / n, on = .5 + .5 * Math.sin(t * 2.6 - k * .9 + i * (k % 2 ? .5 : -.5)); X.globalAlpha = l * (.2 + .6 * on * on); X.beginPath(); X.arc(640, 470, r, a - PI / n * .38, a + PI / n * .38); X.stroke(); } }
@@ -44,14 +44,37 @@ const Plato = (() => {
     X.strokeStyle = '#C98A4B'; X.lineWidth = R * .13; X.beginPath(); X.arc(vx, vy, R, 0, 7); X.stroke(); X.lineWidth *= .6; X.beginPath(); X.moveTo(vx - R, vy); X.lineTo(vx + R, vy); X.moveTo(vx, vy - R); X.lineTo(vx, vy + R); X.stroke();
     g = X.createLinearGradient(0, suelo, 0, H); g.addColorStop(0, m([58, 42, 94], [91, 26, 26])); g.addColorStop(1, '#120A22'); X.fillStyle = g; X.fillRect(0, suelo, W, H - suelo);
   }
+  // De pie: el plató es un túnel de arcos altos que rodea la pantalla, con el suelo abajo del todo y el centro despejado para leer.
+  function dePie(t, a, b, tono) {
+    const hondo = b.map((v, i) => v * .3 + [12, 7, 24][i] * .5), suelo = H * .77, cx = W / 2;
+    let g = X.createLinearGradient(0, 0, 0, suelo); g.addColorStop(0, rgb(a)); g.addColorStop(1, rgb(b)); X.fillStyle = g; X.fillRect(0, 0, W, suelo + 1);
+    g = X.createLinearGradient(0, suelo, 0, H); g.addColorStop(0, rgb(b.map(v => v * .8))); g.addColorStop(1, rgb(hondo)); X.fillStyle = g; X.fillRect(0, suelo, W, H - suelo);
+    X.strokeStyle = '#fff'; X.lineWidth = W / 400; X.globalAlpha = .08 * luz; for (let i = -7; i <= 7; i++) { X.beginPath(); X.moveTo(cx + i * W * .075, suelo); X.lineTo(cx + i * W * .2, H); X.stroke(); }
+    for (let k = 3; k >= 0; k--) {
+      const w = W * (.475 - .1 * k), y0 = H * (.02 + .055 * k), pie = H * (.89 - .04 * k), cy = y0 + w, pata = Math.max(0, pie - cy), arco = PI * w, total = 2 * pata + arco, n = 2 * Math.round(total / (W * (.12 - .017 * k)) / 2) + 1, paso = total / n, hueco = paso * .13;
+      X.strokeStyle = k % 3 === 0 ? tono : k % 3 === 1 ? '#FFC914' : '#FF6A3D'; X.lineWidth = W * [.044, .017, .026, .011][k];
+      for (let i = 0; i < n; i++) {
+        const d = Math.abs(i - (n - 1) / 2), on = .5 + .5 * Math.sin(t * 2.4 + d * .42 - k * .9), s0 = i * paso + hueco, s1 = (i + 1) * paso - hueco; X.globalAlpha = luz * [.95, .6, .4, .28][k] * (.22 + .68 * on * on);
+        X.beginPath();
+        if (s0 < pata) { X.moveTo(cx - w, pie - s0); X.lineTo(cx - w, pie - Math.min(s1, pata)); }
+        if (s1 > pata && s0 < pata + arco) X.arc(cx, cy, w, PI + Math.max(0, s0 - pata) / w, PI + Math.min(arco, s1 - pata) / w);
+        if (s1 > pata + arco) { const q = v => cy + v - pata - arco; if (s0 >= pata + arco) X.moveTo(cx + w, q(s0)); X.lineTo(cx + w, q(s1)); }
+        X.stroke();
+      }
+    }
+    X.globalAlpha = 1; X.save(); X.globalCompositeOperation = 'lighter';
+    [.2, .5, .8].forEach((x, i) => { const ang = Math.sin(t * .7 + i * 2.1) * .2 + (.5 - x) * .5, L = H * .8, px = W * x, py = -H * .02, col = ['#FFC914', '#5B8CFF', '#FF5A4D'][i], h = X.createLinearGradient(px, py, px + Math.sin(ang) * L, py + Math.cos(ang) * L); h.addColorStop(0, col + '88'); h.addColorStop(.6, col + '22'); h.addColorStop(1, col + '00'); X.fillStyle = h; X.globalAlpha = luz * .55; X.beginPath(); X.moveTo(px, py); X.lineTo(px + Math.sin(ang - .1) * L, py + Math.cos(ang - .1) * L); X.lineTo(px + Math.sin(ang + .1) * L, py + Math.cos(ang + .1) * L); X.fill(); });
+    X.restore(); X.save(); X.translate(cx, H * .87); X.scale(1, .3); g = X.createRadialGradient(0, 0, 5, 0, 0, W * .6); g.addColorStop(0, `rgba(255,220,140,${.34 * luz})`); g.addColorStop(1, 'rgba(255,220,140,0)'); X.fillStyle = g; X.fillRect(-W, -W, 2 * W, 2 * W); X.restore();
+  }
   function pinta(t) {
     if (esc === 'ronca') return noche(t);
-    const D = DECORADO[esc] || DECORADO.base, mez = (v, w) => v.map((x, i) => x + (w[i] - x) * verde), a = mez(A, [6, 38, 28]), b = mez(B, [14, 96, 64]), alto = W < H, k = alto ? W / 507 : W / 1280, y0 = alto ? 0 : Math.min(0, H * .66 - 470 * k), suelo = 470 * k + y0;
+    const D = DECORADO[esc] || DECORADO.base, mez = (v, w) => v.map((x, i) => x + (w[i] - x) * verde), a = mez(A, [6, 38, 28]), b = mez(B, [14, 96, 64]), k = W / 1280, y0 = Math.min(0, H * .66 - 470 * k), suelo = 470 * k + y0;
+    if (W < H) return dePie(t, a, b, verde > .5 ? '#19C46B' : D[2]);
     let g = X.createLinearGradient(0, 0, 0, suelo); g.addColorStop(0, rgb(a)); g.addColorStop(1, rgb(b)); X.fillStyle = g; X.fillRect(0, 0, W, suelo + 1);
     X.save(); X.translate(W / 2, y0); X.scale(k, k); X.translate(-640, 0);
     X.save(); X.beginPath(); X.rect(-400, 0, 2080, 470); X.clip(); anillos(t, luz, verde > .5 ? '#19C46B' : D[2]); X.restore();
-    X.save(); X.globalCompositeOperation = 'lighter'; (alto ? [440, 560, 720, 840] : [130, 330, 530, 750, 950, 1150]).forEach((x, i) => haz(x, Math.sin(t * .9 + i * 1.3) * .42 + (640 - x) / 1500, luz * .5, ['#FFC914', '#FF5A4D', '#5B8CFF'][i % 3])); X.restore(); X.restore();
-    g = X.createLinearGradient(0, suelo, 0, H); g.addColorStop(0, rgb(b)); g.addColorStop(alto ? .55 : .9, '#0C0718'); g.addColorStop(1, '#0C0718'); X.fillStyle = g; X.fillRect(0, suelo, W, H - suelo);
+    X.save(); X.globalCompositeOperation = 'lighter'; [130, 330, 530, 750, 950, 1150].forEach((x, i) => haz(x, Math.sin(t * .9 + i * 1.3) * .42 + (640 - x) / 1500, luz * .5, ['#FFC914', '#FF5A4D', '#5B8CFF'][i % 3])); X.restore(); X.restore();
+    g = X.createLinearGradient(0, suelo, 0, H); g.addColorStop(0, rgb(b)); g.addColorStop(.9, '#0C0718'); g.addColorStop(1, '#0C0718'); X.fillStyle = g; X.fillRect(0, suelo, W, H - suelo);
     X.strokeStyle = '#fff'; X.lineWidth = 1; X.globalAlpha = .07 * luz; for (let i = -9; i <= 9; i++) { X.beginPath(); X.moveTo(W / 2 + i * 62 * k, suelo); X.lineTo(W / 2 + i * 230 * k, suelo + 250 * k); X.stroke(); } X.globalAlpha = 1;
     g = X.createRadialGradient(W / 2, suelo, 5, W / 2, suelo, 420 * k); g.addColorStop(0, `rgba(255,220,120,${.28 * luz})`); g.addColorStop(1, 'rgba(255,220,120,0)'); X.fillStyle = g; X.fillRect(0, 0, W, H);
   }

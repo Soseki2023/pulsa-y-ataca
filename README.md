@@ -133,3 +133,5 @@ En los ajustes, **Preguntas** permite elegir:
 - **Canalla +18**: 2.000 preguntas para adultos, con palabrotas y humor negro. En «Todos a una» y «Ataque» salen vídeos y animaciones.
 
 Las preguntas están en `preguntas/peques.csv` y `preguntas/canalla.csv`; lo que dice el presentador, en `modos.js`. En la columna `Clip`, `yt:CÓDIGO:segundo` inserta un vídeo de YouTube y `gif:nombre` una animación de `clips.js`.
+
+Para saber qué vídeos se ven en un móvil, abre en él `videos.html`: los que fallen dejan de salir en las partidas que se creen con ese aparato. Si uno falla durante la partida, sale su título.

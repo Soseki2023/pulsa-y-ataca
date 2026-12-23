@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#FFC914"><title>Pulsa y Ataca</title>
+<meta name="theme-color" content="#160B33"><title>Pulsa y Ataca</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='14' fill='%23E4312B' stroke='%2317130F' stroke-width='3'/></svg>">
-<link rel="stylesheet" href="estilo.css?v=23">
+<link rel="stylesheet" href="estilo.css?v=24">
 <style>
 body{overscroll-behavior:none}
 #app{min-height:100dvh;display:flex;flex-direction:column;padding:max(14px,env(safe-area-inset-top)) 16px max(16px,env(safe-area-inset-bottom));max-width:560px;margin:auto}
@@ -91,10 +91,10 @@ body.quema{background:#FF8A1F}
 .medidor{position:relative;width:100%;height:24px;border:4px solid var(--tinta);border-radius:99px;background:var(--papel);overflow:hidden}.medidor i{position:absolute;top:0;bottom:0}.medidor .riesgo{right:0;background:repeating-linear-gradient(135deg,#F6B3AE 0 8px,#FFDCD9 8px 16px)}.medidor .va{left:0;background:var(--tinta)}.medidor .marca{width:6px;margin-left:-3px;background:var(--rojo)}
 .dato{display:flex;justify-content:space-between;width:100%;font-size:16px}.otros{display:flex;flex-wrap:wrap;justify-content:center;gap:5px;font-size:14px;max-height:84px;overflow:auto}.otros span{background:var(--papel);border-radius:99px;padding:2px 10px}.otros .pillado{background:var(--tinta);color:var(--sol)}.otros .fuera{background:var(--verde);color:#fff}
 .dos{display:grid;grid-template-columns:1fr 1fr;gap:12px;flex:none;margin-top:12px}.dos .btn{min-height:92px;margin:0;padding:8px;font-size:21px}.dos .sale{background:var(--verde);color:#fff}.dos .btn:disabled{opacity:.4}
-</style></head><body>
+</style><link rel="stylesheet" href="tema.css?v=24"></head><body>
 <div id="app"><header id="cab" hidden></header><div id="barra" hidden><i></i></div><div id="ronda" hidden></div><main id="m"></main></div>
 <div id="aviso" role="status" hidden></div>
-<script src="lib/mqtt.min.js"></script><script src="lib/peerjs.min.js"></script><script src="red.js?v=23"></script><script src="comun.js?v=23"></script><script src="ruidos.js?v=23"></script>
+<script src="lib/mqtt.min.js"></script><script src="lib/peerjs.min.js"></script><script src="red.js?v=24"></script><script src="comun.js?v=24"></script><script src="espectaculo.js?v=24"></script><script src="ruidos.js?v=24"></script>
 <script>
 const $ = id => document.getElementById(id), m = $('m');
 const guarda = (k, v) => { try { v === undefined ? 0 : localStorage.setItem(k, v); return localStorage.getItem(k); } catch { return v ?? null; } };
@@ -114,6 +114,14 @@ const manda = o => cli?.enviar(o);
 const aviso = t => { $('aviso').hidden = !t; $('aviso').textContent = t || ''; };
 const centro = html => { m.className = 'centro'; m.innerHTML = html; };
 
+// Tu monstruito: las flechas cambian la forma y al tocarlo cambia el color.
+let miBicho = +(guarda('pya_bicho') ?? NaN); if (!(miBicho >= 0 && miBicho < BICHOS)) guarda('pya_bicho', miBicho = Math.floor(Math.random() * BICHOS));
+const selector = () => `<div class="elige"><button type="button" data-b="-8" aria-label="Monstruo anterior">‹</button><button type="button" data-b="1" aria-label="Cambiar de color" class="ese">${bicho(miBicho)}</button><button type="button" data-b="8" aria-label="Monstruo siguiente">›</button></div>`;
+document.addEventListener('click', ev => {
+  const b = ev.target.closest('[data-b]'); if (!b) return; const d = +b.dataset.b;
+  miBicho = d === 1 ? miBicho - miBicho % 8 + (miBicho + 1) % 8 : (miBicho + d + BICHOS) % BICHOS; guarda('pya_bicho', miBicho); vibra(15);
+  m.querySelector('.ese').innerHTML = bicho(miBicho); m.querySelector('.ese').animate?.([{ transform: 'scale(.8)' }, { transform: 'scale(1.12)' }, { transform: 'none' }], 260); cli?.latir();
+});
 let motor = null;                          // marco con el juego, si este móvil ha creado la partida
 function entrada(error) {
   $('cab').hidden = $('barra').hidden = $('ronda').hidden = true;
@@ -122,10 +130,12 @@ function entrada(error) {
   if (!d?.codigo || Date.now() - d.cuando > 2 * 3600e3 || (invitado && d.codigo !== codigo)) d = null;    // partida que dejó a medias
   centro(`${error || d ? '' : `<div class="llega">${presentadorVuela()}<div class="globito"><p>${esc('¿Te atreves con mi concurso? Pon tu nombre y entra.')}</p></div></div>`}<h1>Pulsa y Ataca</h1>${error ? `<p role="alert">${esc(error)}</p>` : `<p>${invitado ? 'Sala ' + esc(codigo) : 'De 1 a 40 jugadores, con tele o sin ella.'}</p>`}
   ${d ? `<button class="btn volver" type="button" id="volver">Volver a la partida<small>Como ${esc(d.nombre)}, sala ${esc(d.codigo)}</small></button>` : ''}
-  <form id="f"><label>Tu nombre<input id="nom" maxlength="14" autocomplete="off" value="${esc(nombre || guarda('pya_nombre') || '')}" required></label>
+  <form id="f">${selector()}<label>Tu nombre<input id="nom" maxlength="14" autocomplete="off" value="${esc(nombre || guarda('pya_nombre') || '')}" required></label>
   ${invitado ? '' : `<button class="btn" type="button" id="crear">Crear partida en este móvil</button><p class="o">o únete a una</p>
   <label>Código de la sala<input id="cod" maxlength="6" autocapitalize="characters" autocomplete="off" value="${esc(codigo || guarda('pya_ultima') || '')}"></label>`}
-  <button class="btn ${invitado ? '' : 'claro'}">Entrar</button></form>${invitado ? '' : '<p style="margin-top:22px;font-size:16px"><a href="tele.html">Usar una tele u ordenador como pantalla</a></p>'}`);
+  <button class="btn ${invitado ? '' : 'claro'}">Entrar</button></form>${invitado ? '' : '<p style="margin-top:22px;font-size:16px"><a href="tele.html">Usar una tele u ordenador como pantalla</a></p>'}<button class="fx" id="fx" type="button"></button>`);
+  const rotulo = () => { $('fx').textContent = `Efectos: ${FX.bajos ? 'bajos' : 'altos'}`; }; rotulo(); $('fx').onclick = () => { ponerEfectos(!FX.bajos); rotulo(); };
+  Plato.escena('base'); Plato.luz(1);
   const listo = () => { nombre = $('nom').value.trim(); if (!nombre) { $('nom').focus(); $('nom').reportValidity(); return false; } guarda('pya_nombre', nombre); pantallaEncendida(); return true; };
   if (d) $('volver').onclick = () => { codigo = d.codigo; nombre = d.nombre; pantallaEncendida(); conectar(); };
   if ($('crear')) $('crear').onclick = () => listo() && anfitrion();
@@ -145,14 +155,14 @@ async function anfitrion() {
   motor.allow = 'autoplay; web-share; clipboard-write; screen-wake-lock';
   const q = new URLSearchParams(location.search); q.delete('s'); q.delete('v'); q.set('movil', '1'); q.set('v', VERSION);
   motor.src = 'tele.html?' + q; document.body.append(motor);
-  motor.onload = () => { e = null; cli = motor.contentWindow.conectarLocal(id, () => ({ t: 'hola', nombre, k: e?.k }), recibir); };
+  motor.onload = () => { e = null; cli = motor.contentWindow.conectarLocal(id, () => ({ t: 'hola', nombre, k: e?.k, b: miBicho }), recibir); };
 }
 function faseAnfitrion(f) {                 // la llama el juego al cambiar de fase
   const ajustes = f === 'config' || f === 'sala';
-  motor.classList.toggle('oculto', !ajustes);
+  motor.classList.toggle('oculto', !ajustes); motor.contentWindow.Plato?.para(!ajustes); Plato.para(ajustes);      // solo se anima el fondo que se ve
   if (f === 'sala') setTimeout(() => cli?.latir(), 0);
 }
-function salirAnfitrion() { cli?.cerrar(); cli = null; e = null; motor?.remove(); motor = null; codigo = ''; aviso(''); entrada(); }
+function salirAnfitrion() { cli?.cerrar(); cli = null; e = null; motor?.remove(); motor = null; Plato.para(false); codigo = ''; aviso(''); entrada(); }
 $('ronda').addEventListener('click', ev => {
   const a = ev.target.closest('[data-m]')?.dataset.m; if (!a || !motor) return;
   if (a === 'terminar' && !confirm('¿Terminar la partida para todos?')) return;
@@ -164,7 +174,7 @@ async function conectar() {
   await idListo; guarda('pya_ultima', codigo);
   centro('<h2>Entrando en la sala…</h2>');
   cli?.cerrar(); e = null; const inicio = Date.now();
-  cli = Red.entrar(codigo, id, () => ({ t: 'hola', nombre, k: e?.k, a: altavoz ? 1 : 0, ...pido }), recibir);
+  cli = Red.entrar(codigo, id, () => ({ t: 'hola', nombre, k: e?.k, a: altavoz ? 1 : 0, b: miBicho, ...pido }), recibir);
   clearInterval(tictac);
   tictac = setInterval(() => {
     const corte = $('aviso').textContent.startsWith('Sin conexión');
@@ -244,13 +254,21 @@ function recibir(n) {
   else if (!n.pausa && parado) { dibujada += performance.now() - parado; parado = 0; }
   if (nueva) { if (parado) parado = performance.now(); dibujada = performance.now(); arma = 'robar'; toques = 0; }
   $('cab').hidden = false;
-  $('cab').innerHTML = `<b>${esc(n.yo.nombre)}</b>${n.yo.eq ? `<span class="eq" style="background:${n.yo.eq.color}">${esc(n.yo.eq.nombre)}</span>` : ''}${n.yo.puesto ? `<span>${n.solo ? '' : n.yo.puesto + '.º · '}${n.yo.pts} pts</span>` : ''}${botonAltavoz()}`;
+  if (!(n.f === 'solucion' && n.t < n.tension)) marcaYo = n.yo;      // los puntos no cambian hasta que se ve la respuesta
+  cabecera();
   $('ronda').hidden = !(n.st && n.ronda); $('ronda').innerHTML = `<span>${esc(n.ronda || '')}${n.paso2 ? ' · ' + n.paso2 : ''}</span>${motor && n.f !== 'fin' ? `${n.f === 'intro' ? '<button data-m="saltar">Saltar</button>' : ''}<button data-m="pausa">${n.pausa ? 'Seguir' : 'Pausa'}</button><button data-m="terminar">Terminar</button>` : ''}`;
   $('barra').hidden = !n.dur;
   if (n.pausa) aviso('Partida en pausa');
   if (!nueva && n.f === 'reto' && n.tipo === 'toques') return;
+  if (nueva) $('telon')?.remove();
+  Plato.escena(n.f === 'ronca' || n.f === 'roncaRes' ? 'ronca' : n.plato); Plato.luz(n.f === 'pregunta' && n.r != null || n.f === 'solucion' && n.t < n.tension ? .28 : 1);
   document.body.classList.toggle('quema', n.f === 'patata' && n.nq != null);
   pinta(n, nueva);
+}
+let marcaYo = null;
+function cabecera() {
+  const y = marcaYo || e.yo;
+  $('cab').innerHTML = `${y.b != null ? bicho(y.b, 'mini quieto') : ''}<b>${esc(y.nombre)}</b>${y.eq ? `<span class="eq" style="background:${y.eq.color}">${esc(y.eq.nombre)}</span>` : ''}${y.puesto ? `<span>${e.solo ? '' : y.puesto + '.º · '}${y.pts} pts</span>` : ''}${botonAltavoz()}`;
 }
 // Un botón solo cuenta si el dedo se apoyó en él. Así, si la pantalla cambia con el dedo puesto,
 // al levantarlo no se pulsa lo que haya aparecido debajo. (detail 0 = teclado)
@@ -265,13 +283,30 @@ const pulsar = (el, fn) => { el.onclick = fn; };
 
 let charlaDe = '', charlaIni = 0;
 const mayus = t => t[0].toUpperCase() + t.slice(1);
-const tabla = l => { const c = l.findIndex(x => x.yo), ver = l.filter((x, i) => i < 10 || Math.abs(i - c) < 2); return `<div class="tabla">${ver.map(x => `<div class="${x.yo ? 'yo' : ''}" style="background:${x.color}"><b>${x.puesto}</b><span>${esc(x.nombre)}</span>${x.dif ? `<small>${x.dif > 0 ? '+' : ''}${x.dif}</small>` : ''}<b>${x.pts}</b></div>`).join('')}</div>`; };
+const tabla = l => { const c = l.findIndex(x => x.yo), ver = l.filter((x, i) => i < 10 || Math.abs(i - c) < 2); return `<div class="tabla">${ver.map(x => `<div class="${x.yo ? 'yo' : ''}" data-antes="${x.pts - x.dif}" style="background:${x.color}"><b>${x.puesto}</b>${bicho(x.b[0], 'mini quieto')}<span>${esc(x.nombre)}</span>${x.dif ? `<small>${x.dif > 0 ? '+' : ''}${x.dif}</small>` : ''}<b data-pts="${x.pts}">${x.pts}</b></div>`).join('')}</div>`; };
 const podio = l => l?.length ? `<p class="podio">${l.map((x, i) => `<b>${i + 1}.º</b> ${esc(Array.isArray(x) ? x.join(', ') : x)}`).join('<br>')}</p>` : '';
+const yo = estado => bicho(e.yo.b, 'gran ' + estado);
+/* --- solución: las luces dudan, caen las falsas y sale el resultado --- */
+let etapaSol = -1;
+function revelar(pasa) {
+  const n = e, et = pasa < n.tension ? 0 : pasa < n.tension + 850 ? 1 : 2; if (et === etapaSol) return; const de = etapaSol; etapaSol = et;
+  const enun = `<p class="enun">${esc(n.texto)}</p>`, boton = (o, i, c) => `<button disabled class="op${i} ${n.r === i ? 'mia' : ''} ${c}">${'ABCD'[i]}. ${esc(o)}</button>`, hay = n.oks.length, bien = n.gana > 0 || n.bien === true;
+  if (de < 1 && et > 0) {
+    marcaYo = n.yo; cabecera(); Plato.luz(1);
+    if (pasa < n.tension + 2500) { if (bien) { Plato.acierto(); Efecto.confeti(); vibra([40, 40, 40]); } else if (n.r != null || n.gana < 0) { Efecto.tiembla(); vibra(200); } }
+  }
+  if (et === 0) { m.className = ''; m.innerHTML = `${enun}<div class="ops tension">${n.ops.map((o, i) => boton(o, i, '')).join('')}</div>`; return; }
+  if (et === 1) { m.className = 'recorta'; m.innerHTML = `${enun}<div class="ops rev">${n.ops.map((o, i) => boton(o, i, n.oks.includes(i) ? 'buena' : 'cae')).join('')}</div>`; return; }
+  const mas = !n.st ? '' : (n.votos ? `<p class="podio">${n.votos.map(([o, v]) => `${esc(o)}: <b>${v}</b>`).join('<br>')}</p>` : '') + (n.solo ? '' : podio(n.podio));
+  const titulo = bien ? '¡Bien!' : n.bien === false ? (n.presen ? 'Yo no diría eso' : n.mayoria ? 'En minoría' : '¡Fallaste!') : n.gana < 0 ? '¡Fallaste!' : n.r == null && n.bien === null ? 'Solución' : '';
+  m.className = 'centro'; m.innerHTML = `${enun}${hay ? `<div class="acertada">${n.mayoria ? `<small>${n.presen ? 'El presentador dice' : 'La mayoría dice'}</small>` : ''}${esc(n.buena)}</div>` : ''}<h1 class="salto ${bien ? '' : 'mal'}">${titulo}</h1>${n.gana ? `<p class="num grande" id="gana">${n.gana > 0 ? '+' : ''}${n.gana}</p>` : ''}${n.pos && !n.solo ? `<p>${n.pos}.º en acertar</p>` : ''}${yo(bien ? 'feliz' : 'triste')}${mas}`;
+  if (n.gana > 0) cuenta($('gana'), 0, n.gana, 700, x => '+' + x);
+}
 function pinta(n, nueva) {
   const P = {
     sala() {
       if (nueva || !$('esp')) {
-        centro('<h1>Estás dentro</h1><div id="esp"></div><div id="pre" hidden></div>'); $('pre').innerHTML = presentadorSala();
+        centro(yo('feliz') + '<h1>Estás dentro</h1><div id="esp"></div><div id="pre" hidden></div>'); $('pre').innerHTML = presentadorSala();
       }
       $('esp').innerHTML = n.equipos ? `<p>Elige equipo. Si no eliges, se reparte solo.</p><div class="lista">${n.equipos.map((x, i) => `<button data-i="${i}" class="${n.yo.eq?.i === i ? 'sel2' : ''}" style="background:${x.color}"><span>${esc(x.nombre)}</span><span>${x.n}</span></button>`).join('')}</div>`
         : `<p>Jugáis cada uno por su cuenta. ${n.st ? 'Empieza en cuanto estéis todos.' : 'Mira la tele.'}</p>`;
@@ -281,15 +316,12 @@ function pinta(n, nueva) {
     },
     tema() { centro(`<p>${n.votos ? 'El tema más votado es' : 'Hoy jugamos con'}</p><h1 style="background:${n.color};color:#fff;border-radius:20px;padding:18px">${esc(n.nombre)}</h1>`); if (nueva) vibra(80); },
     intro() {
+      if (nueva && n.telon) telon(n.titulo, 1700 - n.t);
       if (n.frases) { if (nueva) { m.className = ''; m.innerHTML = conPresentador(n); vibra(80); } return; }
       centro(`<h1>${esc(n.titulo)}</h1><p>${esc(n.texto)}</p>`); if (nueva) vibra(80);
     },
     pregunta() { opciones(n.r, []); },
-    solucion() {
-      const mas = !n.st ? '' : (n.votos ? `<p class="podio">${n.votos.map(([o, v]) => `${esc(o)}: <b>${v}</b>`).join('<br>')}</p>` : '') + (n.solo ? '' : podio(n.podio));
-      if (n.gana > 0) { centro(`<h1>¡Bien!</h1><p class="num grande">+${n.gana}</p>${n.pos && !n.solo ? `<p>${n.pos}.º en acertar</p>` : ''}${mas}`); if (nueva) vibra([40, 40, 40]); }
-      else centro(`<h1>${n.bien === true ? '¡Bien!' : n.bien === false ? (n.presen ? 'Yo no diría eso' : n.mayoria ? 'En minoría' : 'Fallaste') : n.gana < 0 ? 'Fallaste' : 'Solución'}</h1>${n.gana < 0 ? `<p class="num grande">${n.gana}</p>` : ''}<p>${n.mayoria ? (n.presen ? 'El presentador dice: ' : n.buena ? 'La mayoría dice: ' : '') : 'Respuesta: '}${esc(n.buena)}</p>${mas}`);
-    },
+    solucion() { if (nueva) { etapaSol = -1; revelar(n.t); } },
     parejas() { if (nueva) memoria(n); },
     dibElige() {
       if (!n.mio) return centro(`<h2>Va a dibujar ${esc(n.quien)}</h2><p>Prepárate para escribir qué es.</p>`);
@@ -313,19 +345,20 @@ function pinta(n, nueva) {
       const cosas = `<div class="saco${n.obj.length > 8 ? ' mucho' : ''}" aria-label="Tu saco, ${n.obj.length} cosas">${n.obj.slice(-24).map(i => `<span title="${OBJETOS[i][1]}">${OBJETOS[i][0]}</span>`).join('') || '<small>Tu saco está vacío</small>'}</div>`;
       const otros = n.gente?.length ? `<p class="otros">${n.gente.map(([q, c, s]) => `<span class="${s}">${esc(q)}${s === 'pillado' ? ' ¡pillado!' : s === 'fuera' ? ' a salvo' : c ? ' ' + c : ''}</span>`).join('')}</p>` : '';
       m.className = '';
-      if (n.est !== 'dentro') { m.innerHTML = `<div class="ronda-r">${donRonquido(n.est === 'pillado')}${n.est === 'pillado' ? `<h1>¡Se ha despertado!</h1><p>Hiciste ${n.ruido} de ruido y has perdido el saco.</p>` : `<h1>¡A salvo!</h1><p class="num grande">${n.pts}</p><p>puntos en el saco</p>`}${cosas}${otros}</div>`; if (antesR !== n.est) vibra(n.est === 'pillado' ? 600 : [40, 40, 40]); antesR = n.est; return; }
+      if (n.est !== 'dentro') { if (antesR !== n.est) { if (n.est === 'pillado') { Plato.susto(); Efecto.destello('#FF3B2B'); Efecto.tiembla(); } else Efecto.confeti(70); }
+        m.innerHTML = `<div class="ronda-r">${donRonquido(n.est === 'pillado')}${n.est === 'pillado' ? `<h1>¡Se ha despertado!</h1><p>Hiciste ${n.ruido} de ruido y has perdido el saco.</p>` : `<h1>¡A salvo!</h1><p class="num grande">${n.pts}</p><p>puntos en el saco</p>`}${cosas}${otros}</div>`; if (antesR !== n.est) vibra(n.est === 'pillado' ? 600 : [40, 40, 40]); antesR = n.est; return; }
       antesR = 'dentro'; const c = !hechos ? '' : ult[2] ? `${ult[1]}: +${ult[2]}, ruido ${ult[3]}` : ult[1];
       m.innerHTML = `<div class="ronda-r">${donRonquido()}<p class="ult" role="status">${esc(c || '¡Chist! Coge algo sin despertarlo.')}</p>${cosas}
         <div class="medidor" role="img" aria-label="Ruido ${n.ruido}. Se despierta entre ${n.min} y ${n.max}"><i class="riesgo" style="left:${pct(n.min)}%"></i><i class="va" style="width:${pct(n.ruido)}%"></i>${n.sabe ? `<i class="marca" style="left:${pct(n.sabe)}%"></i>` : ''}</div>
         <p class="dato"><span>Ruido: <b>${n.ruido}</b>${n.escudo ? ' 🧸' : ''}</span><span>${n.sabe ? `Se despierta con ${n.sabe}` : `Aguanta entre ${n.min} y ${n.max}`}</span></p>${otros}</div>
         <div class="dos"><button class="btn" id="coge">Coger otra</button><button class="btn sale" id="sale" ${hechos ? '' : 'disabled'}>Salir${n.pts ? ` con ${n.pts}` : ''}</button></div>`;
-      if (n.obj.length && n.obj.length !== cuantosR) vibra(ult[3] > 3 ? 120 : 30); cuantosR = hechos;
+      if (n.obj.length && n.obj.length !== cuantosR) { vibra(ult[3] > 3 ? 120 : 30); if (recien) Efecto.vuela(ult[0], m.querySelector('.ronquido'), m.querySelector('.saco span:last-child')); if (ult[3] > 3) Efecto.tiembla(m.querySelector('.ronquido')); } cuantosR = hechos;
       let ya = false; const va = v => () => { if (ya || e.pausa) return; ya = true; manda({ t: 'ronca', v, n: hechos }); setTimeout(() => { ya = false; }, 1500); };
       pulsar($('coge'), va('coge')); pulsar($('sale'), va('sale'));
     },
-    roncaRes() { centro(`<h2>Se despertaba con ${n.aguante} de ruido</h2>${n.gana ? `<p class="num grande">+${n.gana}</p>` : `<h1>${n.est === 'pillado' ? 'Saco perdido' : 'Saco vacío'}</h1>`}<p>${n.est === 'pillado' ? `Llegaste a ${n.ruido}.` : n.gana ? (n.ruido + 3 >= n.aguante ? `Saliste con ${n.ruido}. ¡Por los pelos!` : `Saliste con ${n.ruido}. Había margen.`) : 'La próxima, coge algo.'}</p>${n.solo ? '' : podio(n.mejores)}`); },
+    roncaRes() { centro(`${yo(n.gana ? 'feliz' : 'triste')}<h2>Se despertaba con ${n.aguante} de ruido</h2>${n.gana ? `<p class="num grande">+${n.gana}</p>` : `<h1>${n.est === 'pillado' ? 'Saco perdido' : 'Saco vacío'}</h1>`}<p>${n.est === 'pillado' ? `Llegaste a ${n.ruido}.` : n.gana ? (n.ruido + 3 >= n.aguante ? `Saliste con ${n.ruido}. ¡Por los pelos!` : `Saliste con ${n.ruido}. Había margen.`) : 'La próxima, coge algo.'}</p>${n.solo ? '' : podio(n.mejores)}`); },
     patata() {
-      if (n.pum) { centro(`${reventon}<p>${n.solo ? 'Se acabó el tiempo.' : 'Te ha explotado el globo.'}</p>`); if (nueva) vibra(600); return; }
+      if (n.pum) { if (nueva) { Efecto.destello('#FF8A1F'); Efecto.tiembla(); } centro(`${reventon}${yo('triste')}<p>${n.solo ? 'Se acabó el tiempo.' : 'Te ha explotado el globo.'}</p>`); if (nueva) vibra(600); return; }
       if (n.nq == null) return centro(`<h2>No tienes el globo</h2><p>Atento, que puede llegarte.${n.pases ? ` Llevas ${n.pases} ${n.pases === 1 ? 'pase' : 'pases'}.` : ''}</p>${n.tienen?.length ? `<div class="globos">${n.tienen.map(([q, i, d]) => `<div>${globo(i, d)}<b>${esc(q)}</b></div>`).join('')}</div>` : ''}`);
       if (!nueva) return;
       vibra(n.fallo ? 200 : [120, 60, 120]);
@@ -335,19 +368,19 @@ function pinta(n, nueva) {
       bs.forEach((b, i) => { b.onclick = () => { if (ya || e.pausa || rt() < MARGEN) return; ya = true; vibra(30); bs.forEach((x, j) => x.classList.add(i === j ? 'sel' : 'no')); manda({ t: 'patata', v: i, nq }); }; });
     },
     patataRes() {
-      if (n.solo) return centro(`<h1>${n.pases} ${n.pases === 1 ? 'acierto' : 'aciertos'}</h1><p class="num grande">+${n.gana}</p>`);
-      centro(`<h1>${n.pum ? '¡Quemado!' : n.pases ? 'Te has librado' : 'No te ha tocado'}</h1>${n.gana ? `<p class="num grande">${n.gana > 0 ? '+' : ''}${n.gana}</p>` : ''}<p>${n.pases} ${n.pases === 1 ? 'pase' : 'pases'}</p>${n.quemados ? `<p class="podio">${n.quemados.length > 1 ? 'Se queman' : 'Se quema'}<br><b>${n.quemados.map(esc).join('<br>')}</b></p>` : ''}`); },
+      if (n.solo) return centro(`${yo(n.gana ? 'feliz' : 'triste')}<h1>${n.pases} ${n.pases === 1 ? 'acierto' : 'aciertos'}</h1><p class="num grande">+${n.gana}</p>`);
+      centro(`${yo(n.pum ? 'triste' : 'feliz')}<h1>${n.pum ? '¡Quemado!' : n.pases ? 'Te has librado' : 'No te ha tocado'}</h1>${n.gana ? `<p class="num grande">${n.gana > 0 ? '+' : ''}${n.gana}</p>` : ''}<p>${n.pases} ${n.pases === 1 ? 'pase' : 'pases'}</p>${n.quemados ? `<p class="podio">${n.quemados.length > 1 ? 'Se queman' : 'Se quema'}<br><b>${n.quemados.map(esc).join('<br>')}</b></p>` : ''}`); },
     pulsa() {
       if (!n.puede) return centro(`<p class="enun">${textoLee(n.texto)}</p><h2>Ya has fallado esta</h2><p>Ahora es el rebote de los demás.</p>`);
       centro(`<p class="enun">${textoLee(n.texto)}</p><button id="pulsador">${n.it ? 'Rebote' : 'Pulsa'}</button><p>${n.it ? 'Han fallado. ¡Es tu oportunidad!' : 'Al pulsar, la pregunta y las respuestas se quedan cortadas.'}</p>`);
       if (nueva && n.it) vibra([80, 50, 80]);
       let ya = false;
-      const f = () => { if (ya || n.pausa) return; ya = true; $('pulsador').classList.add('dado'); vibra(60); manda({ t: 'pulsa', rt: rt() }); };
+      const f = () => { if (ya || n.pausa) return; ya = true; $('pulsador').classList.add('dado'); vibra(60); manda({ t: 'pulsa', rt: rt() }); Efecto.onda($('pulsador')); Efecto.tiembla(); };
       tocar($('pulsador'), f); $('pulsador').onclick = f;
     },
     turno() {
       if (n.mio) { opciones(null, n.malas); if (nueva) vibra([90, 50, 90]); return; }
-      centro(`<p class="enun">${esc(n.texto)}</p><p>${leidoPct(n.pct)}</p><button id="pulsador" class="bloqueado" disabled>Bloqueado</button><p>Responde <b>${esc(n.quien)}</b>. Si falla, hay rebote.</p>`);
+      centro(`<p class="enun">${esc(n.texto)}</p><p>${leidoPct(n.pct)}</p>${bicho(n.b, 'gran')}<h2>Bloqueado</h2><p>Responde <b>${esc(n.quien)}</b>. Si falla, hay rebote.</p>`);
     },
     ataque() {
       if (n.hecho) return centro('<h1>Ataque lanzado</h1>');
@@ -362,18 +395,18 @@ function pinta(n, nueva) {
       const s = n.sufre;
       const mas = n.lineas ? `<p class="podio">${n.lineas.map(esc).join('<br>')}</p>` : '';
       if (!s.length) return centro(`<h2>${n.st ? 'Así queda el ataque' : 'Te has librado'}</h2>` + mas);
-      centro(`<h1>¡Te atacan!</h1>${s.map(x => `<p>${esc(x.de)} ${x.arma === 'robar' ? `roba ${x.n} puntos` : 'te congela la próxima pregunta'}</p>`).join('')}${mas}`); if (nueva) vibra(300);
+      if (nueva) { Efecto.destello('#FF3B2B'); Efecto.tiembla(); } centro(`<h1>¡Te atacan!</h1>${yo('triste')}${s.map(x => `<p>${esc(x.de)} ${x.arma === 'robar' ? `roba ${x.n} puntos` : 'te congela la próxima pregunta'}</p>`).join('')}${mas}`); if (nueva) vibra(300);
     },
     reto() { retos[n.tipo](n); },
-    retoRes() { centro((n.pos ? `<h1>${n.solo ? esc(n.mejores[0][1]) : n.pos + '.º'}</h1><p class="num grande">+${n.gana}</p>` : '<h1>Fuera</h1><p>Esta vez no puntúas.</p>') + (n.solo ? '' : podio(n.mejores))); },
+    retoRes() { centro(yo(n.pos ? 'feliz' : 'triste') + (n.pos ? `<h1>${n.solo ? esc(n.mejores[0][1]) : n.pos + '.º'}</h1><p class="num grande">+${n.gana}</p>` : '<h1>Fuera</h1><p>Esta vez no puntúas.</p>') + (n.solo ? '' : podio(n.mejores))); },
     marcador() {
-      if (n.tabla && !n.solo) return centro(`<h2>Clasificación</h2>${tabla(n.tabla)}`);
-      if (n.solo) return centro(`<h2>Llevas</h2><p class="num grande">${n.yo.pts}</p><p>puntos</p>`);
-      centro(`<h1>${n.yo.puesto}.º</h1><p class="num grande">${n.yo.pts}</p><p>puntos</p>`); },
+      if (n.tabla && !n.solo) { centro(`<h2>Clasificación</h2>${tabla(n.tabla)}`); if (nueva && n.t < 1500) carrera(m.querySelector('.tabla')); return; }
+      if (n.solo) { centro(`${yo('feliz')}<h2>Llevas</h2><p class="num grande" id="llevas">${n.yo.pts}</p><p>puntos</p>`); if (nueva) cuenta($('llevas'), 0, n.yo.pts); return; }
+      centro(`${yo(n.yo.puesto <= 3 ? 'feliz' : '')}<h1>${n.yo.puesto}.º</h1><p class="num grande">${n.yo.pts}</p><p>puntos</p>`); },
     ruleta() {
       if (!n.mio) return centro(`<h2>Lanza ${esc(n.quien)}</h2><p>${esc(mayus(n.motivo))}.${n.st ? '' : ' Mira la tele.'}</p>${n.st ? ruedaSVG(n.segs, 0) : ''}`);
       centro('<h2>¡Te toca la ruleta!</h2><button id="pulsador" style="background:var(--verde)">Lanzar</button>'); if (nueva) vibra([90, 50, 90]);
-      let ya = false; const f = () => { if (ya || n.pausa) return; ya = true; $('pulsador').classList.add('dado'); vibra(60); manda({ t: 'lanza' }); };
+      let ya = false; const f = () => { if (ya || n.pausa) return; ya = true; $('pulsador').classList.add('dado'); vibra(60); manda({ t: 'lanza' }); Efecto.onda($('pulsador')); };
       tocar($('pulsador'), f); $('pulsador').onclick = f;
     },
     giro() { if (n.st) { if (nueva) centro(`<h2>Gira ${esc(n.quien)}</h2>${ruedaSVG(n.segs, 0)}`); } else centro('<h1>Girando…</h1><p>Mira la tele.</p>'); },
@@ -386,13 +419,17 @@ function pinta(n, nueva) {
       const otra = motor ? '<button class="btn" id="otra">Otra partida</button>' : '';
       if (n.solo) {
         const antes = +guarda('pya_record') || 0, record = n.yo.pts > antes; if (nueva && record) guarda('pya_record', n.yo.pts);
-        centro(`<h1>Fin</h1><p class="num grande">${n.yo.pts}</p><p>${nueva && record ? '¡Nuevo récord!' : `Tu récord: ${Math.max(antes, n.yo.pts)}`}</p>${otra}`);
-      } else if (n.tabla) centro(`<h1>${n.ganan.length > 1 ? 'Empate' : n.gana ? (n.yo.eq ? '¡Habéis ganado!' : '¡Has ganado!') : `${n.yo.eq ? 'Ganan' : 'Gana'} ${esc(n.ganan[0])}`}</h1>${tabla(n.tabla)}${otra}`);
+        centro(`${yo('feliz')}<h1>Fin</h1><p class="num grande">${n.yo.pts}</p><p>${nueva && record ? '¡Nuevo récord!' : `Tu récord: ${Math.max(antes, n.yo.pts)}`}</p>${otra}`);
+      } else if (n.tabla) centro(`<h1>${n.ganan.length > 1 ? 'Empate' : n.gana ? (n.yo.eq ? '¡Habéis ganado!' : '¡Has ganado!') : `${n.yo.eq ? 'Ganan' : 'Gana'} ${esc(n.ganan[0])}`}</h1>${podioHTML(n.tabla)}${n.tabla.length > 3 ? tabla(n.tabla).replace('"tabla"', '"tabla resto"') : ''}${otra}`);
+      if (nueva && (n.solo || n.gana || n.tabla)) [n.solo ? 200 : 2300, 3600, 5000].forEach(x => setTimeout(() => e?.f === 'fin' && Efecto.confeti(), x));
       if ($('otra')) $('otra').onclick = () => motor.contentWindow.mandos.otra();
       if (n.tabla) { if (nueva && n.gana) vibra([100, 60, 100, 60, 300]); return; }
-      centro(`<h1>${n.gana ? '¡Habéis ganado!'.replace('Habéis', n.yo.eq ? 'Habéis' : 'Has') : 'Fin de la partida'}</h1><p class="num grande">${n.yo.puesto}.º</p><p>${n.yo.pts} puntos</p>`); if (nueva && n.gana) vibra([100, 60, 100, 60, 300]); }
+      centro(`${yo('feliz')}<h1>${n.gana ? '¡Habéis ganado!'.replace('Habéis', n.yo.eq ? 'Habéis' : 'Has') : 'Fin de la partida'}</h1><p class="num grande">${n.yo.puesto}.º</p><p>${n.yo.pts} puntos</p>`); if (nueva && n.gana) vibra([100, 60, 100, 60, 300]); }
   };
   P[n.f]?.();
+  if (!nueva) return;
+  if (['roncaRes', 'retoRes', 'dibRes', 'patataRes'].includes(n.f) && n.gana > 0 || n.f === 'giroRes' && n.mio && n.bueno) { Efecto.confeti(80); Plato.acierto(); }
+  if (n.f === 'giroRes' && n.mio && !n.bueno) { Efecto.destello('#FF3B2B'); Efecto.tiembla(); }
 }
 /* --- parejas --- */
 function memoria(n) {
@@ -450,7 +487,7 @@ function adivinar(n, nueva) {
 }
 function opciones(r, malas) {
   m.className = '';
-  m.innerHTML = `<p class="enun">${esc(e.texto)}${e.doble ? ' <u>Vale doble</u>' : ''}${e.mayoria ? `<br><small>${e.yo ? '¿Qué diría el presentador?' : '¿Qué dirá la mayoría?'}</small>` : ''}</p>${e.pct != null ? `<p>${leidoPct(e.pct)}</p>` : ''}<div class="ops">${e.ops.map((o, i) => `<button class="op${i} ${r === i ? 'sel' : r != null || malas.includes(i) ? 'no' : ''}" data-i="${i}">${'ABCD'[i]}. ${esc(o)}</button>`).join('')}</div>`;
+  m.innerHTML = `<p class="enun">${esc(e.texto)}${e.doble ? ' <u>Vale doble</u>' : ''}${e.mayoria ? `<br><small>${e.yo ? '¿Qué diría el presentador?' : '¿Qué dirá la mayoría?'}</small>` : ''}</p>${e.pct != null ? `<p>${leidoPct(e.pct)}</p>` : ''}<div class="ops${malas.length || r != null ? '' : ' entra'}">${e.ops.map((o, i) => `<button class="op${i} ${r === i ? 'sel' : r != null || malas.includes(i) ? 'no' : ''}" data-i="${i}">${'ABCD'[i]}. ${esc(o)}</button>`).join('')}</div>`;
   const bs = [...m.querySelectorAll('.ops button')];
   const falta = (e.hielo || 0) - rt();
   if (falta > 0 && r == null) {
@@ -460,7 +497,7 @@ function opciones(r, malas) {
   }
   let ya = r != null;
   bs.forEach((b, i) => { b.disabled = ya || malas.includes(i); b.onclick = () => {
-    if (ya || e.pausa || (e.f === 'turno' && rt() < MARGEN)) return; ya = true; vibra(30); manda({ t: 'resp', v: i, rt: rt() });
+    if (ya || e.pausa || (e.f === 'turno' && rt() < MARGEN)) return; ya = true; vibra(30); manda({ t: 'resp', v: i, rt: rt() }); Plato.luz(.28);
     bs.forEach((x, j) => x.classList.add(i === j ? 'sel' : 'no'));
   }; });
 }
@@ -489,8 +526,9 @@ const retos = {
   if (e?.f === 'intro' && e.tiempos) animaPresentador(pasa, e.frases, e.tiempos, e.pausa);
   if (e?.f === 'patata' && !e.pausa) animaGlobos(pasa);
   if (e?.f === 'pulsa') animaLee(pasa, e.lee);
+  if (e?.f === 'solucion' && !e.pausa) revelar(pasa);
   const g = $('rueda'); if (g && e?.f === 'giro' && !e.pausa) g.setAttribute('transform', `rotate(${e.angulo * frenazo(1 - (e.rem - (performance.now() - llegada)) / e.dur)})`);
-  if (e?.dur && !e.pausa) $('barra').firstChild.style.transform = `scaleX(${Math.max(0, Math.min(1, (e.rem - (performance.now() - llegada)) / e.dur))})`;
+  if (e?.dur && !e.pausa) $('barra').firstChild.style.transform = `scaleX(${Math.max(0, Math.min(1, (e.rem - (performance.now() - llegada)) / e.dur))})`, $('barra').classList.toggle('prisa', ['pregunta', 'turno', 'dibujo'].includes(e.f) && e.rem - (performance.now() - llegada) < 4500);
   requestAnimationFrame(reloj);
 })();
 entrada(); ponerseAlDia();

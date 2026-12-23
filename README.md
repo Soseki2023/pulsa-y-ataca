@@ -117,3 +117,9 @@ Los nombres y las respuestas pasan por esos servicios y no son privados, así qu
 ## Licencias
 
 MQTT.js, PeerJS y qrcode-generator, licencia MIT. Voz: Piper, modelo es_ES davefx, dominio público (CC0). Tipografías Bowlby One y Archivo, licencia SIL OFL.
+
+## Aspecto
+
+- `tema.css`: colores, botones, cortinilla y podio, para el móvil y la tele.
+- `espectaculo.js`: fondo de plató (`DECORADO` tiene los colores de cada prueba), confeti, monstruitos de los jugadores y clasificación animada.
+- «Efectos: altos o bajos» se elige en cada aparato. Si el aparato va justo, se bajan solos.

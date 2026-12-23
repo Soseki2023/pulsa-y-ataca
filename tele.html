@@ -2,7 +2,7 @@
 <html lang="es"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>Pulsa y Ataca: pantalla de la tele</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='14' fill='%23E4312B' stroke='%2317130F' stroke-width='3'/></svg>">
-<link rel="stylesheet" href="estilo.css?v=19">
+<link rel="stylesheet" href="estilo.css?v=20">
 <style>
 :root{--u:min(1vw,1.7778vh)}
 body{font-size:calc(var(--u)*1.7);overflow:hidden}
@@ -55,6 +55,8 @@ dialog[open]{display:flex}dialog::backdrop{background:#17130fb3}dialog h2{font-s
 .chapa{color:#fff;padding:.1em .5em;border-radius:.4em}
 #pausa{position:fixed;inset:0;background:#17130fd9;color:var(--sol);display:grid;place-content:center;text-align:center}
 .pulsan{display:flex;flex-wrap:wrap;gap:.5em;justify-content:center;align-content:center;font-size:calc(var(--u)*2.4);font-weight:750;min-height:calc(var(--u)*13)}
+.cuarto{flex:1;display:grid;grid-template-columns:calc(var(--u)*42) minmax(0,1fr);gap:calc(var(--u)*4);align-items:center;min-height:0}.cuarto>div:first-child{text-align:center;display:grid;gap:calc(var(--u)*2)}.cuarto .ronquido{width:auto;height:calc(var(--u)*27);margin:auto}.cuarto .linea{font-size:calc(var(--u)*2.5)}.cuarto .sub{font-size:calc(var(--u)*1.9)}.monstruo .ronquido{height:calc(var(--u)*17);margin:auto}
+.ladrones{display:grid;gap:calc(var(--u)*.8)}.ladrones div{display:flex;justify-content:space-between;gap:.5em;background:var(--c);color:#fff;border-radius:calc(var(--u)*1);padding:.3em .7em;font-size:calc(var(--u)*1.9)}.ladrones span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ladrones b{white-space:nowrap}.ladrones .pillado{background:var(--tinta);opacity:.5}.ladrones .fuera{outline:calc(var(--u)*.3) solid var(--tinta)}
 .patatas{flex:1;display:flex;flex-wrap:wrap;justify-content:center;align-content:center;gap:calc(var(--u)*2) calc(var(--u)*4);text-align:center}
 .patatas>div{width:calc(var(--u)*26);display:grid;gap:.5em;justify-items:center;align-content:center;min-height:calc(var(--u)*20)}
 .hincha{height:calc(var(--u)*14)}.pumba{height:calc(var(--u)*14)}
@@ -108,7 +110,7 @@ body.movil .charla .pres{height:112px}body.movil .charla .globito{font-size:17px
 <audio id="son"></audio><input type="file" id="mp3" accept="audio/*" multiple hidden><input type="file" id="carpeta" webkitdirectory multiple hidden>
 <dialog id="musica" aria-labelledby="mt"><h2 id="mt">Canciones</h2><p id="mres" role="status"></p><ul id="mlista"></ul>
 <div class="mbot"><button id="mmas">Añadir canciones</button><button id="mcar">Añadir una carpeta</button><button id="mnada" class="claro">Quitar todas</button><button id="mfin" class="claro">Cerrar</button></div></dialog>
-<script src="lib/mqtt.min.js"></script><script src="lib/qrcode.js"></script><script src="lib/peerjs.min.js"></script><script src="red.js?v=19"></script><script src="comun.js?v=19"></script><script src="reglas.js?v=19"></script><script src="voces.js?v=19"></script><script src="canciones.js?v=19"></script><script src="garabatos.js?v=19"></script><script src="juego.js?v=19"></script>
+<script src="lib/mqtt.min.js"></script><script src="lib/qrcode.js"></script><script src="lib/peerjs.min.js"></script><script src="red.js?v=20"></script><script src="comun.js?v=20"></script><script src="reglas.js?v=20"></script><script src="voces.js?v=20"></script><script src="canciones.js?v=20"></script><script src="garabatos.js?v=20"></script><script src="juego.js?v=20"></script>
 <script>
 const $ = i => document.getElementById(i), m = $('m'), son = $('son');
 const MOVIL = new URLSearchParams(location.search).has('movil') && parent !== window, aparato = MOVIL ? 'móvil' : 'ordenador';
@@ -183,7 +185,7 @@ function minutos() {
   const n = DURACION[cfg.duracion], r = cfg.rondas, k = cfg.jugadores, D = turnoDibujo(k), I = durIntro;
   const t = [r.todos && n * 17 + I('todos'), r.pulsador && n * 25 + I('pulsador'), r.parejas && PAREJAS[cfg.duracion] * 55 + I('parejas'), r.mayoria && Math.ceil(n * .7) * 17 + I(k > 2 ? 'mayoria' : 'opino'),
     r.musica && J.canciones.length >= 4 && n * 17 + I('musica'), r.ataque && (k > 1 ? n * 31 + I('ataque') : n * 28 + I('duelo')), r.dibujo && k === 1 && GARABATEA[cfg.duracion] * 32 + I('garabatos'), r.dibujo && k > 1 && k * (D.elige * .6 + D.dibuja * .85 + D.final) / 1000 + I('dibujo'),
-    r.patata && PATATAS[cfg.duracion] * (duraGlobo(k) + TIEMPO.patataRes + 3000) / 1000 + I('patata'), r.retos && I('toques') + I('crono') + I('semaforo') + 60, r.final && I('final') + 35].filter(Boolean);
+    r.ronca && RONQUIDOS[cfg.duracion] * 32 + I('ronca'), r.patata && PATATAS[cfg.duracion] * (duraGlobo(k) + TIEMPO.patataRes + 3000) / 1000 + I('patata'), r.retos && I('toques') + I('crono') + I('semaforo') + 60, r.final && I('final') + 35].filter(Boolean);
   return Math.max(1, Math.round((t.reduce((a, b) => a + b, 0) + (r.ruleta ? (k > 1 ? 36 : 18) * Math.max(0, t.length - 1) + 42 : 7 * Math.max(0, t.length - 1)) + (r.presentador ? 11 * Math.max(0, t.length - 1) : 0) + I('bienvenida') + 5) / 60));
 }
 const chapa = (t, c) => `<span class="chapa" style="background:${c}">${esc(t)}</span>`;
@@ -222,7 +224,7 @@ const P = {
     m.innerHTML = `${g ? `<div class="seguir"><span>Hay una partida a medias, en <b>${nombreRonda(g.ronda)}</b>.</span><button id="seguir">Seguir la partida</button></div>` : ''}<div id="cfg">
     <fieldset><legend>Número de jugadores</legend><div class="paso"><button data-n="-1" aria-label="Menos">−</button><span class="num">${cfg.jugadores}</span><button data-n="1" aria-label="Más">+</button><input type="range" id="cuantos" min="1" max="40" value="${cfg.jugadores}" aria-label="Número de jugadores"></div>${cfg.jugadores < 3 ? `<p class="nota">${cfg.jugadores === 1 ? 'En solitario salen todas las pruebas. En La mayoría, Ataque y Dibujo juegas con el presentador.' : 'Con dos jugadores, en La mayoría adivináis lo que diría el presentador.'}</p>` : ''}</fieldset>
     <fieldset ${cfg.jugadores === 1 ? 'hidden' : ''}><legend>Modo</legend>${seg('modo', [['equipos', 'Por equipos'], ['individual', 'Individual']], cfg.modo)}${cfg.modo === 'equipos' ? `<div style="margin-top:.8em">${seg('equipos', [2, 3, 4, 5, 6, 7, 8].filter(x => x <= cfg.jugadores).map(x => [x, x]), cfg.equipos)}</div><p class="nota">${cfg.equipos} equipos de ${Math.floor(cfg.jugadores / cfg.equipos)}${cfg.jugadores % cfg.equipos ? ' o ' + Math.ceil(cfg.jugadores / cfg.equipos) : ''}</p>` : ''}</fieldset>
-    <fieldset><legend>Rondas</legend><div class="seg">${sino('todos', 'Todos a una')}${sino('pulsador', 'Pulsador')}${sino('parejas', 'Parejas')}${sino('mayoria', 'La mayoría')}${sino('ataque', 'Ataque')}${sino('dibujo', 'Dibujo')}${sino('patata', 'Patata caliente')}${sino('retos', 'Retos')}${sino('final', 'Apuesta final')}${sino('musica', 'Musical')}${sino('ruleta', 'Ruleta')}${sino('presentador', 'Presentador')}</div>
+    <fieldset><legend>Rondas</legend><div class="seg">${sino('todos', 'Todos a una')}${sino('pulsador', 'Pulsador')}${sino('parejas', 'Parejas')}${sino('mayoria', 'La mayoría')}${sino('ataque', 'Ataque')}${sino('dibujo', 'Dibujo')}${sino('patata', 'Patata caliente')}${sino('ronca', 'Don Ronquido')}${sino('retos', 'Retos')}${sino('final', 'Apuesta final')}${sino('musica', 'Musical')}${sino('ruleta', 'Ruleta')}${sino('presentador', 'Presentador')}</div>
       ${r.musica ? `<p class="nota">${J.canciones.length < 4 ? `Para la ronda musical añade al menos 4 canciones de este ${aparato}.${J.canciones.length ? ' Llevas ' + J.canciones.length + '.' : ''}` : J.canciones.length + ` canciones guardadas en este ${aparato}.`} <button id="can" class="claro" style="padding:.3em .8em">${J.canciones.length ? 'Ver canciones' : 'Elegir canciones'}</button></p>` : ''}</fieldset>
     <fieldset><legend>Duración</legend>${seg('duracion', [['corta', 'Corta'], ['normal', 'Normal'], ['larga', 'Larga']], cfg.duracion)}<p class="nota">Unos ${minutos()} minutos, ${DURACION[cfg.duracion]} preguntas por ronda</p>
       <div style="margin-top:.8em">${seg('voz', [[true, 'Con voz'], [false, 'Sin voz']], cfg.voz)}</div></fieldset></div>
@@ -249,6 +251,12 @@ const P = {
   solucion(d) { m.innerHTML = `<div class="enun">${esc(d.texto)}</div>${opsHtml(d, i => buena(d, i) ? 'si' : 'no')}<p class="pie">${d.pulsador ? `<b>${esc(d.pulsador)}</b>` : d.podio.length ? d.podio.map((x, i) => `<b>${i + 1}.º</b> ${esc(x)}`).join(' &nbsp; ') : d.yo ? 'No me conocéis nada' : d.mayoria ? 'Nadie ha respondido' : 'Nadie ha acertado'}</p>`; },
   pulsa(d) { if (!nuevaEscena && document.querySelector('.lee')) return; m.innerHTML = `<div class="enun">${textoLee(d.texto)}</div>${d.ops ? opsHtml(d, i => d.malas.includes(i) ? 'no' : '', textoLee) : ''}<p class="linea" style="text-align:center">${d.it ? `¡Rebote por ${d.premio}! ¿Quién pulsa?` : '¿Quién pulsa primero?'}</p>`; },
   turno(d) { m.innerHTML = `<div class="enun"><span>${esc(d.texto)}</span></div><p class="linea" style="text-align:center">${leidoPct(d.pct)}</p>${opsHtml(d, i => d.malas.includes(i) ? 'no' : '')}<p class="linea" style="text-align:center">Responde ${chapa(d.quien, d.color)}</p>`; },
+  ronca(d) {
+    const l = jugadores(), cols = l.length > 24 ? 4 : l.length > 10 ? 3 : l.length > 5 ? 2 : 1, susto = T() - d.susto < 1500;
+    if (susto) setTimeout(() => { if (J.fase === 'ronca' && J.d === d && T() - d.susto >= 1500) pintar(); }, 1600);
+    m.innerHTML = `<div class="cuarto"><div>${donRonquido(susto)}<p class="linea">${d.aviso ? `Se ha despertado con <b class="num">${d.aviso}</b> de ruido` : 'Aguanta entre 10 y 22 de ruido'}</p><p class="sub">✓ a salvo &nbsp; ✕ pillado</p></div><div class="ladrones" style="grid-template-columns:repeat(${cols},minmax(0,1fr))">${l.map(p => { const s = p.saco || sacoNuevo(); return `<div class="${s.est}" style="--c:${ent(p).color}"><span>${esc(p.nombre)}</span><b>${s.est === 'pillado' ? '✕' : s.est === 'fuera' ? '✓' : s.obj.length || ''}</b></div>`; }).join('')}</div></div>`;
+  },
+  roncaRes(d) { centro(`<div class="monstruo">${donRonquido(true)}</div><h2>Se despertaba con ${d.aguante} de ruido</h2>${d.orden.slice(0, 3).map((p, i) => `<p class="linea">${i + 1}. ${chapa(p.nombre, ent(p).color)} +${p.gana}</p>`).join('') || '<p class="sub">Nadie se ha llevado nada</p>'}${d.pillados.length ? `<p class="sub">${d.pillados.length === 1 ? 'Pillado' : 'Pillados'}: ${d.pillados.slice(0, 4).map(p => esc(p.nombre)).join(', ')}${d.pillados.length > 4 ? ` y ${d.pillados.length - 4} más` : ''}</p>` : ''}`); },
   patata() {
     const l = J.patatas;
     m.innerHTML = `<div class="patatas ${l.length === 1 ? 'una' : ''}">${l.map(x => `<div class="${x.pum ? 'pum' : ''}">${x.pum ? reventon : globo(x.ini - J.ini, x.fin - x.ini)}<p class="linea">${chapa(x.p.nombre, ent(x.p).color)}</p>${l.length < 3 && !x.pum ? `<p>${esc(x.q.texto)}</p>` : ''}</div>`).join('')}</div>`;

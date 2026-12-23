@@ -92,7 +92,7 @@ const leidoPct = p => p < 100 ? `<span class="pct">Pregunta al ${p} %</span>` : 
 /* --- sonido y voz, en la tele y en los móviles con el altavoz encendido --- */
 let ac;
 const nota = (f, t, d, tipo = 'square', v = .12) => { const o = ac.createOscillator(), g = ac.createGain(), s = ac.currentTime + t; o.type = tipo; o.frequency.value = f; g.gain.setValueAtTime(v, s); g.gain.exponentialRampToValueAtTime(.001, s + d); o.connect(g).connect(ac.destination); o.start(s); o.stop(s + d); };
-const SON = { entra: [[660, 0, .1], [880, .08, .12]], ronda: [[392, 0, .15], [523, .13, .15], [659, .26, .15], [784, .39, .4]], bien: [[523, 0, .12], [659, .1, .12], [1047, .2, .35]], mal: [[196, 0, .25], [147, .2, .5]], pulsador: [[220, 0, .4], [233, 0, .4]], ataque: [[880, 0, .1], [440, .1, .1], [880, .2, .1], [440, .3, .3]], verde: [[988, 0, .3]], tic: [[1200, 0, .03]], pasa: [[520, 0, .06], [780, .06, .08]], pum: [[110, 0, .5], [70, .05, .7], [55, .1, .9]], final: [[523, 0, .2], [523, .2, .1], [523, .3, .1], [698, .4, .3], [880, .7, .3], [1047, 1, .8]] };
+const SON = { entra: [[660, 0, .1], [880, .08, .12]], ronda: [[392, 0, .15], [523, .13, .15], [659, .26, .15], [784, .39, .4]], bien: [[523, 0, .12], [659, .1, .12], [1047, .2, .35]], mal: [[196, 0, .25], [147, .2, .5]], pulsador: [[220, 0, .4], [233, 0, .4]], ataque: [[880, 0, .1], [440, .1, .1], [880, .2, .1], [440, .3, .3]], verde: [[988, 0, .3]], tic: [[1200, 0, .03]], pasa: [[520, 0, .06], [780, .06, .08]], gruñe: [[92, 0, .5], [70, .12, .6], [84, .3, .5]], pum: [[110, 0, .5], [70, .05, .7], [55, .1, .9]], final: [[523, 0, .2], [523, .2, .1], [523, .3, .1], [698, .4, .3], [880, .7, .3], [1047, 1, .8]] };
 let finEfecto = 0;                          // cuándo acaba el último efecto, para no hablar encima
 function sonar(n) {
   if (!ac || !SON[n]) return; SON[n].forEach(a => nota(...a));
@@ -129,3 +129,24 @@ async function decir(t, antes = () => 0, desde = 0) {      // desde: por dónde 
   const h = nac.find(x => HOMBRE.test(x.name)) || es.find(x => HOMBRE.test(x.name)), v = h || nac[0] || es[0];
   u.onend = u.onerror = fin; u.lang = v?.lang || 'es-ES'; if (v) u.voice = v; u.rate = 1.05; u.pitch = h ? 1 : .6; speechSynthesis.speak(u);
 }
+
+/* --- Don Ronquido --- */
+// [dibujo, nombre, puntos, ruido]. Los que no dan puntos son especiales.
+const OBJETOS = [['🥄', 'Una cuchara', 20, 1], ['🧦', 'Un calcetín', 10, 1], ['📕', 'Un libro', 30, 1], ['👓', 'Unas gafas', 30, 2], ['🔑', 'Un manojo de llaves', 40, 2], ['👞', 'Un zapato', 30, 2], ['🏺', 'Un jarrón', 50, 3], ['🎸', 'Una guitarra', 60, 3], ['👑', 'Una corona', 70, 3], ['🔔', 'Una campana', 60, 4], ['⏰', 'Un despertador', 70, 4], ['🎺', 'Una trompeta', 80, 4], ['🥁', 'Un tambor', 90, 5], ['🐔', 'Una gallina', 100, 6],
+  ['👟', 'Zapatillas: 3 menos de ruido', 0, -3], ['🧸', 'Peluche: te salva una vez', 0, 0], ['🔍', 'Lupa: ves cuánto aguanta', 0, 0], ['💤', 'El peluche lo ha vuelto a dormir', 0, 0]];
+const ZAPATILLAS = 14, PELUCHE = 15, LUPA = 16, NANA = 17;
+const donRonquido = (despierto = false) => {
+  const ojo = (x, y, r) => despierto ? `<circle cx="${x}" cy="${y}" r="${r}" fill="#fff"/><circle cx="${x + (260 - x) * .12}" cy="${y + 4}" r="${r * .36}" fill="#17130F"/>` : `<path d="M${x - r} ${y}C${x - r * .5} ${y + r * .8} ${x + r * .5} ${y + r * .8} ${x + r} ${y}" fill="none"/>`;
+  const cuerpo = 'M70 368C62 262 96 208 150 176C164 116 210 96 260 96C310 96 356 116 370 176C424 208 458 262 450 368Z';
+  return `<svg class="ronquido${despierto ? ' despierto' : ''}" viewBox="0 0 520 400" role="img" aria-label="${despierto ? 'Don Ronquido, despierto y enfadado' : 'Don Ronquido, dormido'}">
+<defs><clipPath id="pijama"><path d="${cuerpo}"/></clipPath></defs>
+<g stroke="#17130F" stroke-width="8" stroke-linejoin="round" stroke-linecap="round">
+<g class="panza"><path d="M206 106C196 66 170 52 142 56M314 106C324 66 350 52 378 56" fill="none"/><circle cx="136" cy="58" r="15" fill="#1F5FD6"/><circle cx="384" cy="58" r="15" fill="#1F5FD6"/>
+<path d="${cuerpo}" fill="#FF7A66"/>
+<g clip-path="url(#pijama)" stroke="none"><path d="M40 286C160 262 360 262 480 286V380H40Z" fill="#FFF8E1"/>${[104, 164, 224, 284, 344, 404].map(x => `<path d="M${x} 260H${x + 26}V380H${x}Z" fill="#1F5FD6"/>`).join('')}</g>
+<path d="M76 281C170 262 350 262 444 281" fill="none"/><path d="${cuerpo}" fill="none"/><circle cx="260" cy="300" r="9" fill="#FFC914" stroke-width="5"/><circle cx="260" cy="340" r="9" fill="#FFC914" stroke-width="5"/></g>
+<g class="cara">${ojo(192, 178, 24)}${ojo(260, 146, 26)}${ojo(328, 178, 24)}
+${despierto ? '<path d="M196 226C230 212 290 212 324 226C320 262 200 262 196 226Z" fill="#7B1E2B"/><path d="M226 217V232H246V215M274 215V232H294V217" fill="#fff"/>' : '<ellipse cx="260" cy="232" rx="20" ry="13" fill="#7B1E2B"/><circle class="pompa" cx="302" cy="222" r="24" fill="#BFE6FF" fill-opacity=".85" stroke-width="5"/>'}</g>
+<path d="M24 372H496" fill="none"/></g>
+${despierto ? '' : '<g class="zetas" fill="#17130F" font-family="Titulo,Impact,sans-serif"><text x="404" y="150" font-size="40">Z</text><text x="436" y="112" font-size="54">Z</text><text x="484" y="128" font-size="34">Z</text></g>'}</svg>`;
+};

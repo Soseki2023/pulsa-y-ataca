@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#FFC914"><title>Pulsa y Ataca</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='14' fill='%23E4312B' stroke='%2317130F' stroke-width='3'/></svg>">
-<link rel="stylesheet" href="estilo.css?v=19">
+<link rel="stylesheet" href="estilo.css?v=20">
 <style>
 body{overscroll-behavior:none}
 #app{min-height:100dvh;display:flex;flex-direction:column;padding:max(14px,env(safe-area-inset-top)) 16px max(16px,env(safe-area-inset-bottom));max-width:560px;margin:auto}
@@ -87,10 +87,14 @@ body.quema{background:#FF8A1F}
 .escena{gap:16px}.escena .habla{display:contents}.escena .pres{flex:1 1 0;height:0;min-height:110px;max-height:none;order:3;margin-top:8px}
 .resumen{order:4;flex:none;font-size:15px;line-height:1.25;background:var(--papel);border-radius:14px;padding:10px 13px}.resumen div{grid-template-columns:6.6em 1fr}
 @media(max-height:680px){.escena{gap:10px}.escena .globito{min-height:96px;font-size:17px;padding:10px 14px}.resumen{font-size:14px;padding:8px 11px}}
+.ronda-r{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center}.ronda-r .ronquido{flex:0 1 210px;min-height:80px;width:auto}.saco{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;min-height:44px;font-size:30px;line-height:1.3}.saco small{font-size:15px;align-self:center}.ult{font-size:19px;font-weight:750}
+.medidor{position:relative;width:100%;height:24px;border:4px solid var(--tinta);border-radius:99px;background:var(--papel);overflow:hidden}.medidor i{position:absolute;top:0;bottom:0}.medidor .riesgo{right:0;background:repeating-linear-gradient(135deg,#F6B3AE 0 8px,#FFDCD9 8px 16px)}.medidor .va{left:0;background:var(--tinta)}.medidor .marca{width:6px;margin-left:-3px;background:var(--rojo)}
+.dato{display:flex;justify-content:space-between;width:100%;font-size:16px}.otros{display:flex;flex-wrap:wrap;justify-content:center;gap:5px;font-size:14px;max-height:84px;overflow:auto}.otros span{background:var(--papel);border-radius:99px;padding:2px 10px}.otros .pillado{background:var(--tinta);color:var(--sol)}.otros .fuera{background:var(--verde);color:#fff}
+.dos{display:grid;grid-template-columns:1fr 1fr;gap:12px;flex:none;margin-top:12px}.dos .btn{min-height:92px;margin:0;padding:8px;font-size:21px}.dos .sale{background:var(--verde);color:#fff}.dos .btn:disabled{opacity:.4}
 </style></head><body>
 <div id="app"><header id="cab" hidden></header><div id="barra" hidden><i></i></div><div id="ronda" hidden></div><main id="m"></main></div>
 <div id="aviso" role="status" hidden></div>
-<script src="lib/mqtt.min.js"></script><script src="lib/peerjs.min.js"></script><script src="red.js?v=19"></script><script src="comun.js?v=19"></script>
+<script src="lib/mqtt.min.js"></script><script src="lib/peerjs.min.js"></script><script src="red.js?v=20"></script><script src="comun.js?v=20"></script>
 <script>
 const $ = id => document.getElementById(id), m = $('m');
 const guarda = (k, v) => { try { v === undefined ? 0 : localStorage.setItem(k, v); return localStorage.getItem(k); } catch { return v ?? null; } };
@@ -179,6 +183,7 @@ function trazos(n) {
   if (n.i !== trazosVistos) return manda({ t: 'lienzo' });      // se perdió algo: lo pide entero
   n.v.forEach(x => lienzo.aplica(x)); trazosVistos += n.v.length;
 }
+let antesR = '', cuantosR = 0;            // Don Ronquido: para vibrar solo cuando cambia algo
 /* --- altavoz de este móvil: apagado hasta que lo enciendas --- */
 let altavoz = false, vocesListas = null;
 const carga = f => new Promise((si, no) => { const s = document.createElement('script'); s.src = f + '?v=' + VERSION; s.onload = si; s.onerror = no; document.head.append(s); });
@@ -296,6 +301,22 @@ function pinta(n, nueva) {
       if (lienzo && m.querySelector('.marco')) m.querySelector('.marco').append(lienzo.canvas);
       if (nueva && n.gana) vibra([40, 40, 40]);
     },
+    ronca() {
+      const hechos = n.obj.length, ult = OBJETOS[n.obj.at(-1)], pct = x => Math.min(100, 100 * x / n.max);
+      const cosas = `<div class="saco" aria-label="Tu saco">${n.obj.map(i => `<span title="${OBJETOS[i][1]}">${OBJETOS[i][0]}</span>`).join('') || '<small>Tu saco está vacío</small>'}</div>`;
+      const otros = n.gente?.length ? `<p class="otros">${n.gente.map(([q, c, s]) => `<span class="${s}">${esc(q)}${s === 'pillado' ? ' ¡pillado!' : s === 'fuera' ? ' a salvo' : c ? ' ' + c : ''}</span>`).join('')}</p>` : '';
+      m.className = '';
+      if (n.est !== 'dentro') { m.innerHTML = `<div class="ronda-r">${donRonquido(n.est === 'pillado')}${n.est === 'pillado' ? `<h1>¡Se ha despertado!</h1><p>Hiciste ${n.ruido} de ruido y has perdido el saco.</p>` : `<h1>¡A salvo!</h1><p class="num grande">${n.pts}</p><p>puntos en el saco</p>`}${cosas}${otros}</div>`; if (antesR !== n.est) vibra(n.est === 'pillado' ? 600 : [40, 40, 40]); antesR = n.est; return; }
+      antesR = 'dentro'; const c = !hechos ? '' : ult[2] ? `${ult[1]}: +${ult[2]}, ruido ${ult[3]}` : ult[1];
+      m.innerHTML = `<div class="ronda-r">${donRonquido()}<p class="ult" role="status">${esc(c || '¡Chist! Coge algo sin despertarlo.')}</p>${cosas}
+        <div class="medidor" role="img" aria-label="Ruido ${n.ruido}. Se despierta entre ${n.min} y ${n.max}"><i class="riesgo" style="left:${pct(n.min)}%"></i><i class="va" style="width:${pct(n.ruido)}%"></i>${n.sabe ? `<i class="marca" style="left:${pct(n.sabe)}%"></i>` : ''}</div>
+        <p class="dato"><span>Ruido: <b>${n.ruido}</b>${n.escudo ? ' 🧸' : ''}</span><span>${n.sabe ? `Se despierta con ${n.sabe}` : n.aviso ? `Con ${n.aviso} se despierta` : `Aguanta entre ${n.min} y ${n.max}`}</span></p>${otros}</div>
+        <div class="dos"><button class="btn" id="coge">Coger otra</button><button class="btn sale" id="sale" ${hechos ? '' : 'disabled'}>Salir${n.pts ? ` con ${n.pts}` : ''}</button></div>`;
+      if (n.obj.length && n.obj.length !== cuantosR) vibra(ult[3] > 3 ? 120 : 30); cuantosR = hechos;
+      let ya = false; const va = v => () => { if (ya || e.pausa) return; ya = true; manda({ t: 'ronca', v, n: hechos }); setTimeout(() => { ya = false; }, 1500); };
+      pulsar($('coge'), va('coge')); pulsar($('sale'), va('sale'));
+    },
+    roncaRes() { centro(`<h2>Se despertaba con ${n.aguante} de ruido</h2>${n.gana ? `<p class="num grande">+${n.gana}</p>` : `<h1>${n.est === 'pillado' ? 'Saco perdido' : 'Saco vacío'}</h1>`}<p>${n.est === 'pillado' ? `Llegaste a ${n.ruido}.` : n.gana ? (n.ruido + 3 >= n.aguante ? `Saliste con ${n.ruido}. ¡Por los pelos!` : `Saliste con ${n.ruido}. Había margen.`) : 'La próxima, coge algo.'}</p>${n.solo ? '' : podio(n.mejores)}`); },
     patata() {
       if (n.pum) { centro(`${reventon}<p>${n.solo ? 'Se acabó el tiempo.' : 'Te ha explotado el globo.'}</p>`); if (nueva) vibra(600); return; }
       if (n.nq == null) return centro(`<h2>No tienes el globo</h2><p>Atento, que puede llegarte.${n.pases ? ` Llevas ${n.pases} ${n.pases === 1 ? 'pase' : 'pases'}.` : ''}</p>${n.tienen?.length ? `<div class="globos">${n.tienen.map(([q, i, d]) => `<div>${globo(i, d)}<b>${esc(q)}</b></div>`).join('')}</div>` : ''}`);

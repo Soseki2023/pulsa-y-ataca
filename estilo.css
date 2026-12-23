@@ -45,3 +45,7 @@ a{color:inherit}
 .rie .pres{animation:risa .34s ease-in-out infinite alternate}.rie .globito{animation:tiembla .17s linear 8 alternate}
 @keyframes risa{from{transform:rotate(-2.5deg) translateY(0)}to{transform:rotate(2.5deg) translateY(-2.5%)}}@keyframes tiembla{from{transform:rotate(-.6deg)}to{transform:rotate(.6deg)}}
 @media (prefers-reduced-motion:reduce){.rie .pres,.rie .globito{animation:none}}
+.ronquido{display:block;overflow:visible;max-width:100%}
+.panza{transform-origin:260px 368px;animation:ronca 2.6s ease-in-out infinite alternate}.pompa{transform-box:fill-box;transform-origin:0 50%;animation:pompa 2.6s ease-in-out infinite alternate}.zetas text{animation:zeta 2.6s ease-in-out infinite}.zetas text:nth-child(2){animation-delay:.4s}.zetas text:nth-child(3){animation-delay:.8s}
+.despierto{animation:tiembla .12s linear infinite alternate}.despierto .panza{animation:none}
+@keyframes ronca{to{transform:scale(1.02,1.05)}}@keyframes pompa{from{transform:scale(.45)}to{transform:scale(1.15)}}@keyframes zeta{0%{opacity:0;transform:translateY(12px)}50%{opacity:1}100%{opacity:0;transform:translateY(-16px)}}

@@ -4,7 +4,7 @@ const COLORES = [
   ['Rosas', '#D6247F'], ['Naranjas', '#C65100'], ['Turquesas', '#0B7F8C'], ['Negros', '#17130F']
 ];
 const DURACION = { corta: 5, normal: 8, larga: 12 };   // preguntas por ronda
-const TIEMPO = { tema: 4500, pregunta: 15000, solucion: 5500, pulsa: 20000, elegir: 7000, ataque: 14000, intro: 7000, marcador: 7000, apuesta: 14000, toques: 8000, crono: 13000, ruleta: 10000, giro: 5500, giroRes: 5000, patataRes: 7500, parejas: 60000, dibElige: 10000, dibujo: 60000, dibRes: 8000 };
+const TIEMPO = { tema: 4500, pregunta: 15000, solucion: 5500, pulsa: 20000, elegir: 7000, ataque: 14000, intro: 7000, marcador: 7000, apuesta: 14000, toques: 8000, crono: 13000, ruleta: 10000, giro: 5500, giroRes: 5000, patataRes: 7500, ronca: 25000, roncaRes: 7500, parejas: 60000, dibElige: 10000, dibujo: 60000, dibRes: 8000 };
 // Dibujan todos, uno detrás de otro. Cuantos más sois, más corto es cada turno.
 const turnoDibujo = n => ({ elige: n > 8 ? 7000 : 10000, dibuja: Math.max(25000, Math.min(60000, 68000 - 2000 * n)), final: n > 8 ? 5000 : 8000 });
 const PAREJAS = { corta: 1, normal: 2, larga: 3 };
@@ -13,7 +13,7 @@ const PATATAS = { corta: 2, normal: 3, larga: 4 };      // tandas de patata cali
 const ROBO = 150, ESPERA_HIELO = 5000, CRONO = [7, 30];   // el reloj a ciegas pide un tiempo al azar entre estos segundos
 
 const cfg = { jugadores: 28, modo: 'equipos', equipos: 4, duracion: 'normal', voz: true,
-  rondas: { todos: true, pulsador: true, parejas: true, mayoria: true, musica: true, ataque: true, dibujo: true, patata: true, presentador: true, retos: true, final: true, ruleta: true } };
+  rondas: { todos: true, pulsador: true, parejas: true, mayoria: true, musica: true, ataque: true, dibujo: true, patata: true, ronca: true, presentador: true, retos: true, final: true, ruleta: true } };
 const VEL = Number(new URLSearchParams(location.search).get('vel')) || 1; // solo para pruebas
 
 const J = { fase: 'config', d: {}, fin: 0, dur: 0, ronda: null, equipos: [], jug: new Map(), banco: [], todas: [], opiniones: [], palabras: [], usadas: new Set(), canciones: [], enJuego: false };
@@ -163,6 +163,7 @@ function recibir(m) {
     if (d2 === 0 || (d2 === 1 && largo >= 5)) { p.r = { v: 0, rt }; p.casi = false; ganchos.sonido('entra'); }
     else { p.casi = d2 <= 2 && largo >= 4; p.ult = txt; p.fallos++; J.dib.intentos.push({ p, txt }); J.dib.intentos = J.dib.intentos.slice(-7); }
   }
+  else if (m.t === 'ronca' && J.fase === 'ronca') { if (!robar(p, m)) return; }
   else if (m.t === 'patata' && J.fase === 'patata') {
     const x = J.patatas.find(x => x.p === p && !x.pum);
     if (!x || m.nq !== x.nq || T() < x.castigo - 300 || x.q.ops[m.v] === undefined) return;
@@ -200,6 +201,8 @@ function vista(p) {
     Object.assign(v, { n: d.n, pases: p.pases, pum: p.pum, nq: x ? x.nq : null });
     if (x) Object.assign(v, { texto: x.q.texto, ops: x.q.ops, fallo: x.fallo, globo: [(x.ini - J.ini) / VEL, (x.fin - x.ini) / VEL] });
   }
+  if (f === 'ronca') { const s = p.saco ||= sacoNuevo(); Object.assign(v, { n: d.n, est: s.est, pts: s.pts, ruido: s.ruido, obj: s.obj, escudo: s.escudo, sabe: s.lupa ? d.aguante : null, aviso: d.aviso, min: AGUANTE[0], max: AGUANTE[1] }); }
+  if (f === 'roncaRes') Object.assign(v, { n: d.n, est: p.saco?.est, aguante: d.aguante, ruido: p.saco?.ruido || 0, gana: p.gana || 0 });
   if (f === 'parejas') Object.assign(v, { n: d.n, cartas: p.cartas, pares: d.pares });
   if (f === 'dibElige') Object.assign(v, { n: d.n, quien: d.quien, mio: J.dib.p === p, palabras: J.dib.p === p ? d.palabras.map(x => x[0]) : null });
   if (f === 'dibujo') {
@@ -229,6 +232,8 @@ function vistaSinTele(p) {
   if (f === 'dibRes') v.podio = d.podio;
   if (f === 'solucion') Object.assign(v, { podio: d.podio, votos: d.mayoria && !d.yo ? d.ops.map((o, i) => [o, d.cuenta[i]]) : null });
   if (f === 'patata' && !J.patatas.some(x => x.p === p && !x.pum)) v.tienen = J.patatas.filter(x => !x.pum).map(x => [x.p.nombre, (x.ini - J.ini) / VEL, (x.fin - x.ini) / VEL]);
+  if (f === 'ronca') v.gente = jugadores().filter(q => q !== p).map(q => [q.nombre, q.saco?.obj.length || 0, q.saco?.est || 'dentro']);
+  if (f === 'roncaRes') v.mejores = d.orden.slice(0, 3).map(q => [q.nombre, q.gana + ' puntos']);
   if (f === 'patataRes') v.quemados = d.quemados.map(x => x.nombre);
   if (f === 'ataqueRes') v.lineas = d.lineas.map(l => `${l.de} ${l.arma === 'robar' ? `roba ${l.n} puntos a ${l.a}` : l.arma === 'congelar' ? `congela a ${l.a}` : l.arma === 'helado' ? 'está congelado y no puede robar' : 'dobla su próxima pregunta'}`);
   if (f === 'retoRes') v.mejores = d.orden.slice(0, 3).map(q => [q.nombre, valorReto(d.tipo, q.v, q)]);
@@ -587,6 +592,43 @@ async function rondaPatata(tandas) {
     fase('patataRes', { n: t, total: tandas, quemados, top }, TIEMPO.patataRes); await espera(TIEMPO.patataRes); await acabarVoz();
   }
 }
+/* --- Don Ronquido: coger objetos junto a un monstruo dormido sin hacer demasiado ruido ---
+   El aguante es secreto y el mismo para todos. Cada jugador roba a su ritmo y decide cuándo salir. */
+const RONQUIDOS = { corta: 2, normal: 3, larga: 4 };      // noches
+const AGUANTE = [10, 22], SACO = 8, SACO_LLENO = 100;
+const sacoNuevo = () => ({ est: 'dentro', pts: 0, ruido: 0, obj: [], escudo: false, lupa: false });
+function robar(p, m) {                       // devuelve si ha cambiado algo
+  const s = p.saco ||= sacoNuevo(), d = J.d;
+  if (s.est !== 'dentro' || m.n !== s.obj.length) return false;      // m.n evita que un toque repetido cuente dos veces
+  if (m.v === 'sale') { if (!s.obj.length) return false; s.est = 'fuera'; return true; }
+  if (m.v !== 'coge') return false;
+  const raros = [ZAPATILLAS, !s.escudo && PELUCHE, !s.lupa && LUPA].filter(x => x !== false), normales = OBJETOS.map((_, i) => i).filter(i => OBJETOS[i][2] && !s.obj.includes(i));
+  const i = s.obj.length && Math.random() < .16 ? barajar(raros)[0] : barajar(normales)[0], [, , pts, ruido] = OBJETOS[i];
+  s.obj.push(i); s.pts += pts; s.ruido = Math.max(0, s.ruido + ruido);
+  if (i === PELUCHE) s.escudo = true; if (i === LUPA) s.lupa = true;
+  if (s.ruido >= d.aguante) {
+    if (s.escudo) { s.escudo = false; s.ruido = Math.max(0, d.aguante - 4); s.obj.push(NANA); }      // el peluche lo vuelve a dormir una vez
+    else { s.est = 'pillado'; d.aviso = Math.min(d.aviso || 99, s.ruido); d.susto = T(); d.quien = p.nombre; ganchos.sonido('gruñe'); return true; }
+  }
+  if (s.obj.filter(x => x !== NANA).length >= SACO) { s.pts += SACO_LLENO; s.est = 'fuera'; s.lleno = true; }
+  return true;
+}
+async function rondaRonca(noches) {
+  for (let n = 1; n <= noches; n++) {
+    if (!await hayGente(1)) break;
+    jugadores().forEach(p => { p.saco = sacoNuevo(); p.gana = 0; });
+    const aguante = AGUANTE[0] + Math.floor(Math.random() * (AGUANTE[1] - AGUANTE[0] + 1));
+    ganchos.voz(n === 1 ? '¡Chist! Está dormido.' : n === noches ? 'Última noche. Se ha vuelto a dormir.' : 'Se ha vuelto a dormir. Otra vez.');
+    fase('ronca', { n, total: noches, aguante, aviso: 0, susto: -1e9 }, TIEMPO.ronca);
+    await espera(TIEMPO.ronca, () => activos().length && activos().every(p => p.saco && p.saco.est !== 'dentro'));
+    jugadores().forEach(p => { const s = p.saco ||= sacoNuevo(); if (s.est === 'dentro') s.est = 'fuera'; });      // si se acaba el tiempo, sales con lo que lleves
+    await espera(1100); await acabarVoz(2500);
+    repartir(new Map(jugadores().filter(p => p.saco.est === 'fuera' && p.saco.pts).map(p => [p, p.saco.pts])));
+    const orden = jugadores().filter(p => p.gana).sort((a, b) => b.gana - a.gana), pillados = jugadores().filter(p => p.saco.est === 'pillado');
+    ganchos.sonido(orden.length ? 'bien' : 'mal'); ganchos.voz(ronquidoDice(aguante));
+    fase('roncaRes', { n, total: noches, aguante, orden, pillados }, TIEMPO.roncaRes); await espera(TIEMPO.roncaRes); await acabarVoz();
+  }
+}
 async function rondaAtaque(lista) {
   for (const [i, q] of lista.entries()) {
     const n = i + 1, total = lista.length, ultima = n === total;
@@ -791,7 +833,7 @@ async function rondaFinal() {
 }
 
 /* --- partida guardada: al empezar cada ronda, por si la página se recarga --- */
-const ORDEN = ['todos', 'pulsador', 'parejas', 'mayoria', 'musica', 'ataque', 'dibujo', 'patata', 'retos', 'final'];
+const ORDEN = ['todos', 'pulsador', 'parejas', 'mayoria', 'musica', 'ronca', 'ataque', 'dibujo', 'patata', 'retos', 'final'];
 const CAJON = () => J.sinTele ? 'pya_partida_movil' : 'pya_partida_tele';
 const DATOS = ['id', 'nombre', 'eq', 'pts', 'aciertos', 'tirado', 'congelado', 'doble'];
 const copia = x => Object.fromEntries(DATOS.map(k => [k, x[k]]));
@@ -833,6 +875,7 @@ async function jugar() {
       r.parejas && { id: 'parejas', f: async () => { await intro('parejas'); await rondaParejas(PAREJAS[cfg.duracion]); } },
       r.mayoria && J.opiniones.length && { id: 'mayoria', test: true, f: async () => { await intro(pocos() ? 'opino' : 'mayoria'); await rondaMayoria(Math.ceil(n * .7)); } },
       r.musica && J.canciones.length >= 4 && { id: 'musica', test: true, f: async () => { await intro('musica'); await rondaTest(preguntasMusica(n)); } },
+      r.ronca && { id: 'ronca', f: async () => { await intro('ronca'); await rondaRonca(RONQUIDOS[cfg.duracion]); } },
       r.ataque && { id: 'ataque', test: true, f: async () => { const duelo = entidades().length < 2; await intro(duelo ? 'duelo' : 'ataque'); await (duelo ? rondaDuelo : rondaAtaque)(sacar(n)); } },
       r.dibujo && J.palabras.length && { id: 'dibujo', f: async () => { const solo = activos().length < 2; await intro(solo ? 'garabatos' : 'dibujo'); await (solo ? rondaGarabatos : rondaDibujo)(); } },
       r.patata && { id: 'patata', f: async () => { await intro('patata'); await rondaPatata(PATATAS[cfg.duracion]); } },

@@ -66,6 +66,10 @@ La pausa sigue en la misma pregunta, con el mismo tiempo. Si se recarga la tele 
 
 Cada móvil tiene un botón de altavoz arriba a la derecha, apagado al entrar. Al encenderlo suenan en ese móvil la voz del presentador y los efectos. Las canciones de la ronda de música solo suenan en la tele o en el móvil que creó la partida: si jugáis a distancia, quita esa ronda.
 
+## Don Ronquido
+
+Cada jugador coge objetos junto a un monstruo dormido. Dan puntos y hacen ruido; si el ruido llega a su aguante secreto (de 10 a 22), se despierta y se pierde el saco. Los objetos están en `OBJETOS`, en `comun.js`.
+
 ## Jugar solo
 
 Con una persona salen todas las pruebas. La mayoría pasa a ser «¿Qué diría yo?», Al ataque es un duelo contra el presentador, y en el dibujo pinta él. Sus dibujos están en `garabatos.js`.

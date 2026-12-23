@@ -36,6 +36,10 @@ const REGLAS = {
   dibujo: { t: 'Pinta y adivina',
     g: ['Ahora toca dibujar. Uno dibuja con el dedo en su móvil, y los demás intentan adivinar qué es.', 'Vais por turnos, así que os tocará a todos.', 'Si te toca, elige una de las tres palabras y dibújala. No vale escribir letras ni números.', 'Los demás, escribid en el móvil lo que creáis que es. Podéis probar todas las veces que queráis.', 'Quien lo adivina gana puntos, y los más rápidos, más. Y quien dibuja gana más cuanta más gente lo acierte.'],
     c: [['Si dibujas', 'Elige palabra y píntala, sin letras'], ['Si adivinas', 'Escribe qué es, las veces que quieras'], ['Ganas', 'Hasta 200 puntos, dibujando o adivinando']] },
+  ronca: { t: 'Don Ronquido',
+    g: ['Os presento a Don Ronquido. Duerme como un tronco, y guarda en su cuarto un montón de cosas.', 'En el móvil tenéis dos botones: coger otra cosa, o salir con lo que llevéis.', 'Cada cosa da puntos, pero también hace ruido. Una cuchara, casi nada. Una gallina, ya os imagináis.', 'Si hacéis demasiado ruido, se despierta y perdéis todo el saco. Aguanta entre 10 y 22, pero nadie sabe cuánto exactamente.', 'Cada uno va por su cuenta. Si despierta a otro, a vosotros no os pasa nada, y además os da una pista.', 'Tenéis 25 segundos. Llenar el saco con 8 cosas da 100 puntos más.'],
+    s: ['Te presento a Don Ronquido. Duerme como un tronco, y guarda en su cuarto un montón de cosas.', 'En el móvil tienes dos botones: coger otra cosa, o salir con lo que lleves.', 'Cada cosa da puntos, pero también hace ruido. Una cuchara, casi nada. Una gallina, ya te imaginas.', 'Si haces demasiado ruido, se despierta y pierdes todo el saco. Aguanta entre 10 y 22, pero nadie sabe cuánto exactamente.', 'Tienes 25 segundos. Llenar el saco con 8 cosas da 100 puntos más.'],
+    c: [['Haz', 'Coge cosas y sal antes de que se despierte'], ['Ganas', 'Lo que lleves en el saco al salir'], ['Si se despierta', 'Pierdes todo el saco'], ['Aguanta', 'Entre 10 y 22 de ruido']] },
   duelo: { t: 'Duelo conmigo',                // Al ataque, sin rivales
     g: ['Ahora te enfrentas a mí. Yo empiezo con mil puntos.', 'Sale una pregunta. Si la aciertas, eliges un ataque.', 'Puedes robarme 150 puntos. Puedes congelarme, y así no podré robarte si fallas. O puedes hacer que tu próxima pregunta valga el doble.', 'Pero si fallas, ataco yo, y te quito 150.'],
     c: [['Si aciertas', 'Robas 150, me congelas o doblas la próxima'], ['Si fallas', 'El presentador te roba 150'], ['Congelar', 'Te protege en tu siguiente fallo']] },
@@ -158,6 +162,7 @@ const CHISTES = [
 const OBJETIVO = n => `¡${n} segundos!`;
 // Temas de las preguntas: cada uno es un archivo de la carpeta «preguntas». El remix los mezcla todos.
 const TEMAS = [['cultura', 'Cultura general', '#1F5FD6'], ['ciencias', 'Ciencias', '#118A4E'], ['historia', 'Historia', '#A8480A'], ['cine', 'Cine y tele de los 80 y 90', '#7A2BBF'], ['rosa', 'Salsa rosa', '#D6247F'], ['remix', 'Remix de todo', '#17130F']];
+const ronquidoDice = n => `Se despertaba con ${n} de ruido.`;
 const VOTAD = 'Votad el tema de las preguntas en vuestro móvil. Gana el más votado.';
 const INVITA = '¿Os atrevéis con mi concurso? Poned vuestro nombre y entrad, ¡que esto despega!';
 const COMPLETO = '¡Estamos todos! Empezamos en unos segundos.';

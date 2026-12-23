@@ -38,6 +38,21 @@ const ESCENA_CLIP = (() => {
 })();
 function clipHTML(c) {
   const [t, id, s] = (c || '').split(':');
-  if (t === 'yt' && /^[\w-]{11}$/.test(id)) return `<div class="clip video"><iframe src="https://www.youtube-nocookie.com/embed/${id}?autoplay=1&mute=1&playsinline=1&rel=0&start=${+s || 0}" title="Vídeo de la pregunta" allow="autoplay; encrypted-media" referrerpolicy="strict-origin-when-cross-origin"></iframe></div>`;
+  if (t === 'yt' && /^[\w-]{11}$/.test(id)) return `<div class="clip video"><iframe src="https://www.youtube-nocookie.com/embed/${id}?autoplay=1&mute=1&playsinline=1&rel=0&enablejsapi=1&origin=${encodeURIComponent(location.origin)}&start=${+s || 0}" data-yt="${id}" title="Vídeo de la pregunta" allow="autoplay; encrypted-media" referrerpolicy="strict-origin-when-cross-origin"></iframe></div>`;
   return t === 'gif' && ESCENA_CLIP[id] ? `<div class="clip gif" role="img" aria-label="Animación de la pregunta">${ESCENA_CLIP[id]}</div>` : '';
 }
+
+/* Si YouTube no deja ver un vídeo (sin conexión, retirado o bloqueado), en su lugar sale el título, para que la pregunta se pueda contestar igual. */
+const TITULOS_YT = { 'jNQXAC9IVRw': 'Me at the zoo, el primer vídeo de YouTube', 'dQw4w9WgXcQ': 'Never Gonna Give You Up, de Rick Astley', 'J---aiyznGQ': 'Keyboard Cat, el gato del teclado', 'jofNR_WkoCE': 'The Fox, de Ylvis', 'Ct6BUPvE2sM': 'Pen Pineapple Apple Pen, de Pikotaro', 'dTAAsCNK7RA': 'Here It Goes Again, de OK Go', 'M7FIvfx5J10': 'The Epic Split, de Van Damme', 'owGykVbfgUE': 'El anuncio de Old Spice', 'IJNR2EpS0jw': 'Dumb Ways to Die', '0Bmhjf0rKe8': 'Surprised Kitty, el gatito sorprendido', 'FzG4uDgje3M': 'Dame tu cosita', 'V0PisGe66mY': 'Aserejé, de Las Ketchup', 'zWaymcVmJ-A': 'Macarena, de Los del Río', 'XqZsoesa55w': 'Baby Shark', 'kJQP7kiw5Fk': 'Despacito, de Luis Fonsi', 'ZyhrYis509A': 'Barbie Girl, de Aqua', 'dMH0bHeiRNg': 'Evolution of Dance', 'EwTZ2xpQwpA': 'Chocolate Rain', 'OQSNhk5ICTI': 'Double Rainbow, el arcoíris doble', 'qybUFnY7Y8w': 'This Too Shall Pass, de OK Go', 'y6120QOlsfU': 'Sandstorm, de Darude', 'djV11Xbc914': 'Take On Me, de a-ha', '9bZkp7q19f0': 'Gangnam Style, de PSY' };
+const estadoYT = new Map();
+function fallaClip(f) { const c = f.closest('.clip'); if (!c) return; estadoYT.set(f.dataset.yt, 'no'); c.classList.add('sinvideo'); c.innerHTML = `<div class="cartel"><span>📺</span><b>${TITULOS_YT[f.dataset.yt] || 'Vídeo no disponible'}</b></div>`; }
+addEventListener('message', ev => {
+  if (!/^https:\/\/www\.youtube(-nocookie)?\.com$/.test(ev.origin)) return; const f = [...document.querySelectorAll('iframe[data-yt]')].find(x => x.contentWindow === ev.source); if (!f) return;
+  let d; try { d = JSON.parse(ev.data); } catch { return; } f.dataset.oye = 1;
+  if (d.event === 'onError') fallaClip(f); else if (d.info?.playerState === 1 || d.info?.currentTime > 0) { f.dataset.va = 1; estadoYT.set(f.dataset.yt, 'sí'); }
+});
+setInterval(() => document.querySelectorAll('iframe[data-yt]').forEach(f => {
+  f.dataset.vez = +(f.dataset.vez || 0) + 1; if (f.dataset.va) return;
+  if (!f.dataset.oye) f.contentWindow?.postMessage(JSON.stringify({ event: 'listening', id: 1, channel: 'widget' }), 'https://www.youtube-nocookie.com');
+  if (+f.dataset.vez > 16 && !f.dataset.oye) fallaClip(f);      // ocho segundos sin señal
+}), 500);

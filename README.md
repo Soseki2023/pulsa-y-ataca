@@ -17,7 +17,7 @@ Concurso de fiesta para 1 a 40 jugadores, con tele o sin ella. Cada móvil es un
 
 Ese móvil lleva el juego: si cambia de aplicación o se bloquea, la partida se pausa, y si recarga la página, se pierde. Solo él tiene los botones **Pausa** y **Terminar**.
 
-En solitario no hay Ataque, Dibujo ni La mayoría, la Patata es contrarreloj, cuenta la rapidez y se guarda tu récord. La mayoría necesita al menos 3 jugadores.
+En solitario salen todas las pruebas; en Ataque, Dibujo y La mayoría se juega con el presentador. La Patata es contrarreloj y se guarda tu récord.
 
 ## El enlace no cambia
 
@@ -123,3 +123,13 @@ MQTT.js, PeerJS y qrcode-generator, licencia MIT. Voz: Piper, modelo es_ES davef
 - `tema.css`: colores, botones, cortinilla y podio, para el móvil y la tele.
 - `espectaculo.js`: fondo de plató (`DECORADO` tiene los colores de cada prueba), confeti, monstruitos de los jugadores y clasificación animada.
 - «Efectos: altos o bajos» se elige en cada aparato. Si el aparato va justo, se bajan solos.
+
+## Modos
+
+En los ajustes, **Preguntas** permite elegir:
+
+- **Normal**: seis temas, que se votan en la sala.
+- **Peques**: 1.000 preguntas para niños de 7 a 10 años, con más tiempo para responder y un presentador más amable.
+- **Canalla +18**: 2.000 preguntas para adultos, con palabrotas y humor negro. En «Todos a una» y «Ataque» salen vídeos y animaciones.
+
+Las preguntas están en `preguntas/peques.csv` y `preguntas/canalla.csv`; lo que dice el presentador, en `modos.js`. En la columna `Clip`, `yt:CÓDIGO:segundo` inserta un vídeo de YouTube y `gif:nombre` una animación de `clips.js`.

@@ -201,7 +201,7 @@ function vista(p) {
     Object.assign(v, { n: d.n, pases: p.pases, pum: p.pum, nq: x ? x.nq : null });
     if (x) Object.assign(v, { texto: x.q.texto, ops: x.q.ops, fallo: x.fallo, globo: [(x.ini - J.ini) / VEL, (x.fin - x.ini) / VEL] });
   }
-  if (f === 'ronca') { const s = p.saco ||= sacoNuevo(); Object.assign(v, { n: d.n, est: s.est, pts: s.pts, ruido: s.ruido, obj: s.obj, escudo: s.escudo, sabe: s.lupa ? d.aguante : null, aviso: d.aviso, min: AGUANTE[0], max: AGUANTE[1] }); }
+  if (f === 'ronca') { const s = p.saco ||= sacoNuevo(); Object.assign(v, { n: d.n, est: s.est, pts: s.pts, ruido: s.ruido, obj: s.obj, escudo: s.escudo, sabe: s.lupa ? d.aguante : null, min: AGUANTE[0], max: AGUANTE[1] }); }
   if (f === 'roncaRes') Object.assign(v, { n: d.n, est: p.saco?.est, aguante: d.aguante, ruido: p.saco?.ruido || 0, gana: p.gana || 0 });
   if (f === 'parejas') Object.assign(v, { n: d.n, cartas: p.cartas, pares: d.pares });
   if (f === 'dibElige') Object.assign(v, { n: d.n, quien: d.quien, mio: J.dib.p === p, palabras: J.dib.p === p ? d.palabras.map(x => x[0]) : null });
@@ -608,7 +608,7 @@ function robar(p, m) {                       // devuelve si ha cambiado algo
   if (i === PELUCHE) s.escudo = true; if (i === LUPA) s.lupa = true;
   if (s.ruido >= d.aguante) {
     if (s.escudo) { s.escudo = false; s.ruido = Math.max(0, d.aguante - 4); s.obj.push(NANA); }      // el peluche lo vuelve a dormir una vez
-    else { s.est = 'pillado'; d.aviso = Math.min(d.aviso || 99, s.ruido); d.susto = T(); d.quien = p.nombre; ganchos.sonido('gruñe'); return true; }
+    else { s.est = 'pillado'; d.susto = T(); d.quien = p.nombre; ganchos.sonido('gruñe'); return true; }
   }
   if (s.obj.filter(x => x !== NANA).length >= SACO) { s.pts += SACO_LLENO; s.est = 'fuera'; s.lleno = true; }
   return true;
@@ -619,7 +619,7 @@ async function rondaRonca(noches) {
     jugadores().forEach(p => { p.saco = sacoNuevo(); p.gana = 0; });
     const aguante = AGUANTE[0] + Math.floor(Math.random() * (AGUANTE[1] - AGUANTE[0] + 1));
     ganchos.voz(n === 1 ? '¡Chist! Está dormido.' : n === noches ? 'Última noche. Se ha vuelto a dormir.' : 'Se ha vuelto a dormir. Otra vez.');
-    fase('ronca', { n, total: noches, aguante, aviso: 0, susto: -1e9 }, TIEMPO.ronca);
+    fase('ronca', { n, total: noches, aguante, susto: -1e9 }, TIEMPO.ronca);
     await espera(TIEMPO.ronca, () => activos().length && activos().every(p => p.saco && p.saco.est !== 'dentro'));
     jugadores().forEach(p => { const s = p.saco ||= sacoNuevo(); if (s.est === 'dentro') s.est = 'fuera'; });      // si se acaba el tiempo, sales con lo que lleves
     await espera(1100); await acabarVoz(2500);

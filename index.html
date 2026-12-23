@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#FFC914"><title>Pulsa y Ataca</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='14' fill='%23E4312B' stroke='%2317130F' stroke-width='3'/></svg>">
-<link rel="stylesheet" href="estilo.css?v=22">
+<link rel="stylesheet" href="estilo.css?v=23">
 <style>
 body{overscroll-behavior:none}
 #app{min-height:100dvh;display:flex;flex-direction:column;padding:max(14px,env(safe-area-inset-top)) 16px max(16px,env(safe-area-inset-bottom));max-width:560px;margin:auto}
@@ -87,14 +87,14 @@ body.quema{background:#FF8A1F}
 .escena{gap:16px}.escena .habla{display:contents}.escena .pres{flex:1 1 0;height:0;min-height:110px;max-height:none;order:3;margin-top:8px}
 .resumen{order:4;flex:none;font-size:15px;line-height:1.25;background:var(--papel);border-radius:14px;padding:10px 13px}.resumen div{grid-template-columns:6.6em 1fr}
 @media(max-height:680px){.escena{gap:10px}.escena .globito{min-height:96px;font-size:17px;padding:10px 14px}.resumen{font-size:14px;padding:8px 11px}}
-.ronda-r{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center}.ronda-r .ronquido{flex:0 1 210px;min-height:80px;width:auto}.saco{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;min-height:44px;font-size:30px;line-height:1.3}.saco small{font-size:15px;align-self:center}.ult{font-size:19px;font-weight:750}
+.ronda-r{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center}.ronda-r .ronquido{flex:0 1 210px;min-height:80px;width:auto}.saco{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;min-height:44px;font-size:30px;line-height:1.3}.saco.mucho{font-size:21px;gap:2px}.saco small{font-size:15px;align-self:center}.ult{font-size:19px;font-weight:750}
 .medidor{position:relative;width:100%;height:24px;border:4px solid var(--tinta);border-radius:99px;background:var(--papel);overflow:hidden}.medidor i{position:absolute;top:0;bottom:0}.medidor .riesgo{right:0;background:repeating-linear-gradient(135deg,#F6B3AE 0 8px,#FFDCD9 8px 16px)}.medidor .va{left:0;background:var(--tinta)}.medidor .marca{width:6px;margin-left:-3px;background:var(--rojo)}
 .dato{display:flex;justify-content:space-between;width:100%;font-size:16px}.otros{display:flex;flex-wrap:wrap;justify-content:center;gap:5px;font-size:14px;max-height:84px;overflow:auto}.otros span{background:var(--papel);border-radius:99px;padding:2px 10px}.otros .pillado{background:var(--tinta);color:var(--sol)}.otros .fuera{background:var(--verde);color:#fff}
 .dos{display:grid;grid-template-columns:1fr 1fr;gap:12px;flex:none;margin-top:12px}.dos .btn{min-height:92px;margin:0;padding:8px;font-size:21px}.dos .sale{background:var(--verde);color:#fff}.dos .btn:disabled{opacity:.4}
 </style></head><body>
 <div id="app"><header id="cab" hidden></header><div id="barra" hidden><i></i></div><div id="ronda" hidden></div><main id="m"></main></div>
 <div id="aviso" role="status" hidden></div>
-<script src="lib/mqtt.min.js"></script><script src="lib/peerjs.min.js"></script><script src="red.js?v=22"></script><script src="comun.js?v=22"></script><script src="ruidos.js?v=22"></script>
+<script src="lib/mqtt.min.js"></script><script src="lib/peerjs.min.js"></script><script src="red.js?v=23"></script><script src="comun.js?v=23"></script><script src="ruidos.js?v=23"></script>
 <script>
 const $ = id => document.getElementById(id), m = $('m');
 const guarda = (k, v) => { try { v === undefined ? 0 : localStorage.setItem(k, v); return localStorage.getItem(k); } catch { return v ?? null; } };
@@ -305,11 +305,12 @@ function pinta(n, nueva) {
     },
     ronca() {
       // Lo que acaba de coger suena en este móvil, con el altavoz encendido o no.
+      if (nueva) RUIDOS.carga();
       if (nueva || n.obj.length < oidosR) oidosR = nueva ? n.obj.length : 0;
       n.obj.slice(oidosR).forEach((x, i) => RUIDOS.suena(x, i * .7)); const recien = n.obj.length > oidosR; oidosR = n.obj.length;
       if (!nueva && n.est !== 'dentro' && antesR === 'dentro') RUIDOS.suena(n.est === 'pillado' ? 'rugido' : 'salir', recien ? .45 : 0);
       const hechos = n.obj.length, ult = OBJETOS[n.obj.at(-1)], pct = x => Math.min(100, 100 * x / n.max);
-      const cosas = `<div class="saco" aria-label="Tu saco">${n.obj.map(i => `<span title="${OBJETOS[i][1]}">${OBJETOS[i][0]}</span>`).join('') || '<small>Tu saco está vacío</small>'}</div>`;
+      const cosas = `<div class="saco${n.obj.length > 8 ? ' mucho' : ''}" aria-label="Tu saco, ${n.obj.length} cosas">${n.obj.slice(-24).map(i => `<span title="${OBJETOS[i][1]}">${OBJETOS[i][0]}</span>`).join('') || '<small>Tu saco está vacío</small>'}</div>`;
       const otros = n.gente?.length ? `<p class="otros">${n.gente.map(([q, c, s]) => `<span class="${s}">${esc(q)}${s === 'pillado' ? ' ¡pillado!' : s === 'fuera' ? ' a salvo' : c ? ' ' + c : ''}</span>`).join('')}</p>` : '';
       m.className = '';
       if (n.est !== 'dentro') { m.innerHTML = `<div class="ronda-r">${donRonquido(n.est === 'pillado')}${n.est === 'pillado' ? `<h1>¡Se ha despertado!</h1><p>Hiciste ${n.ruido} de ruido y has perdido el saco.</p>` : `<h1>¡A salvo!</h1><p class="num grande">${n.pts}</p><p>puntos en el saco</p>`}${cosas}${otros}</div>`; if (antesR !== n.est) vibra(n.est === 'pillado' ? 600 : [40, 40, 40]); antesR = n.est; return; }

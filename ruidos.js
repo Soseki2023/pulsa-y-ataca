@@ -1,6 +1,6 @@
-/* Sonidos de Don Ronquido, hechos con código: no hay archivos de audio. Suenan en el móvil de cada jugador. */
+/* Sonidos de Don Ronquido, hechos con código, salvo la gallina, que es la voz del presentador muy aguda (sonidos/gallina.mp3). Suenan en el móvil de cada jugador. */
 const RUIDOS = (() => {
-  let salida, t0, azar;
+  let salida, t0, azar, gallo = null;
   const sal = v => { const g = ac.createGain(), c = ac.createDynamicsCompressor(); g.gain.value = v; g.connect(c); c.connect(ac.destination); return g; };
   const curva = (p, t, d, v, sube = .005) => { p.setValueAtTime(.0001, t); p.exponentialRampToValueAtTime(v, t + sube); p.exponentialRampToValueAtTime(.0001, t + d); };
   // tono: frecuencia, inicio, duración, volumen, forma de onda, frecuencia final, filtro
@@ -30,7 +30,10 @@ const RUIDOS = (() => {
     despertador() { for (let i = 0; i < 14; i++) { tono(i % 2 ? 2050 : 2480, i * .055, .05, .3, 'square', undefined, 6000); } tono(3100, 0, .8, .06, 'triangle'); },
     trompeta() { [[392, 0, .16], [523, .17, .16], [440, .34, .14], [659, .5, .55]].forEach(([f, t, d]) => { tono(f, t, d, .3, 'sawtooth', f, 2600); tono(f * 1.004, t, d, .2, 'sawtooth', f * 1.004, 3200); }); },
     tambor() { [[0, 1], [.2, .7], [.32, .7], [.46, 1]].forEach(([t, v]) => { tono(230, t, .3, .9 * v, 'triangle', 85); soplo(t, .09, 1100, .5 * v); }); },
-    gallina() { [[0, .09, 520, 760], [.16, .09, 540, 780], [.32, .09, 540, 800], [.48, .42, 620, 1250]].forEach(([t, d, a, b]) => { tono(a, t, d, .34, 'sawtooth', b, 2700); soplo(t, d * .6, 1900, .22, 'bandpass', 2600, 3); }); tono(1250, .8, .18, .24, 'sawtooth', 620, 2500); },
+    gallina() {
+      if (gallo) { const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = gallo; g.gain.value = .55; s.connect(g); g.connect(salida); s.start(t0); return; }
+      // si el archivo no ha llegado, una aproximación
+      [[0, .09, 520, 760], [.16, .09, 540, 780], [.32, .09, 540, 800], [.48, .42, 620, 1250]].forEach(([t, d, a, b]) => { tono(a, t, d, .34, 'sawtooth', b, 2700); soplo(t, d * .6, 1900, .22, 'bandpass', 2600, 3); }); tono(1250, .8, .18, .24, 'sawtooth', 620, 2500); },
     zapatillas() { [0, .2].forEach((t, i) => tono(900 + i * 150, t, .13, .3, 'triangle', 1900 + i * 200)); },
     peluche() { tono(780, 0, .16, .3, 'square', 1350, 2400); tono(1300, .18, .2, .24, 'square', 700, 2200); },
     lupa() { [880, 1175, 1760].forEach((f, i) => tono(f, i * .09, .35, .26)); },
@@ -47,5 +50,6 @@ const RUIDOS = (() => {
     }
   };
   const ORDEN = ['cuchara', 'calcetin', 'libro', 'gafas', 'llaves', 'zapato', 'jarron', 'guitarra', 'corona', 'campana', 'despertador', 'trompeta', 'tambor', 'gallina', 'zapatillas', 'peluche', 'lupa', 'nana'];      // el mismo orden que OBJETOS
-  return { nombres: Object.keys(L), suena(x, dentro = 0) { if (!ac) return; salida = sal(x === 'rugido' ? .8 : 1.9); t0 = ac.currentTime + .02 + dentro; (L[x] || L[ORDEN[x]])?.(); } };
+  const carga = async () => { if (gallo || !ac) return; try { gallo = await ac.decodeAudioData(await (await fetch('sonidos/gallina.mp3')).arrayBuffer()); } catch {} };
+  return { nombres: Object.keys(L), carga, suena(x, dentro = 0) { if (!ac) return; salida = sal(x === 'rugido' ? .8 : 1.9); t0 = ac.currentTime + .02 + dentro; (L[x] || L[ORDEN[x]])?.(); } };
 })();

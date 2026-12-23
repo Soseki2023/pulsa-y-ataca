@@ -595,14 +595,14 @@ async function rondaPatata(tandas) {
 /* --- Don Ronquido: coger objetos junto a un monstruo dormido sin hacer demasiado ruido ---
    El aguante es secreto y el mismo para todos. Cada jugador roba a su ritmo y decide cuándo salir. */
 const RONQUIDOS = { corta: 2, normal: 3, larga: 4 };      // noches
-const AGUANTE = [10, 22], SACO = 8, SACO_LLENO = 100;
+const AGUANTE = [10, 22];
 const sacoNuevo = () => ({ est: 'dentro', pts: 0, ruido: 0, obj: [], escudo: false, lupa: false });
 function robar(p, m) {                       // devuelve si ha cambiado algo
   const s = p.saco ||= sacoNuevo(), d = J.d;
   if (s.est !== 'dentro' || m.n !== s.obj.length) return false;      // m.n evita que un toque repetido cuente dos veces
   if (m.v === 'sale') { if (!s.obj.length) return false; s.est = 'fuera'; return true; }
   if (m.v !== 'coge') return false;
-  const raros = [ZAPATILLAS, !s.escudo && PELUCHE, !s.lupa && LUPA].filter(x => x !== false), normales = OBJETOS.map((_, i) => i).filter(i => OBJETOS[i][2] && !s.obj.includes(i));
+  const raros = [ZAPATILLAS, !s.escudo && PELUCHE, !s.lupa && LUPA].filter(x => x !== false), normales = OBJETOS.map((_, i) => i).filter(i => OBJETOS[i][2] && i !== s.obj.at(-1));      // no se acaban: pueden repetirse, pero no dos seguidas
   const i = s.obj.length && Math.random() < .16 ? barajar(raros)[0] : barajar(normales)[0], [, , pts, ruido] = OBJETOS[i];
   s.obj.push(i); s.pts += pts; s.ruido = Math.max(0, s.ruido + ruido);
   if (i === PELUCHE) s.escudo = true; if (i === LUPA) s.lupa = true;
@@ -611,7 +611,6 @@ function robar(p, m) {                       // devuelve si ha cambiado algo
     else { s.est = 'pillado'; d.susto = T(); d.quien = p.nombre; if (p.id !== J.anfitrion) ganchos.sonido('gruñe');      // a quien juega en este mismo aparato ya le ruge su pantalla
       return true; }
   }
-  if (s.obj.filter(x => x !== NANA).length >= SACO) { s.pts += SACO_LLENO; s.est = 'fuera'; s.lleno = true; }
   return true;
 }
 async function rondaRonca(noches) {

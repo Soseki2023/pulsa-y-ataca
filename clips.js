@@ -45,7 +45,7 @@ function clipHTML(c) {
 /* Si YouTube no deja ver un vídeo (sin conexión, retirado o bloqueado), en su lugar sale el título, para que la pregunta se pueda contestar igual. */
 const TITULOS_YT = { 'j9V78UbdzWI': 'Coffin Dance, los del ataúd', 'PfYnvDL0Qcw': 'We Are Number One', 'a1Y73sPHKxw': 'El bicho dramático', 'gy1B3agGNxw': 'Epic Sax Guy, el del saxofón', 'ZZ5LpwO-An4': 'He-Man cantando', 'LDU_Txk06tM': 'Crab Rave, los cangrejos', 'mLyOj_QD4a4': 'Leeroy Jenkins', 'jNQXAC9IVRw': 'Me at the zoo, el primer vídeo de YouTube', 'dQw4w9WgXcQ': 'Never Gonna Give You Up, de Rick Astley', 'J---aiyznGQ': 'Keyboard Cat, el gato del teclado', 'jofNR_WkoCE': 'The Fox, de Ylvis', 'Ct6BUPvE2sM': 'Pen Pineapple Apple Pen, de Pikotaro', 'dTAAsCNK7RA': 'Here It Goes Again, de OK Go', 'M7FIvfx5J10': 'The Epic Split, de Van Damme', 'owGykVbfgUE': 'El anuncio de Old Spice', 'IJNR2EpS0jw': 'Dumb Ways to Die', '0Bmhjf0rKe8': 'Surprised Kitty, el gatito sorprendido', 'FzG4uDgje3M': 'Dame tu cosita', 'V0PisGe66mY': 'Aserejé, de Las Ketchup', 'zWaymcVmJ-A': 'Macarena, de Los del Río', 'XqZsoesa55w': 'Baby Shark', 'kJQP7kiw5Fk': 'Despacito, de Luis Fonsi', 'ZyhrYis509A': 'Barbie Girl, de Aqua', 'dMH0bHeiRNg': 'Evolution of Dance', 'EwTZ2xpQwpA': 'Chocolate Rain', 'OQSNhk5ICTI': 'Double Rainbow, el arcoíris doble', 'qybUFnY7Y8w': 'This Too Shall Pass, de OK Go', 'y6120QOlsfU': 'Sandstorm, de Darude', 'djV11Xbc914': 'Take On Me, de a-ha', '9bZkp7q19f0': 'Gangnam Style, de PSY' };
 const estadoYT = new Map();
-const SIN_VIDEO = 'pya_sinvideo', videosMalos = () => { try { return JSON.parse(localStorage.getItem(SIN_VIDEO)) || []; } catch { return []; } };      // los que fallaron en videos.html
+const SIN_VIDEO = 'pya_sinvideo', QUITADOS = 'pya_videosquitados', listaDe = k => { try { return JSON.parse(localStorage.getItem(k)) || []; } catch { return []; } }, videosMalos = () => [...listaDe(SIN_VIDEO), ...listaDe(QUITADOS)];      // los que fallaron en videos.html y los quitados a mano allí
 function fallaClip(f) { const c = f.closest('.clip'); if (!c) return; estadoYT.set(f.dataset.yt, 'no'); c.classList.add('sinvideo'); c.innerHTML = `<div class="cartel"><span>📺</span><b>${TITULOS_YT[f.dataset.yt] || 'Vídeo no disponible'}</b></div>`; }
 addEventListener('message', ev => {
   if (!/^https:\/\/www\.youtube(-nocookie)?\.com$/.test(ev.origin)) return; const f = [...document.querySelectorAll('iframe[data-yt]')].find(x => x.contentWindow === ev.source); if (!f) return;
@@ -58,3 +58,15 @@ setInterval(() => document.querySelectorAll('iframe[data-yt]').forEach(f => {
   if (!f.dataset.oye) f.contentWindow?.postMessage(JSON.stringify({ event: 'listening', id: 1, channel: 'widget' }), 'https://www.youtube-nocookie.com');
   if (+f.dataset.vez > 14 && !['3', '5'].includes(f.dataset.est) || +f.dataset.vez > 30) fallaClip(f);      // siete segundos sin arrancar; si está cargando, quince
 }), 500);
+
+/* Sonido. Los navegadores solo dejan arrancar un vídeo solo si va callado, así que empieza en silencio y se le abre el sonido
+   cuando el presentador acaba de leer. Cada página dice si en ese aparato debe sonar: 1 sí, 0 todavía no, null nunca. */
+let permisoClip = () => null;
+const ordenYT = (f, func, args = []) => f.contentWindow?.postMessage(JSON.stringify({ event: 'command', func, args, id: 1, channel: 'widget' }), 'https://www.youtube-nocookie.com');
+setInterval(() => document.querySelectorAll('iframe[data-yt]').forEach(f => {
+  if (!f.dataset.va || f.dataset.callado) return; const p = permisoClip(), suena = f.dataset.suena;
+  if (p === 1 && !suena) { ordenYT(f, 'unMute'); ordenYT(f, 'setVolume', [100]); f.dataset.suena = Date.now(); }
+  else if (p !== 1 && suena) { ordenYT(f, 'mute'); delete f.dataset.suena; }
+  // Algún móvil para el vídeo si se le abre el sonido sin tocarlo: entonces sigue callado y se avisa de que hay que tocar.
+  else if (suena && f.dataset.est === '2' && Date.now() - suena < 3000) { ordenYT(f, 'mute'); ordenYT(f, 'playVideo'); f.dataset.callado = 1; delete f.dataset.suena; f.closest('.clip').classList.add('tocame'); }
+}), 250);

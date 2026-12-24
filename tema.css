@@ -214,3 +214,4 @@ fieldset.debug{outline:3px dashed #FFD23F;outline-offset:8px;border-radius:12px}
 body.movil #nombres{flex:none!important;overflow:visible!important}
 body.movil #sala.llena #nombres button{font-size:13px;padding:3px 9px 3px 5px}body.movil #sala.llena #nombres .bicho{width:24px;height:24px}
 body:not(.movil) #sala.repleta #nombres>button,body:not(.movil) #sala.repleta #nombres .lista button{padding:.12em .7em}body:not(.movil) #sala.repleta #nombres .bicho{display:none}
+.clip.video{position:relative}.clip.tocame::after{content:"Toca el vídeo para oírlo";position:absolute;left:50%;bottom:8px;transform:translateX(-50%);background:var(--tinta);color:#fff;font-weight:800;font-size:14px;padding:5px 12px;border-radius:99px;pointer-events:none;white-space:nowrap}

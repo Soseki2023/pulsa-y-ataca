@@ -15,7 +15,7 @@ const ROBO = 150, ESPERA_HIELO = 5000, CRONO = [7, 30];   // el reloj a ciegas p
 
 const cfg = { jugadores: 28, modo: 'equipos', equipos: 4, duracion: 'normal', voz: true, nivel: 'normal',
   rondas: { todos: true, pulsador: true, parejas: true, mayoria: true, musica: true, ataque: true, dibujo: true, patata: true, ronca: true, presentador: true, retos: true, final: true, ruleta: true } };
-const VEL = Number(new URLSearchParams(location.search).get('vel')) || 1; // solo para pruebas
+let VEL = Number(new URLSearchParams(location.search).get('vel')) || 1; // solo para pruebas
 
 const J = { fase: 'config', d: {}, fin: 0, dur: 0, ronda: null, equipos: [], jug: new Map(), banco: [], todas: [], opiniones: [], palabras: [], usadas: new Set(), canciones: [], enJuego: false };
 const ganchos = { cambio() {}, sonido() {}, voz() {}, musica() {}, enviar() {}, trazo() {}, hablando: () => false, prepara() {} };
@@ -33,12 +33,14 @@ function pausar() {
 // Antes de saltarse nada por falta de gente, da 30 segundos para que vuelvan a conectarse.
 async function hayGente(min) { if (activos().length < min) await espera(30000, () => activos().length >= min); return activos().length >= min; }
 class Fin extends Error {}
+class Salto extends Error {}                   // modo debug: pasa a la prueba siguiente
 let abortar = false;
 const dormir = ms => new Promise(r => setTimeout(r, ms));
 async function espera(ms, listo = () => false) {
   const hasta = T() + ms;
   while (T() < hasta) {
     if (abortar) throw new Fin();
+    if (J.salta) { J.salta = false; if (J.saltable) throw new Salto(); }
     if (!J.pausa && listo()) break;
     await dormir(40);
   }
@@ -205,7 +207,7 @@ const puedePulsar = p => !J.fuera.has(ent(p));
 function vista(p) {
   const e = ent(p), d = J.d, f = J.fase;
   const yo = { nombre: p.nombre, b: p.bicho, pts: e ? e.pts : 0, puesto: e && (J.enJuego || J.fase === 'fin') ? puesto(e) : 0, eq: porEquipos() && e ? { i: e.i, nombre: e.nombre, color: e.color } : null };
-  const v = { f, yo, ronda: J.ronda?.nombre, plato: J.plato, pausa: !!J.pausa };
+  const v = { f, yo, ...(DEBUG && { debug: 1 }), ronda: J.ronda?.nombre, plato: J.plato, pausa: !!J.pausa };
   if (cfg.nivel === 'canalla') v.x = 1; if (d?.pulla) v.pulla = d.pulla;
   if (J.sinTele) Object.assign(v, vistaSinTele(p));
   if (f === 'sala') Object.assign(v, { charla: J.charla?.frase ? [J.charla.frase, J.charla.dur] : null, modo: cfg.modo, equipos: porEquipos() ? J.equipos.map(x => ({ nombre: x.nombre, color: x.color, n: jugadores().filter(q => q.eq === x.i).length })) : null });
@@ -328,12 +330,13 @@ function preguntasMusica(n) {
   });
 }
 // El presentador explica la prueba frase a frase. Sin él, salen las mismas reglas escritas.
-const durVoz = t => (typeof VOCES !== 'undefined' && VOCES[claveVoz(t)] * 10) || 900 + t.length * 62;
+const ritmo = () => cfg.voz ? 1 : VEL;       // sin voz no hay que esperar a que se lea: la velocidad de las pruebas también acorta los textos
+const durVoz = t => ((typeof VOCES !== 'undefined' && VOCES[claveVoz(t)] * 10) || 900 + t.length * 62) / ritmo();
 const PAUSA = 1150;                          // silencio entre frase y frase, para que dé tiempo a entenderlas
-const duraEscena = f => 1000 + f.reduce((a, x) => a + durVoz(x) + PAUSA, 0) + 500;
+const duraEscena = f => 1000 + f.reduce((a, x) => a + durVoz(x) + PAUSA / ritmo(), 0) + 500;
 // escritas: lo que pone el bocadillo; dichas: lo que se oye (igual, pero sin nombres de jugadores)
 async function escena(titulo, escritas, dichas = escritas, resumen = null, telon = false) {
-  let t = 1000 + (telon ? TELON : 0); const tiempos = dichas.map(f => { const i = t, d = durVoz(f); t += d + PAUSA; return [i, i + d]; });
+  let t = 1000 + (telon ? TELON : 0); const tiempos = dichas.map(f => { const i = t, d = durVoz(f); t += d + PAUSA / ritmo(); return [i, i + d]; });
   J.saltar = false; fase('intro', { titulo, frases: escritas, tiempos, resumen, telon }, (duraEscena(dichas) + (telon ? TELON : 0)) * VEL);
   ganchos.prepara(dichas);
   for (const [i, f] of dichas.entries()) {
@@ -549,7 +552,7 @@ async function rondaPulsador(lista) {
     J.fuera = new Set(); jugadores().forEach(p => { p.gana = 0; p.pos = 0; p.r = null; p.doble = false; });
     for (let it = 0; it < PREMIO_PULSADOR.length && !acierta; it++) {
       if (it && !activos().some(puedePulsar)) break;
-      J.pulsan = []; J.turno = null; J.turnoR = null; ganchos.voz(it ? jerga('¡Rebote!') : q.texto);
+      J.pulsan = []; J.turno = null; J.turnoR = null; J.sabe = q.ok; ganchos.voz(it ? jerga('¡Rebote!') : q.texto);
       // En el rebote la voz sigue por donde se cortó.
       const lee = { de: leida, ini: it ? durVoz(jerga('¡Rebote!')) + 500 : 200, dur }, falta = (1 - leida) * dur, ms = it ? 9000 + falta * VEL : TIEMPO.pulsa; let sigue = it && leida < 1;
       fase('pulsa', { ...base, it, malas: [...malas], ops: it ? q.ops : null, premio: PREMIO_PULSADOR[it], lee }, ms);
@@ -968,10 +971,13 @@ async function jugar() {
     for (let i = R?.paso || 0; i < J.plan.length; i++) {
       const x = J.plan[i], luego = J.plan.slice(i + 1); J.quedaTest = luego.some(y => CON_TEST.includes(y.id));
       guardarPartida(x.id, i);
+      try {
+      J.saltable = true;
       if (x.id !== 'retos') await (J.vistas.includes(x.id) ? vuelta : intro)(cual(x.id));
       if (!J.vistas.includes(x.id)) J.vistas.push(x.id);
       await hace[x.id](x.n);
       if (x.para) { await marcador(luego.length); if (r.ruleta) await ruleta(quedanDescansos(i), J.quedaTest); }
+      } catch (e) { if (!(e instanceof Salto)) throw e; ganchos.musica('para'); ganchos.voz(''); } finally { J.saltable = false; }
     }
     if (r.ruleta && J.plan.length) { await marcador(0); await ruletaFinal(); }
     guardarPartida(null);

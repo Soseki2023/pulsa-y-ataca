@@ -44,6 +44,10 @@ En todas las rondas de preguntas puntúan todos los que aciertan, según el orde
 
 **Patata caliente:** un globo se va hinchando hasta explotar. Quien lo tiene debe acertar una pregunta rápida para pasarlo. Cada pase suma 50, y si te explota pierdes 150. Fallar te bloquea 1,5 segundos y sale otra pregunta. Hay un globo por cada 7 jugadores, más o menos, y duran más cuanta más gente juega: unos 14 segundos con 2 jugadores, 24 con 10 y 46 con 28.
 
+## Modo debug
+
+Abre `https://soseki2023.github.io/pulsa-y-ataca/?debug` (o `tele.html?debug`). En los ajustes salen jugadores automáticos, velocidad ×1 a ×8 y, durante la partida, el botón **Siguiente** (tecla N en la tele) para saltar de prueba. Sin `?debug` no aparece nada de esto. El código está en `bots.js`.
+
 ## El orden de las pruebas
 
 Las pruebas salen mezcladas al azar, en tandas cortas de 2 o 3 preguntas, sin repetir la misma dos veces seguidas. Las reglas completas se cuentan la primera vez; cuando una prueba vuelve, solo una frase. Parejas, Dibujo y los retos salen una vez, enteros. La apuesta final es siempre la última. Cada dos o tres tandas hay un descanso con la clasificación y, si toca, la ruleta.

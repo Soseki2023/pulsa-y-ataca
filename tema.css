@@ -206,3 +206,4 @@ body:not(.movil) #t .temas:has([data-arco]){grid-template-columns:repeat(3,1fr) 
 @media(prefers-reduced-motion:reduce){[data-arco],.arco,.mas18{animation:none!important}}
 #t .temas .mas18,#app .temas .mas18{font-size:.8em}
 body:not(.movil) #sala:has([data-arco]) .charla .pres{height:calc(var(--u)*9)}body:not(.movil) #sala:has([data-arco]) .charla .globito{min-height:calc(var(--u)*6.5);padding:calc(var(--u)*.8) calc(var(--u)*1.8)}body:not(.movil) #sala:has([data-arco]) #nombres{min-height:calc(var(--u)*7)}
+fieldset.debug{outline:3px dashed #FFD23F;outline-offset:8px;border-radius:12px}fieldset.debug .seg{margin-top:.6em}fieldset.debug .paso{flex-wrap:wrap}

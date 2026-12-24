@@ -53,3 +53,6 @@ new MutationObserver(l => { if (modoCanalla) l.forEach(x => canallea(x.target));
 // Pulla del presentador después de una respuesta: sale abajo, sin tocar la pantalla de la solución.
 const quitaPulla = () => document.getElementById('pulla')?.remove();
 function ponPulla(x) { quitaPulla(); if (!x) return; const d = document.createElement('div'); d.id = 'pulla'; d.setAttribute('role', 'status'); d.innerHTML = `${presentador('135 0 415 420')}<p>${esc(x)}</p>`; document.body.append(d); }
+// El botón de Canalla en la votación: doble de grande y con arcoíris. El desfase evita que el fondo salte cada vez que se repinta.
+const estiloTema = (id, color) => id === 'canalla' ? `data-arco style="--fase:-${Math.round(performance.now() % 12000)}ms"` : `style="background:${color}"`;
+const nombreTema = (id, nombre) => id === 'canalla' ? `Modo canalla <b class="mas18" style="--fase:-${Math.round(performance.now() % 12000)}ms">+18</b>` : esc(nombre);

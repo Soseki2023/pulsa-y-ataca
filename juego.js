@@ -73,14 +73,17 @@ function repartir(puntos) {
 }
 
 /* --- tema de las preguntas: lo votan los jugadores en la sala --- */
-const votosTema = () => TEMAS.map(([id]) => activos().filter(p => p.voto === id).length);
+// Canalla se vota como un tema más; si gana, la partida entera pasa a ese modo y al volver a la sala se quita.
+const temasVoto = () => J.modos?.canalla?.banco.length ? [...TEMAS, NIVELES.find(n => n[0] === 'canalla')] : TEMAS;
+const votosTema = () => temasVoto().map(([id]) => activos().filter(p => p.voto === id).length);
 const temaDe = id => [...TEMAS, ...NIVELES].find(t => t[0] === id) || TEMAS.at(-1);
 const hayVoto = () => cfg.nivel === 'normal';
 const valeSi = () => ({ equipos: porEquipos(), individual: !porEquipos(), ruleta: cfg.rondas.ruleta, esPeques: cfg.nivel === 'peques', noPeques: cfg.nivel !== 'peques' });
 const reglasDe = (id, solo) => { const p = id === 'bienvenida' && PRESENTA[cfg.nivel]?.bienvenida || reglasModo(id) || REGLAS[id], v = valeSi(); return (solo && p.s || p.g).filter(f => !f.si || v[f.si]).map(f => f.f || f); };
 function elegirTema(id) {                    // sin id, gana el más votado; si hay empate, a suertes; sin votos, el remix
-  if (!hayVoto()) id = cfg.nivel; else if (NIVELES.some(n => n[0] === id)) id = null;
-  if (!id) { const v = votosTema(), max = Math.max(...v); id = max ? barajar(TEMAS.filter((_, i) => v[i] === max))[0][0] : 'remix'; }
+  if (!hayVoto()) id = cfg.nivel; else if (id && id !== 'canalla' && NIVELES.some(n => n[0] === id)) id = null;
+  if (!id) { const v = votosTema(), max = Math.max(...v); id = max ? barajar(temasVoto().filter((_, i) => v[i] === max))[0][0] : 'remix'; }
+  if (id === 'canalla') cfg.nivel = id;
   J.tema = temaDe(id)[0];
   J.banco = J.tema === 'remix' ? J.todas : J.modos[J.tema]?.banco || J.todas.filter(q => q.tema === J.tema);
   J.opiniones = J.modos[J.tema]?.opiniones || J.opinionesDe; J.palabras = J.modos[J.tema]?.palabras || J.palabrasDe;
@@ -148,7 +151,7 @@ function recibir(m) {
   const d = J.d, pasado = T() - J.ini;
   // El móvil mide su propio tiempo de reacción para compensar la latencia (hasta 1,5 s).
   const rt = Math.max(pasado - 1500 * VEL, Math.min(pasado, Number(m.rt) * VEL || pasado));
-  if (m.t === 'tema' && hayVoto() && J.fase === 'sala' && !J.reanuda && TEMAS.some(t => t[0] === m.v)) p.voto = m.v;
+  if (m.t === 'tema' && hayVoto() && J.fase === 'sala' && !J.reanuda && temasVoto().some(t => t[0] === m.v)) p.voto = m.v;
   else if (m.t === 'equipo' && J.fase === 'sala' && porEquipos() && J.equipos[m.v]) p.eq = m.v;
   else if (m.t === 'resp' && J.fase === 'pregunta' && !p.r && T() >= (p.hielo || 0) - 400 && d.ops[m.v] !== undefined) p.r = { v: m.v, rt };
   else if (m.t === 'pulsa' && J.fase === 'pulsa' && puedePulsar(p) && !J.pulsan.some(x => x.p === p)) {
@@ -207,7 +210,7 @@ function vista(p) {
   if (J.sinTele) Object.assign(v, vistaSinTele(p));
   if (f === 'sala') Object.assign(v, { charla: J.charla?.frase ? [J.charla.frase, J.charla.dur] : null, modo: cfg.modo, equipos: porEquipos() ? J.equipos.map(x => ({ nombre: x.nombre, color: x.color, n: jugadores().filter(q => q.eq === x.i).length })) : null });
   if (f === 'sala' && !J.reanuda && !hayVoto()) v.nivel = temaDe(cfg.nivel).slice(1);
-  if (f === 'sala' && !J.reanuda && hayVoto()) { const n = votosTema(); v.temas = TEMAS.map(([id, nombre, color], i) => ({ id, nombre, color, n: n[i], mio: p.voto === id })); }
+  if (f === 'sala' && !J.reanuda && hayVoto()) { const n = votosTema(); v.temas = temasVoto().map(([id, nombre, color], i) => ({ id, nombre, color, n: n[i], mio: p.voto === id })); }
   if (f === 'tema') Object.assign(v, { nombre: d.nombre, color: d.color, votos: d.votos });
   if (f === 'intro') Object.assign(v, { titulo: d.titulo, texto: d.texto, frases: d.frases, tiempos: d.tiempos, resumen: d.resumen, risa: d.risa, telon: d.telon });
   if (f === 'pregunta') Object.assign(v, { n: d.n, texto: d.texto, ops: d.ops, mayoria: !!d.mayoria, yo: !!d.yo, r: p.r ? p.r.v : null, hielo: p.hielo && !p.r ? Math.max(0, (p.hielo - J.ini) / VEL) : 0, doble: !!p.doble, clip: d.clip });
@@ -270,6 +273,7 @@ function enviarA(p, forzar) {
 }
 function difundir() { jugadores().forEach(p => p.on && enviarA(p)); ganchos.cambio(); }
 function fase(f, d = {}, ms = 0) {
+  if ((f === 'sala' || f === 'config') && !J.reanuda && cfg.nivel === 'canalla') cfg.nivel = 'normal';
   J.fase = f; J.d = d; J.dur = ms; J.ini = T(); J.fin = J.ini + ms; J.nf = (J.nf || 0) + 1;
   difundir();
 }
@@ -921,11 +925,11 @@ async function jugar() {
       r.retos && { id: 'retos', f: rondaRetos },
       r.final && { id: 'final', test: true, final: true, f: async () => { await intro('final'); await rondaFinal(); } }
     ].filter(Boolean);
-    const votan = votosTema(); let hay = votan.some(Boolean); elegirTema(R?.tema);
+    const votan = votosTema(), votables = temasVoto(), habia = hayVoto(); let hay = votan.some(Boolean); elegirTema(R?.tema);
     if (!R) {
-      const [id, nombre, color] = temaDe(J.tema); if (!hayVoto()) hay = false; jugadores().forEach(p => { p.voto = null; });
-      ganchos.sonido('ronda'); ganchos.voz(!hayVoto() ? `¡Empieza el ${nombre}!` : hay && jugadores().length > 1 ? `¡Ha ganado ${nombre}!` : `Hoy jugamos con ${nombre}.`);
-      fase('tema', { id, nombre, color, votos: hay ? votan[TEMAS.findIndex(t => t[0] === id)] : 0 }, TIEMPO.tema); await espera(TIEMPO.tema); await acabarVoz();
+      const [id, nombre, color] = temaDe(J.tema); if (!habia) hay = false; const pica = id === 'canalla' && habia && cfg.rondas.presentador ? barajar(PRESENTA.canalla.ELEGIDO[jugadores().length === 1 ? 's' : 'g'])[0] : ''; jugadores().forEach(p => { p.voto = null; });
+      ganchos.sonido('ronda'); ganchos.voz(pica ? pica : !habia || id === 'canalla' ? `¡Empieza el ${nombre}!` : hay && jugadores().length > 1 ? `¡Ha ganado ${nombre}!` : `Hoy jugamos con ${nombre}.`);
+      fase('tema', { id, nombre, color, votos: hay ? votan[votables.findIndex(t => t[0] === id)] : 0, pulla: pica }, TIEMPO.tema); await espera(TIEMPO.tema); await acabarVoz();
     }
     J.cupo = 0; J.ruletaVista = !!R?.ruletaVista; if (cfg.rondas.presentador && !R) await intro('bienvenida');
     const desde = R ? Math.max(0, plan.findIndex(x => ORDEN.indexOf(x.id) >= ORDEN.indexOf(R.ronda))) : 0;

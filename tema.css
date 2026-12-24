@@ -195,3 +195,14 @@ body:not(.movil) #cfg{align-content:start!important}body:not(.movil) #cfg fields
 
 #app .memo button:has(.dib){padding:3px;min-width:0;overflow:hidden}#app .memo .dib{width:100%;height:100%;display:block}
 .dib{overflow:visible}:not(button)>.dib{width:1.05em;height:1.05em;vertical-align:-.15em}
+
+[data-arco],#app .arco,#t .arco{background:linear-gradient(100deg,#FF2D55,#FF8A1F,#FFD23F,#2ECC71,#1FA2FF,#8E44FF,#FF2D9B,#FF2D55) 0 0/300% 100%!important;animation:arco 4s linear infinite;animation-delay:var(--fase,0ms);color:#fff;text-shadow:0 0 3px #17130F,0 2px 0 #17130F,2px 0 0 #17130F,-2px 0 0 #17130F,0 -2px 0 #17130F}
+@keyframes arco{to{background-position:-300% 0}}
+.temas [data-arco]{grid-column:1/-1;justify-content:center;gap:.6em;font:400 1.7em/1.1 Titulo,Impact,sans-serif}
+#app .temas [data-arco],body.movil #t .temas [data-arco]{min-height:clamp(116px,20vh,190px);font-size:clamp(19px,6.6vw,34px)!important;white-space:nowrap}
+body:not(.movil) #t .temas:has([data-arco]){grid-template-columns:repeat(3,1fr) 1.7fr}body:not(.movil) #t .temas>div{min-height:2.3em;padding:.25em .6em}body:not(.movil) #t .temas [data-arco]{grid-column:4;grid-row:1/3;font-size:1.15em;gap:.4em}
+.mas18{display:inline-block;background:#17130F;color:#fff;border:3px solid #fff;border-radius:99px;padding:.12em .4em;font-size:.8em;text-shadow:none;animation:mas18 1.2s ease-in-out infinite;animation-delay:var(--fase,0ms)}
+@keyframes mas18{0%,100%{transform:rotate(-9deg) scale(1);background:#17130F}25%{transform:rotate(7deg) scale(1.18);background:#E4312B}50%{transform:rotate(-7deg) scale(1);background:#17130F}75%{transform:rotate(9deg) scale(1.18);background:#E4312B}}
+@media(prefers-reduced-motion:reduce){[data-arco],.arco,.mas18{animation:none!important}}
+#t .temas .mas18,#app .temas .mas18{font-size:.8em}
+body:not(.movil) #sala:has([data-arco]) .charla .pres{height:calc(var(--u)*9)}body:not(.movil) #sala:has([data-arco]) .charla .globito{min-height:calc(var(--u)*6.5);padding:calc(var(--u)*.8) calc(var(--u)*1.8)}body:not(.movil) #sala:has([data-arco]) #nombres{min-height:calc(var(--u)*7)}

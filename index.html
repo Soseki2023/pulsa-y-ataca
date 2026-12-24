@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#160B33"><title>Pulsa y Ataca</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='14' fill='%23E4312B' stroke='%2317130F' stroke-width='3'/></svg>">
-<link rel="stylesheet" href="estilo.css?v=31">
+<link rel="stylesheet" href="estilo.css?v=32">
 <style>
 body{overscroll-behavior:none}
 #app{min-height:100dvh;display:flex;flex-direction:column;padding:max(14px,env(safe-area-inset-top)) 16px max(16px,env(safe-area-inset-bottom));max-width:560px;margin:auto}
@@ -91,10 +91,10 @@ body.quema{background:#FF8A1F}
 .medidor{position:relative;width:100%;height:24px;border:4px solid var(--tinta);border-radius:99px;background:var(--papel);overflow:hidden}.medidor i{position:absolute;top:0;bottom:0}.medidor .riesgo{right:0;background:repeating-linear-gradient(135deg,#F6B3AE 0 8px,#FFDCD9 8px 16px)}.medidor .va{left:0;background:var(--tinta)}.medidor .marca{width:6px;margin-left:-3px;background:var(--rojo)}
 .dato{display:flex;justify-content:space-between;width:100%;font-size:16px}.otros{display:flex;flex-wrap:wrap;justify-content:center;gap:5px;font-size:14px;max-height:84px;overflow:auto}.otros span{background:var(--papel);border-radius:99px;padding:2px 10px}.otros .pillado{background:var(--tinta);color:var(--sol)}.otros .fuera{background:var(--verde);color:#fff}
 .dos{display:grid;grid-template-columns:1fr 1fr;gap:12px;flex:none;margin-top:12px}.dos .btn{min-height:92px;margin:0;padding:8px;font-size:21px}.dos .sale{background:var(--verde);color:#fff}.dos .btn:disabled{opacity:.4}
-</style><link rel="stylesheet" href="tema.css?v=31"></head><body>
+</style><link rel="stylesheet" href="tema.css?v=32"></head><body>
 <div id="app"><header id="cab" hidden></header><div id="barra" hidden><i></i></div><div id="ronda" hidden></div><main id="m"></main></div>
 <div id="aviso" role="status" hidden></div>
-<script src="lib/mqtt.min.js"></script><script src="lib/peerjs.min.js"></script><script src="red.js?v=31"></script><script src="comun.js?v=31"></script><script src="espectaculo.js?v=31"></script><script src="clips.js?v=31"></script><script src="ruidos.js?v=31"></script><script src="tacos.js?v=31"></script>
+<script src="lib/mqtt.min.js"></script><script src="lib/peerjs.min.js"></script><script src="red.js?v=32"></script><script src="comun.js?v=32"></script><script src="espectaculo.js?v=32"></script><script src="clips.js?v=32"></script><script src="ruidos.js?v=32"></script><script src="tacos.js?v=32"></script>
 <script>
 const $ = id => document.getElementById(id), m = $('m');
 const guarda = (k, v) => { try { v === undefined ? 0 : localStorage.setItem(k, v); return localStorage.getItem(k); } catch { return v ?? null; } };
@@ -311,11 +311,11 @@ function pinta(n, nueva) {
       $('esp').innerHTML = n.equipos ? `<p>Elige equipo. Si no eliges, se reparte solo.</p><div class="lista">${n.equipos.map((x, i) => `<button data-i="${i}" class="${n.yo.eq?.i === i ? 'sel2' : ''}" style="background:${x.color}"><span>${esc(x.nombre)}</span><span>${x.n}</span></button>`).join('')}</div>`
         : `<p>Jugáis cada uno por su cuenta. ${n.st ? 'Empieza en cuanto estéis todos.' : 'Mira la tele.'}</p>`;
       if (n.nivel) $('esp').insertAdjacentHTML('beforeend', `<p><span class="chapa" style="background:${n.nivel[1]};padding:.3em .8em;border-radius:99px">${esc(n.nivel[0])}</span></p>`);
-      if (n.temas) { $('esp').insertAdjacentHTML('beforeend', `<h2 class="vt">Vota el tema</h2><div class="temas">${n.temas.map(x => `<button data-t="${x.id}" class="${x.mio ? 'sel2' : ''}" aria-pressed="${x.mio}" style="background:${x.color}"><span>${esc(x.nombre)}</span><span>${x.n || ''}</span></button>`).join('')}</div>`); m.querySelectorAll('[data-t]').forEach(b => pulsar(b, () => manda({ t: 'tema', v: b.dataset.t }))); }
+      if (n.temas) { $('esp').insertAdjacentHTML('beforeend', `<h2 class="vt">Vota el tema</h2><div class="temas">${n.temas.map(x => `<button data-t="${x.id}" class="${x.mio ? 'sel2' : ''}" aria-pressed="${x.mio}" ${estiloTema(x.id, x.color)}><span>${nombreTema(x.id, x.nombre)}</span><span>${x.n || ''}</span></button>`).join('')}</div>`); m.querySelectorAll('[data-t]').forEach(b => pulsar(b, () => manda({ t: 'tema', v: b.dataset.t }))); }
       $('pre').hidden = !n.charla; if (n.charla && charlaDe !== n.charla[0]) { charlaDe = n.charla[0]; charlaIni = performance.now(); }
       m.querySelectorAll('[data-i]').forEach(b => pulsar(b, () => manda({ t: 'equipo', v: +b.dataset.i })));
     },
-    tema() { centro(`<p>${n.votos ? 'El tema más votado es' : 'Hoy jugamos con'}</p><h1 style="background:${n.color};color:#fff;border-radius:20px;padding:18px">${esc(n.nombre)}</h1>`); if (nueva) vibra(80); },
+    tema() { centro(`<p>${n.votos ? 'El tema más votado es' : 'Hoy jugamos con'}</p><h1 class="${n.x ? 'arco' : ''}" style="background:${n.color};color:#fff;border-radius:20px;padding:18px">${nombreTema(n.x ? 'canalla' : '', n.nombre)}</h1>`); if (nueva) vibra(80); },
     intro() {
       if (nueva && n.telon) telon(n.titulo, 1700 - n.t);
       if (n.frases) { if (nueva) { m.className = ''; m.innerHTML = conPresentador(n); vibra(80); } return; }

@@ -20,7 +20,7 @@ const VEL = Number(new URLSearchParams(location.search).get('vel')) || 1; // sol
 const J = { fase: 'config', d: {}, fin: 0, dur: 0, ronda: null, equipos: [], jug: new Map(), banco: [], todas: [], opiniones: [], palabras: [], usadas: new Set(), canciones: [], enJuego: false };
 const ganchos = { cambio() {}, sonido() {}, voz() {}, musica() {}, enviar() {}, trazo() {}, hablando: () => false, prepara() {} };
 // Nadie pisa al presentador: antes de pasar a otra cosa se espera a que acabe la frase, con un tope por si falla el audio.
-const acabarVoz = (tope = 4000) => espera(tope * VEL, () => J.saltar || !ganchos.hablando());
+const acabarVoz = (tope = 9000) => espera(tope * VEL, () => J.saltar || !ganchos.hablando());
 
 /* --- reloj con pausa --- */
 let pausaDesde = 0, pausado = 0;
@@ -485,6 +485,7 @@ async function preguntaTodos(q, n, total) {
   const dur = tiempoPregunta(q); fase('pregunta', { ...q, n, total }, dur);
   await espera(dur, () => activos().length && activos().every(p => p.r));
   if (!activos().every(p => p.r)) await dormir(350);  // respuestas que venían de camino
+  J.saltar = false; if (!q.audio) await acabarVoz();   // aunque ya hayan respondido todos, acaba de leer la pregunta
 }
 async function solucion(q, n, total, extra = {}) {
   const cuenta = q.ops.map((_, i) => jugadores().filter(p => p.r?.v === i).length);
@@ -492,7 +493,7 @@ async function solucion(q, n, total, extra = {}) {
   // Con el pulsador ya se sabe si ha acertado; en las demás, las luces dudan un momento antes de dar la respuesta.
   const tension = extra.pulsador == null ? TENSION : 0, toca = J.toca; J.toca = null; J.saltar = false;
   fase('solucion', { ...q, n, total, cuenta, tension, ...extra }, TIEMPO.solucion + tension);
-  if (tension) { if (!q.audio) ganchos.voz(''); ganchos.sonido('tension'); await espera(tension); }
+  if (tension) { ganchos.sonido('tension'); await espera(tension); }
   if (toca) ganchos.sonido(toca);
   ganchos.voz(q.yo ? `Yo diría: ${q.ops[q.buenas[0]]}.` : q.mayoria ? (q.buenas.length ? `La mayoría dice: ${q.buenas.map(i => q.ops[i]).join(' y ')}.` : jerga('Nadie ha respondido.')) : `La respuesta es ${q.ops[q.ok]}.`);
   const pulla = !q.mayoria && Math.random() < .8 && cfg.rondas.presentador && (extra.pulsador == null ? remate(cuenta[q.ok], activos().length) : remate(extra.podio?.length ? 1 : 0, Math.min(2, activos().length)));

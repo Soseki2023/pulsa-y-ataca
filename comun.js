@@ -113,14 +113,20 @@ const prepararVoz = l => { if (ac) l.forEach(t => { const k = claveVoz(t); if (V
 const HOMBRE = /pablo|[aá]lvaro|jorge|diego|carlos|enrique|juan|\bmale\b|hombre|es-es-x-ee[df]/i;
 async function decir(t, antes = () => 0, desde = 0) {      // desde: por dónde seguir leyendo, en milisegundos
   const mio = ++turnoVoz, fin = () => { if (mio === turnoVoz) hablando = false; };
-  try { clip?.stop(); } catch {} clip = null; window.speechSynthesis?.cancel(); hablando = !!t;
+  const sigue = () => clip ? ac.currentTime < clip.hasta : !!window.speechSynthesis?.speaking;
+  hablando = !!t;
+  if (t && sigue()) {                          // una frase nueva no corta la que está sonando: espera a que acabe
+    if (ac && VOCES[claveVoz(t)]) cargarVoz(claveVoz(t)).catch(() => {});
+    const tope = performance.now() + 9000; while (sigue() && performance.now() < tope) { await new Promise(r => setTimeout(r, 40)); if (mio !== turnoVoz) return; }
+  }
+  try { clip?.stop(); } catch {} clip = null; window.speechSynthesis?.cancel();
   if (!t) return;
   const k = claveVoz(t); if (ac && VOCES[k]) cargarVoz(k).catch(() => {});
   const calla = Math.max(antes(), Math.min(1900, finEfecto - performance.now()));   // primero, silencio
   if (calla > 0) { await new Promise(r => setTimeout(r, calla + 60)); if (mio !== turnoVoz) return; }
   if (ac && VOCES[k]) try {
     const b = await cargarVoz(k); if (mio !== turnoVoz) return;
-    clip = ac.createBufferSource(); clip.buffer = b; clip.connect(ac.destination); clip.onended = fin; clip.start(0, desde / 1000); return;
+    clip = ac.createBufferSource(); clip.buffer = b; clip.connect(ac.destination); clip.onended = fin; clip.hasta = ac.currentTime + b.duration - desde / 1000; clip.start(0, desde / 1000); return;
   } catch { if (mio !== turnoVoz) return; }
   if (!window.speechSynthesis) return fin();
   if (desde) t = t.slice(Math.floor(desde / 62));

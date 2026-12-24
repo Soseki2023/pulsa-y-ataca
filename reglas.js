@@ -4,7 +4,7 @@ const REGLAS = {
   bienvenida: { t: 'Pulsa y Ataca',            // { si, f }: la frase solo sale si se cumple la condición
     g: ['¡Bienvenidos a Pulsa y Ataca! Soy vuestro presentador.', 'Vais a jugar varias pruebas distintas. Antes de cada una os explico, con calma, qué hay que hacer.', 'Vuestro móvil es el mando. Ahí respondéis, pulsáis y dibujáis.',
       { si: 'equipos', f: 'Jugáis por equipos: los puntos de cada uno se reparten con los demás del equipo.' }, { si: 'individual', f: 'Aquí cada uno juega para sí mismo.' },
-      { si: 'ruleta', f: 'Al acabar cada prueba giramos la ruleta, que da premios y castigos.' }, 'Gana quien tenga más puntos al final. ¡Empezamos!'],
+      { si: 'ruleta', f: 'Entre prueba y prueba puede salir la ruleta, que da premios y castigos.' }, 'Gana quien tenga más puntos al final. ¡Empezamos!'],
     s: ['¡Hola! Te doy la bienvenida a Pulsa y Ataca.', 'Vas a jugar varias pruebas distintas. Antes de cada una te explico, con calma, qué hay que hacer.', { si: 'ruleta', f: 'Al acabar cada prueba giramos la ruleta, que da premios y castigos.' }, 'Al final verás cuántos puntos has conseguido. ¡Empezamos!'] },
   todos: { t: 'Todos a una', ts: 'Preguntas',
     g: ['En esta prueba respondéis todos a la vez.', 'Sale una pregunta con cuatro respuestas. Tocad en el móvil la que creáis correcta.', { si: 'noPeques', f: 'Tenéis 15 segundos, y no se puede cambiar la respuesta.' }, { si: 'esPeques', f: 'Tenéis 25 segundos, y no se puede cambiar la respuesta.' }, 'Todos los que acierten ganan puntos: 200 el primero, y un poco menos cada uno de los siguientes.', 'Si falláis, no perdéis nada. Así que responded siempre.'],
@@ -68,7 +68,7 @@ const REGLAS = {
     s: ['Llegamos a la última prueba. Es una sola pregunta, y puedes apostar tus puntos.', 'Primero te diré solo la categoría. Con eso, elige cuánto apuestas: nada, un cuarto, la mitad o todo.', 'Si aciertas, ganas lo que hayas apostado. Si fallas, lo pierdes.'],
     c: [['Haz', 'Mira la categoría y elige cuánto apuestas'], ['Si aciertas', 'Ganas lo apostado'], ['Si fallas', 'Lo pierdes']] },
   ruleta: { t: 'La ruleta',
-    g: ['Hora de la ruleta. Hay dos tiradas: primero lanza quien ha ganado la prueba, y después, alguien por sorteo.', 'Si te toca, verás un botón en el móvil para lanzarla.', 'Las casillas verdes son premios. Las rojas son castigos, y casi siempre regalan tus puntos a otros.', 'Y la negra es la bancarrota: te quedas a cero. ¡Suerte!'],
+    g: ['Hora de la ruleta. Lanza alguien por sorteo, y cada vez una persona distinta.', 'Si te toca, verás un botón en el móvil para lanzarla.', 'Las casillas verdes son premios. Las rojas son castigos, y casi siempre regalan tus puntos a otros.', 'Y la negra es la bancarrota: te quedas a cero. ¡Suerte!'],
     s: ['Hora de la ruleta. Verás un botón para lanzarla.', 'Las casillas verdes son premios. Las rojas, castigos. Y la negra es la bancarrota: te quedas a cero. ¡Suerte!'],
     c: [['Verde', 'Premio'], ['Rojo', 'Castigo'], ['Negro', 'Bancarrota: te quedas a cero']] },
   ultima: { t: 'La última tirada',

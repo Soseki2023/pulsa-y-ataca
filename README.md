@@ -46,7 +46,7 @@ En todas las rondas de preguntas puntúan todos los que aciertan, según el orde
 
 ## La ruleta
 
-Entre rondas hay dos tiradas: una de quien gana la ronda y otra de alguien al azar que todavía no haya lanzado. Al final de la partida lanza quien va en cabeza, y esa tirada puede cambiar el resultado. Por equipos, lanza uno de los mejores del equipo y el efecto es para todo el equipo. Si nadie pulsa en 10 segundos, gira sola. Se puede quitar en los ajustes.
+Entre pruebas lanza gente al azar, cada vez una persona distinta. El número de tiradas sale de los jugadores y de las pruebas: se reparten para que lance todo el mundo una vez, con un máximo de tres seguidas. La última tirada de la partida es obligatoria y la hace quien va en cabeza, aunque ya haya lanzado; puede cambiar el resultado. Por equipos, lanza uno de los mejores del equipo y el efecto es para todo el equipo. Si nadie pulsa en 10 segundos, gira sola. Se puede quitar en los ajustes.
 
 **Buenas (5):** +300, +150, Roba 150 al rival con más puntos, Doble (su próxima pregunta tipo test; en la última tirada es +200) y Tira otra vez.
 

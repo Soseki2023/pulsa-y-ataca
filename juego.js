@@ -450,15 +450,21 @@ async function tirada(p, motivo, quedaTest) {
   fase('giroRes', { ...d, angulo, i, texto, bueno }, TIEMPO.giroRes); await espera(TIEMPO.giroRes);
   if (segs[i].id === 'otra') await tirada(p, 'otra vez', quedaTest);
 }
-async function ruleta(ganador, quedaTest) {
+// Cuántas tiradas tocan ahora: cada persona lanza una vez, al azar, y se reparten por igual entre los descansos que quedan.
+// Como mucho tres seguidas, para no alargarlo. En solitario se lanza en cada descanso.
+const TIRADAS_MAX = 3;
+function tiradasAhora(descansos) {
+  const n = activos().filter(p => !p.tirado).length; if (jugadores().length === 1) return 1;
+  J.cupo = (J.cupo || 0) + n / descansos; const k = Math.min(TIRADAS_MAX, n, descansos === 1 ? n : Math.floor(J.cupo + 1e-9)); J.cupo -= k; return k;
+}
+async function ruleta(descansos, quedaTest) {
+  const k = tiradasAhora(descansos); if (!k) return cerrarRonda();
   if (!J.ruletaVista) { J.ruletaVista = true; await intro('ruleta'); }
   J.ronda = { nombre: 'La ruleta' }; J.plato = 'ruleta';
-  if (ganador) await tirada(ganador, 'por ganar la ronda', quedaTest);
-  const [otro] = barajar(activos().filter(p => !p.tirado));
-  if (otro) await tirada(otro, 'por sorteo', quedaTest);
+  for (let i = 0; i < k; i++) { const [p] = barajar(jugadores().length === 1 ? jugadores() : activos().filter(p => !p.tirado)); if (!p) break; await tirada(p, 'por sorteo', quedaTest); }
   cerrarRonda();
 }
-// Última tirada: la hace quien va ganando y puede cambiar el resultado.
+// Última tirada: siempre la hay y la hace quien va ganando, aunque ya haya lanzado. Puede cambiar el resultado.
 async function ruletaFinal() {
   await intro('ultima');
   J.ronda = { nombre: 'La última tirada' };
@@ -913,7 +919,7 @@ async function jugar() {
       ganchos.sonido('ronda'); ganchos.voz(!hayVoto() ? `¡Empieza el ${nombre}!` : hay && jugadores().length > 1 ? `¡Ha ganado ${nombre}!` : `Hoy jugamos con ${nombre}.`);
       fase('tema', { id, nombre, color, votos: hay ? votan[TEMAS.findIndex(t => t[0] === id)] : 0 }, TIEMPO.tema); await espera(TIEMPO.tema); await acabarVoz();
     }
-    J.ruletaVista = !!R?.ruletaVista; if (cfg.rondas.presentador && !R) await intro('bienvenida');
+    J.cupo = 0; J.ruletaVista = !!R?.ruletaVista; if (cfg.rondas.presentador && !R) await intro('bienvenida');
     const desde = R ? Math.max(0, plan.findIndex(x => ORDEN.indexOf(x.id) >= ORDEN.indexOf(R.ronda))) : 0;
     for (const [i, x] of plan.entries()) {
       if (i < desde) continue;
@@ -921,8 +927,8 @@ async function jugar() {
       await x.f();
       const quedan = plan.slice(i + 1);
       if (!quedan.length && !r.ruleta) break;
-      const ganador = await marcador(quedan.length);
-      if (r.ruleta && quedan.length) await ruleta(ganador, quedan.some(y => y.test));
+      await marcador(quedan.length);
+      if (r.ruleta && quedan.length) await ruleta(quedan.length, quedan.some(y => y.test));
       else if (r.ruleta) await ruletaFinal();
     }
     guardarPartida(null);

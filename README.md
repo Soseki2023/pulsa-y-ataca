@@ -44,9 +44,13 @@ En todas las rondas de preguntas puntúan todos los que aciertan, según el orde
 
 **Patata caliente:** un globo se va hinchando hasta explotar. Quien lo tiene debe acertar una pregunta rápida para pasarlo. Cada pase suma 50, y si te explota pierdes 150. Fallar te bloquea 1,5 segundos y sale otra pregunta. Hay un globo por cada 7 jugadores, más o menos, y duran más cuanta más gente juega: unos 14 segundos con 2 jugadores, 24 con 10 y 46 con 28.
 
+## El orden de las pruebas
+
+Las pruebas salen mezcladas al azar, en tandas cortas de 2 o 3 preguntas, sin repetir la misma dos veces seguidas. Las reglas completas se cuentan la primera vez; cuando una prueba vuelve, solo una frase. Parejas, Dibujo y los retos salen una vez, enteros. La apuesta final es siempre la última. Cada dos o tres tandas hay un descanso con la clasificación y, si toca, la ruleta.
+
 ## La ruleta
 
-Entre pruebas lanza gente al azar, cada vez una persona distinta. El número de tiradas sale de los jugadores y de las pruebas: se reparten para que lance todo el mundo una vez, con un máximo de tres seguidas. La última tirada de la partida es obligatoria y la hace quien va en cabeza, aunque ya haya lanzado; puede cambiar el resultado. Por equipos, lanza uno de los mejores del equipo y el efecto es para todo el equipo. Si nadie pulsa en 10 segundos, gira sola. Se puede quitar en los ajustes.
+Entre pruebas lanza gente al azar, cada vez una persona distinta. El número de tiradas sale de los jugadores: se reparten para que lance todo el mundo una vez, con un máximo de tres seguidas. La última tirada de la partida es obligatoria y la hace quien va en cabeza, aunque ya haya lanzado; puede cambiar el resultado. Por equipos, lanza uno de los mejores del equipo y el efecto es para todo el equipo. Si nadie pulsa en 10 segundos, gira sola. Se puede quitar en los ajustes.
 
 **Buenas (5):** +300, +150, Roba 150 al rival con más puntos, Doble (su próxima pregunta tipo test; en la última tirada es +200) y Tira otra vez.
 

@@ -20,6 +20,17 @@ const PRESENTA = {
   },
   canalla: {
     bienvenida: { g: ['Buenas noches, panda de cabrones. Bienvenidos al modo canalla, me cago en todo lo que se menea.', 'Aquí se habla de pollas, de coños, de muertos y de vuestras miserias. Si hay niños despiertos, a la puta cama.', 'Las reglas os las explico antes de cada prueba. Despacito, que ya os he visto la cara de gilipollas.', { si: 'ruleta', f: 'Y entre prueba y prueba, la ruleta. Como vuestra vida sexual: pocas alegrías y muchas hostias.' }, 'Gana quien tenga más puntos. Los demás, a llorar al váter, y tirad de la cadena, guarros. ¡Empezamos, coño!'], s: ['Buenas noches. Así que juegas sin nadie. Joder, qué puta tristeza.', 'Este es el modo canalla: palabrotas, guarradas, humor negro y cero dignidad. O sea, tu martes.', 'Al final te digo cuántos puntos has sacado, y cuánta vergüenza has perdido. ¡Venga, coño, que empezamos!'] },
+    VUELVE: {
+      todos: ['Más preguntas, coño. Que con las otras no habéis aprendido nada.', 'Otra tanda de preguntas. A ver si esta vez usáis la cabeza, joder.'],
+      pulsador: ['¡Vuelve el puto pulsador! Y sin correrse antes de tiempo, coño.', 'Otra vez el botón rojo. Dedo tieso y cerebro encendido, cabrones.'],
+      mayoria: ['Vuelve la puta mayoría. A votar como borregos.', 'Otra de opiniones que me sudan los cojones.'],
+      opino: ['Otra vez a adivinar mis guarradas.', 'Volvemos a mis gustos. Finos no son, joder.'],
+      musica: ['Más música, hostia. Y sin cantar, que duele.', 'Vuelven las canciones. Quien baile, que se lave.'],
+      ataque: ['¡Otra vez a joder al prójimo! Mi parte favorita.', 'Vuelven las putadas. Id mirando a quién le tenéis ganas, cabrones.'],
+      duelo: ['Segundo asalto. Te voy a dejar el culo como un bebedero de patos.', 'Vuelve nuestro duelo, donde lo dejamos. Prepara el ojete.'],
+      ronca: ['Don Ronquido se ha vuelto a dormir, el muy cerdo. A mangarle más guarradas.', 'Vuelta al cuarto de ese cabrón. De puntillas y sin pedos.'],
+      patata: ['¡Vuelve el puto globo! Endosadle el marrón a otro.', 'Otro globo que se hincha como vuestros huevos. Rapidito, joder.']
+    },
     // al ganar la votación
     ELEGIDO: { g: ['¡Uy, uy, uy! Qué saliditos venís hoy, ¿no?', '¡Ha ganado el modo canalla! Venís más salidos que el pico de una mesa.', 'Modo canalla. Ya sabía yo que aquí había mucha hambre y poco pan, cabrones.', '¿Canalla? Joder, cuánto tiempo lleváis sin follar, criaturas.', '¡Modo canalla! Mira qué calladitos entraban, y venían todos con el rabo tieso.', 'Habéis votado guarradas. Vuestras madres estarían orgullosísimas, cerdos.', '¡Canalla! Pudiendo elegir historia o ciencias, y elegís pollas. No me sorprende una mierda.', 'Vaya panda de salidos. Me caéis de puta madre.', 'Ha salido canalla. Las manos encima de la mesa, donde yo las vea, guarros.', '¡Modo canalla! Quien se ofenda, a la puta calle. Quien se empalme, también.', 'Qué calentitos venís hoy, joder. Que alguien abra una ventana.', 'Canalla, claro que sí. La cultura, para otro día, que hoy manda el chichi.'],
       s: ['¡Uy, uy! Qué salidito vienes hoy, ¿no?', 'Modo canalla, y sin nadie delante. A saber dónde tienes la otra mano, cerdo.', '¿Canalla para jugar en solitario? Joder, qué necesidad y qué alegría.', '¡Modo canalla! Las manos donde yo las vea, guarro.', 'Pudiendo elegir historia, eliges pollas. Muy bien, coño, prioridades claras.'] },

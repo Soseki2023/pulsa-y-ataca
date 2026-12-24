@@ -169,3 +169,16 @@ const COMPLETO = '¡Estamos todos! Empezamos en unos segundos.';
 const YA_SOMOS = (n, faltan) => faltan === 1 ? '¡Solo falta uno!' : faltan === 2 ? '¡Ya solo faltan dos!' : `¡Ya somos ${n}!`;
 // nombre del archivo de voz de cada frase
 function claveVoz(t) { let h = 2166136261; for (const c of t.normalize('NFC')) { h ^= c.codePointAt(0); h = Math.imul(h, 16777619) >>> 0; } return h.toString(36); }
+
+// Las reglas completas se cuentan la primera vez; cuando una prueba vuelve, solo una de estas frases.
+const VUELVE = {
+  todos: ['Otra vez preguntas. Cuatro respuestas, y gana más quien antes acierte.', 'Volvemos a las preguntas. Rapidez y buena letra.'],
+  pulsador: ['¡Vuelve el pulsador! Ya sabéis: el botón rojo, y sin precipitarse.', 'Otra vez el pulsador. Dedo preparado.'],
+  mayoria: ['Vuelve la mayoría. No vale lo que piensas tú, sino lo que votará la gente.', 'Otra de opiniones. A pensar como los demás.'],
+  opino: ['Otra vez, a adivinar lo que pienso yo.', 'Volvemos a mis gustos, que son excelentes.'],
+  musica: ['Más música. Oídos bien abiertos.', 'Vuelven las canciones. Sin cantar, por favor.'],
+  ataque: ['¡Vuelven los ataques! Acierta rápido y elige a tu víctima.', 'Otra ronda de ataques. Id pensando a quién le tenéis ganas.'],
+  duelo: ['Segundo asalto contra mí. Yo sigo con los puntos que tenía.', 'Vuelve nuestro duelo. Donde lo dejamos.'],
+  ronca: ['Don Ronquido se ha vuelto a dormir. ¿Otra visita a su cuarto?', 'Vuelta al cuarto de Don Ronquido. De puntillas.'],
+  patata: ['¡Vuelve el globo! Acertad y pasadlo.', 'Otro globo que se hincha. Ya sabéis cómo acaba.']
+};

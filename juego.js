@@ -255,7 +255,9 @@ function vistaSinTele(p) {
   if (f === 'dibRes') v.podio = d.podio;
   if (f === 'solucion') Object.assign(v, { podio: d.podio, votos: d.mayoria && !d.yo ? d.ops.map((o, i) => [o, d.cuenta[i]]) : null });
   if (f === 'patata' && !J.patatas.some(x => x.p === p && !x.pum)) v.tienen = J.patatas.filter(x => !x.pum).map(x => [x.p.nombre, (x.ini - J.ini) / VEL, (x.fin - x.ini) / VEL]);
-  if (f === 'ronca') v.gente = jugadores().filter(q => q !== p).map(q => [q.nombre, q.saco?.obj.length || 0, q.saco?.est || 'dentro']);
+  // Con mucha gente, solo el recuento: la lista no cabe y cambiaría a cada momento.
+  if (f === 'ronca' && jugadores().length > 7) { const de = x => jugadores().filter(q => q !== p && (q.saco?.est || 'dentro') === x).length; v.resto = [de('dentro'), de('fuera'), de('pillado')]; }
+  else if (f === 'ronca') v.gente = jugadores().filter(q => q !== p).map(q => [q.nombre, q.saco?.obj.length || 0, q.saco?.est || 'dentro']);
   if (f === 'roncaRes') v.mejores = d.orden.slice(0, 3).map(q => [q.nombre, q.gana + ' puntos']);
   if (f === 'patataRes') v.quemados = d.quemados.map(x => x.nombre);
   if (f === 'ataqueRes') v.lineas = d.lineas.map(l => `${l.de} ${l.arma === 'robar' ? `roba ${l.n} puntos a ${l.a}` : l.arma === 'congelar' ? `congela a ${l.a}` : l.arma === 'helado' ? 'está congelado y no puede robar' : 'dobla su próxima pregunta'}`);

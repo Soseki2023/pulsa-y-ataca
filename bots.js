@@ -17,7 +17,7 @@ const Bots = (() => {
     jugadores().filter(p => esBot(p.id)).forEach(p => { if (NOMBRES.findIndex((_, i) => ID(i) === p.id) >= n) { J.jug.delete(p.id); difundir(); } });
     if (performance.now() - entra < 140) return;
     for (let i = 0; i < n; i++) if (!J.jug.has(ID(i)) && !J.vetados?.has(ID(i)) && jugadores().length < cfg.jugadores) { entra = performance.now(); recibir({ id: ID(i), t: 'hola', nombre: 'Bot ' + NOMBRES[i], nuevo: 1 }); return; }
-    if (hayVoto()) jugadores().filter(p => esBot(p.id) && !p.voto).forEach(p => di(p, { t: 'tema', v: uno(temasVoto())[0] }));
+    // El tema lo votan solo las personas.
   }
   // Al empezar cada fase se decide cuándo y qué hará cada bot. «en» son milisegundos de juego desde que empieza.
   function planea(p, b, bots) {

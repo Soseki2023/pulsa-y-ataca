@@ -99,7 +99,6 @@ html,body{overflow-x:clip}
 #app .memo button{background:linear-gradient(#5B8CFF,#1F4FC0);transition:background .2s}#app .memo button:not(.ab)::before{content:"?";font:400 .8em/1 Titulo,Impact,sans-serif;color:#ffffff55}
 #app .memo .ab{background:var(--papel);box-shadow:none;animation:gira .22s}#app .memo .ok{background:#8DF0B4;border-color:#fff;animation:elegida .3s}@keyframes gira{from{transform:rotateY(90deg)}}
 #app .tabla div{border:3px solid var(--tinta);border-radius:14px;padding:3px 12px 3px 6px;min-height:44px}#app .tabla .yo{outline:0;border-color:#fff;box-shadow:0 0 0 3px var(--sol)}#app .tabla small{color:#fff;opacity:.9}
-#app .tabla.resto div:nth-child(-n+3){display:none}
 #app .tintas button{box-shadow:none}#app .tintas .sel{outline-color:var(--sol)}
 #app .medidor{border-color:#fff}#app .saco{background:rgba(0,0,0,.38);border-radius:16px;padding:6px 12px;min-width:60%}#app .saco small{color:#fff}
 #app .otros span{color:var(--tinta)}#app .otros .fuera{color:#fff}#app .otros .pillado{color:var(--sol)}
@@ -207,3 +206,11 @@ body:not(.movil) #t .temas:has([data-arco]){grid-template-columns:repeat(3,1fr) 
 #t .temas .mas18,#app .temas .mas18{font-size:.8em}
 body:not(.movil) #sala:has([data-arco]) .charla .pres{height:calc(var(--u)*9)}body:not(.movil) #sala:has([data-arco]) .charla .globito{min-height:calc(var(--u)*6.5);padding:calc(var(--u)*.8) calc(var(--u)*1.8)}body:not(.movil) #sala:has([data-arco]) #nombres{min-height:calc(var(--u)*7)}
 fieldset.debug{outline:3px dashed #FFD23F;outline-offset:8px;border-radius:12px}fieldset.debug .seg{margin-top:.6em}fieldset.debug .paso{flex-wrap:wrap}
+
+/* === mucha gente === */
+#app .tabla.mucha{grid-auto-flow:column;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(var(--filas),auto);gap:4px 6px}
+#app .tabla.mucha>div{min-height:clamp(21px,calc((100dvh - 185px)/var(--filas) - 4px),40px);padding:0 7px;gap:6px;font-size:14px;line-height:1.1;border-width:2px;border-radius:9px}
+#app .tabla.mucha.resto>div{min-height:30px}
+body.movil #nombres{flex:none!important;overflow:visible!important}
+body.movil #sala.llena #nombres button{font-size:13px;padding:3px 9px 3px 5px}body.movil #sala.llena #nombres .bicho{width:24px;height:24px}
+body:not(.movil) #sala.repleta #nombres>button,body:not(.movil) #sala.repleta #nombres .lista button{padding:.12em .7em}body:not(.movil) #sala.repleta #nombres .bicho{display:none}

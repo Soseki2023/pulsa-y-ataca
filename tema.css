@@ -185,3 +185,12 @@ body.movil #t .temas button[aria-pressed=true]{outline-color:#fff}
 #t #m>.clip{width:100%;height:auto;max-height:100%;align-self:center}#t #m:has(>.clip)>.ops{grid-template-columns:1fr;align-self:stretch;margin:0}#t #m:has(>.clip)>.enun{font-size:calc(var(--u)*3.2)}#t #m:has(>.clip)>.fila{margin-top:0}
 body:not(.movil) #cfg{align-content:start!important}body:not(.movil) #cfg fieldset:nth-child(4){grid-column:2;grid-row:2/span 2}
 .cartel{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4cqh;padding:5cqh;text-align:center;color:#fff}.cartel span{font-size:34cqh;line-height:1;animation:cPosa .6s infinite alternate}.cartel b{font:400 11cqh/1.15 Titulo,Impact,sans-serif;text-shadow:0 .08em 0 var(--tinta)}
+
+/* === modo canalla === */
+#app h1.largo,#app h1.salto.largo{font-size:clamp(26px,8.6vw,44px)}#app h2.largo{font-size:clamp(20px,6.4vw,30px)}
+#app .memo button:has(.txt){padding:0;min-width:0;overflow:hidden}
+#app .memo .txt{display:block;font-size:clamp(7px,var(--l),30px);line-height:1.05;font-weight:900;letter-spacing:-.02em;color:var(--tinta)}
+#pulla{position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:28;width:min(94vw,640px);display:flex;align-items:flex-end;gap:12px;pointer-events:none;animation:pulla .35s cubic-bezier(.2,.9,.3,1.3) both}
+#pulla .pres{width:84px;height:auto;flex:none}#pulla p{flex:1;margin:0;background:var(--papel);color:var(--tinta);border:4px solid var(--tinta);border-radius:18px;padding:11px 15px;font-weight:800;font-size:18px;line-height:1.25;box-shadow:0 6px 0 #0007}
+#t~#pulla,body:has(#t) #pulla{width:70vw}body:has(#t) #pulla p{font-size:2.1vw}body:has(#t) #pulla .pres{width:9vw}
+@keyframes pulla{from{translate:0 130%}}

@@ -130,7 +130,7 @@ En los ajustes, **Preguntas** permite elegir:
 
 - **Normal**: seis temas, que se votan en la sala.
 - **Peques**: 1.000 preguntas para niños de 7 a 10 años, con más tiempo para responder y un presentador más amable.
-- **Canalla +18**: 2.000 preguntas para adultos, con palabrotas y humor negro. En «Todos a una» y «Ataque» salen vídeos y animaciones.
+- **Canalla +18**: más de 2.200 preguntas para adultos, con muchas palabrotas y humor negro. El presentador insulta y remata casi todas las respuestas; las parejas, los dibujos y Don Ronquido usan palabras soeces. En «Todos a una» y «Ataque» salen 30 vídeos y varias animaciones. Los textos están en `modos.js` y `tacos.js`.
 
 Las preguntas están en `preguntas/peques.csv` y `preguntas/canalla.csv`; lo que dice el presentador, en `modos.js`. En la columna `Clip`, `yt:CÓDIGO:segundo` inserta un vídeo de YouTube y `gif:nombre` una animación de `clips.js`.
 

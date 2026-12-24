@@ -44,6 +44,10 @@ En todas las rondas de preguntas puntúan todos los que aciertan, según el orde
 
 **Patata caliente:** un globo se va hinchando hasta explotar. Quien lo tiene debe acertar una pregunta rápida para pasarlo. Cada pase suma 50, y si te explota pierdes 150. Fallar te bloquea 1,5 segundos y sale otra pregunta. Hay un globo por cada 7 jugadores, más o menos, y duran más cuanta más gente juega: unos 14 segundos con 2 jugadores, 24 con 10 y 46 con 28.
 
+## Acaba la frase
+
+Solo en el modo canalla. Sale una frase a medias; cada jugador elige uno de sus cuatro finales y otro jugador, el juez, se queda con el mejor sin saber de quién es. El dueño gana 200 puntos y el resto nada. Todos hacen de juez una vez. A partir de 8 jugadores se juega en varios grupos a la vez, cada uno con su juez. Con 1 o 2 jugadores decide el presentador. Las frases (`F`) y los finales (`R`) están en `frases-canalla.csv`.
+
 ## Vídeos
 
 Los vídeos arrancan callados y se les abre el sonido cuando el presentador acaba de leer. Suenan en la tele o en el móvil que lleva la partida, y en los que tengan el altavoz encendido. Los anuncios los pone YouTube y no se pueden evitar: en `videos.html` se puede quitar cualquier vídeo de las partidas que se creen con ese aparato.

@@ -56,3 +56,5 @@ function ponPulla(x) { quitaPulla(); if (!x) return; const d = document.createEl
 // El botón de Canalla en la votación: doble de grande y con arcoíris. El desfase evita que el fondo salte cada vez que se repinta.
 const estiloTema = (id, color) => id === 'canalla' ? `data-arco style="--fase:-${Math.round(performance.now() % 12000)}ms"` : `style="background:${color}"`;
 const nombreTema = (id, nombre) => id === 'canalla' ? `Modo canalla <b class="mas18" style="--fase:-${Math.round(performance.now() % 12000)}ms">+18</b>` : esc(nombre);
+// Frase a medias con su hueco, o ya acabada.
+const hueco = (texto, final) => `${esc(texto)} ${final ? `<b class="final-f">${esc(final)}</b>` : '<span class="raya" aria-label="hueco"></span>'}`;

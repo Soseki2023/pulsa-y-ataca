@@ -215,3 +215,9 @@ body.movil #nombres{flex:none!important;overflow:visible!important}
 body.movil #sala.llena #nombres button{font-size:13px;padding:3px 9px 3px 5px}body.movil #sala.llena #nombres .bicho{width:24px;height:24px}
 body:not(.movil) #sala.repleta #nombres>button,body:not(.movil) #sala.repleta #nombres .lista button{padding:.12em .7em}body:not(.movil) #sala.repleta #nombres .bicho{display:none}
 .clip.video{position:relative}.clip.tocame::after{content:"Toca el vídeo para oírlo";position:absolute;left:50%;bottom:8px;transform:translateX(-50%);background:var(--tinta);color:#fff;font-weight:800;font-size:14px;padding:5px 12px;border-radius:99px;pointer-events:none;white-space:nowrap}
+
+/* === acaba la frase === */
+.raya{display:inline-block;width:4.5em;max-width:60%;border-bottom:.16em solid currentColor;opacity:.55;vertical-align:-.05em}.final-f{color:#C2185B;text-decoration:underline;text-decoration-thickness:.09em;text-underline-offset:.16em}
+#app .brutas button{font-size:clamp(17px,4.9vw,21px);min-height:64px}
+#app .finales-m{gap:8px}#app .finales-m>div,#app .finales-m>button{background:var(--papel);color:var(--tinta);border:3px solid var(--tinta);border-radius:14px;padding:11px 14px;font-weight:750;font-size:17px;line-height:1.2;text-align:left}#app .finales-m>.sel2{background:var(--sol);outline:3px solid #fff}
+#t .frasona{font-size:calc(var(--u)*4.6)!important;line-height:1.25;width:100%}#t .finales{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(calc(var(--u)*38),1fr));gap:calc(var(--u)*1.2);width:100%}#t .finales li{background:var(--papel);color:var(--tinta);border:4px solid var(--tinta);border-radius:16px;padding:.5em .8em;font-weight:750;font-size:calc(var(--u)*2.5)}

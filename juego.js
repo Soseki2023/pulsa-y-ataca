@@ -14,7 +14,7 @@ const PATATAS = { corta: 2, normal: 3, larga: 4 };      // tandas de patata cali
 const ROBO = 150, ESPERA_HIELO = 5000, CRONO = [7, 30];   // el reloj a ciegas pide un tiempo al azar entre estos segundos
 
 const cfg = { jugadores: 28, modo: 'equipos', equipos: 4, duracion: 'normal', voz: true, nivel: 'normal',
-  rondas: { todos: true, pulsador: true, parejas: true, mayoria: true, musica: true, ataque: true, dibujo: true, patata: true, ronca: true, presentador: true, retos: true, final: true, ruleta: true } };
+  rondas: { todos: true, pulsador: true, parejas: true, mayoria: true, musica: true, ataque: true, dibujo: true, patata: true, ronca: true, frases: true, presentador: true, retos: true, final: true, ruleta: true } };
 let VEL = Number(new URLSearchParams(location.search).get('vel')) || 1; // solo para pruebas
 
 const J = { fase: 'config', d: {}, fin: 0, dur: 0, ronda: null, equipos: [], jug: new Map(), banco: [], todas: [], opiniones: [], palabras: [], usadas: new Set(), canciones: [], enJuego: false };
@@ -96,6 +96,7 @@ function elegirTema(id) {                    // sin id, gana el más votado; si 
 const igual = (a, b) => limpio(String(a || '')) === limpio(String(b || '')) && limpio(String(a || '')) !== '';
 function cambiarAparato(p, id) {             // el jugador sigue siendo el mismo, con sus puntos, pero desde otro sitio
   (J.sustituidos ||= new Map()).set(p.id, p); J.sustituidos.delete(id);
+  if (J.juzgado?.includes(p.id)) J.juzgado.push(id);
   const l = [...J.jug.values()]; p.id = id; p.on = false; p.clave = ''; p.ve = false; p.dibN = 0;
   J.jug.clear(); l.forEach(x => J.jug.set(x.id, x));
 }
@@ -174,6 +175,8 @@ function recibir(m) {
     if (!Number.isInteger(m.v) || m.v <= (p.v || 0) || m.v > d.pares) return;
     p.v = m.v; p.ms = rt;
   }
+  else if (m.t === 'final' && J.fase === 'frase' && p.mano?.[m.v] && p.fin == null) p.fin = m.v;
+  else if (m.t === 'juzga' && J.fase === 'jurado') { const g = d.grupos.find(g => g.juez === p); if (!g?.ops[m.v] || g.elegida != null) return; g.elegida = m.v; }
   else if (m.t === 'elige' && J.fase === 'dibElige' && J.dib.p === p && d.palabras[m.v]) { J.dib.elegida = d.palabras[m.v]; return; }
   else if (m.t === 'lienzo' && (J.fase === 'dibujo' || J.fase === 'dibRes')) { p.ve = p !== J.dib.p || J.dib.log.length > 0; p.dibN = 0; return; }
   else if (m.t === 'trazo' && J.fase === 'dibujo' && J.dib.p === p && Array.isArray(m.v)) return m.v.slice(0, 20).forEach(apuntarTrazo);
@@ -218,6 +221,9 @@ function vista(p) {
   if (f === 'pregunta') Object.assign(v, { n: d.n, texto: d.texto, ops: d.ops, mayoria: !!d.mayoria, yo: !!d.yo, r: p.r ? p.r.v : null, hielo: p.hielo && !p.r ? Math.max(0, (p.hielo - J.ini) / VEL) : 0, doble: !!p.doble, clip: d.clip });
   if (f === 'solucion') Object.assign(v, { n: d.n, pos: p.pos || 0, mayoria: !!d.mayoria, presen: !!d.yo, bien: p.r ? buena(d, p.r.v) : null, buena: textoBuena(d), gana: p.gana || 0, texto: d.texto, ops: d.ops, oks: d.mayoria ? d.buenas : [d.ok], r: p.r ? p.r.v : null, tension: d.tension / VEL });
   if (f === 'pulsa') Object.assign(v, { n: d.n, it: d.it, texto: d.texto, puede: puedePulsar(p), lee: { de: d.lee.de, ini: d.lee.ini, dur: d.lee.dur } });
+  if (f === 'frase') Object.assign(v, { n: d.n, texto: d.texto, juez: p.juez, mano: p.mano, r: p.fin, sinjuez: !d.grupos[0].juez });
+  if (f === 'jurado') { const g = d.grupos[p.grupo]; Object.assign(v, { n: d.n, texto: d.texto, juez: p.juez, r: g?.elegida ?? null, quien: g?.juez.nombre, finales: g?.ops.map(o => o.t) || [] }); }
+  if (f === 'fraseRes') Object.assign(v, { n: d.n, nq: d.k, texto: d.texto, final: d.g.final, ganan: d.g.ganan.map(x => x.nombre), juez: d.g.juez?.nombre, mio: d.g.ganan.includes(p), grupo: d.grupos.length > 1 ? d.k + 1 : 0, tuyo: p.grupo === d.k });
   if (f === 'turno') Object.assign(v, { n: d.n, it: d.it, texto: d.texto, pct: d.pct, quien: d.quien, b: J.turno?.bicho, mio: J.turno === p, ops: J.turno === p || J.sinTele ? d.ops : null, malas: d.malas });
   if (f === 'patata') {
     const x = J.patatas.find(x => x.p === p && !x.pum);
@@ -763,6 +769,44 @@ function distancia(a, b) {               // letras de diferencia entre dos palab
   for (let i = 1; i <= a.length; i++) { const g = [i]; for (let j = 1; j <= b.length; j++) g[j] = Math.min(f[j] + 1, g[j - 1] + 1, f[j - 1] + (a[i - 1] !== b[j - 1])); f = g; }
   return f[b.length];
 }
+/* --- acaba la frase (solo en canalla): cada uno pone un final y otro jugador, sin saber de quién es cada uno, elige el mejor --- */
+// Con mucha gente se juega en varios grupos a la vez, cada uno con su juez, para que todos juzguen una vez sin eternizarse.
+const PREMIO_FRASE = 200, gruposFrase = n => n < 8 ? 1 : Math.ceil(n / 7), vueltasFrase = n => n < 3 ? 3 : Math.ceil(n / gruposFrase(n));
+const enFrase = r => r + '…', enFinal = r => r[0].toUpperCase() + r.slice(1) + '.';
+async function rondaFrases(n, ultima) {
+  const { frases, finales } = J.modos.canalla; J.juzgado ||= []; J.finales ||= [];
+  const faltan = () => activos().filter(p => !J.juzgado.includes(p.id));
+  // En la última tanda se sigue hasta que haya juzgado todo el mundo, aunque alguien haya entrado tarde.
+  for (let i = 1; i <= n || (ultima && !pocos() && faltan().length && i <= n + 4); i++) {
+    if (!await hayGente(1) || (!pocos() && !faltan().length)) break;
+    let libres = frases.filter(f => !J.usadas.has('f:' + f)); if (!libres.length) { frases.forEach(f => J.usadas.delete('f:' + f)); libres = frases; }
+    const texto = barajar(libres)[0], solo = pocos(), gente = barajar(activos()); J.usadas.add('f:' + texto);
+    jugadores().forEach(p => { Object.assign(p, { mano: null, fin: null, juez: false, grupo: null, gana: 0 }); });
+    // Los jueces, primero quien aún no lo ha sido; los demás se reparten por igual.
+    const jueces = solo ? [] : barajar(faltan()).concat(barajar(gente.filter(p => J.juzgado.includes(p.id)))).slice(0, gruposFrase(gente.length));
+    const grupos = solo ? [{ juez: null, ops: [], elegida: null }] : jueces.map(p => { p.juez = true; J.juzgado.push(p.id); return { juez: p, ops: [], elegida: null }; });
+    const juegan = gente.filter(p => !p.juez), saca = () => { if (!J.finales.length) J.finales = barajar(finales); return J.finales.pop(); };
+    const comun = solo ? [saca(), saca(), saca(), saca()] : null, dados = new Set();
+    juegan.forEach((p, k) => { p.grupo = k % grupos.length; p.mano = comun || Array.from({ length: 4 }, () => { let x = saca(); for (let v = 0; v < 20 && dados.has(x); v++) x = saca(); dados.add(x); return x; }); });
+    grupos.forEach((g, k) => { if (g.juez) g.juez.grupo = k; });
+    const base = { n: i, total: Math.max(n, i), texto, grupos };
+    ganchos.voz(enFrase(texto)); fase('frase', base, 22000);
+    await espera(22000, () => { const l = juegan.filter(p => p.on); return l.length && l.every(p => p.fin != null); }); await acabarVoz();
+    if (solo) { const g = grupos[0]; g.final = barajar(comun)[0]; g.ganan = juegan.filter(p => p.fin != null && p.mano[p.fin] === g.final); }
+    else {
+      grupos.forEach((g, k) => { g.ops = barajar(juegan.filter(p => p.grupo === k && p.fin != null).map(p => ({ p, t: p.mano[p.fin] }))); });
+      const dura = 12000 + 2000 * Math.max(...grupos.map(g => g.ops.length)); if (!grupos.some(g => g.ops.length)) continue; ganchos.sonido('ataque');
+      fase('jurado', base, dura); await espera(dura, () => grupos.every(g => g.elegida != null || g.ops.length < 1 || !g.juez.on));
+      grupos.forEach(g => { const o = g.ops[g.elegida] || barajar(g.ops)[0]; g.final = o?.t; g.ganan = o ? [o.p] : []; });      // si el juez se duerme, decide la suerte
+    }
+    grupos.flatMap(g => g.ganan).forEach(p => { p.gana = PREMIO_FRASE; p.aporta = (p.aporta || 0) + PREMIO_FRASE; sumar(ent(p), PREMIO_FRASE); });
+    for (const [k, g] of grupos.entries()) {
+      if (!g.final) continue;
+      ganchos.sonido(g.ganan.length ? 'bien' : 'mal'); ganchos.voz(enFinal(g.final));
+      const d = durVoz(enFinal(g.final)) * VEL + 2600; fase('fraseRes', { ...base, k, g }, d); await espera(d); await acabarVoz();
+    }
+  }
+}
 function apuntarTrazo(e) {
   const log = J.dib.log; if (!Array.isArray(e) || log.length > 8000) return;
   if (e[0] === 't') {
@@ -900,7 +944,7 @@ const copia = x => Object.fromEntries(DATOS.map(k => [k, x[k]]));
 function guardarPartida(ronda, paso) {
   try {
     if (!ronda) return localStorage.removeItem(CAJON());
-    localStorage.setItem(CAJON(), JSON.stringify({ cuando: Date.now(), ronda, tema: J.tema, ruletaVista: J.ruletaVista, plan: J.plan, paso, cupo: J.cupo, vistas: J.vistas, rey1: J.rey1, cfg, jug: jugadores().map(copia), equipos: J.equipos.map(copia), usadas: [...J.usadas] }));
+    localStorage.setItem(CAJON(), JSON.stringify({ cuando: Date.now(), ronda, tema: J.tema, ruletaVista: J.ruletaVista, plan: J.plan, paso, cupo: J.cupo, vistas: J.vistas, juzgado: J.juzgado, rey1: J.rey1, cfg, jug: jugadores().map(copia), equipos: J.equipos.map(copia), usadas: [...J.usadas] }));
   } catch {}
 }
 function partidaGuardada() {
@@ -924,6 +968,7 @@ function hacerPlan(gente = jugadores().length) {
   const grupos = Object.entries({
     todos: r.todos && tandas(n), pulsador: r.pulsador && tandas(n), mayoria: r.mayoria && J.opinionesDe?.length && tandas(Math.ceil(n * .7)),
     musica: r.musica && J.canciones?.length >= 4 && tandas(n), ataque: r.ataque && tandas(n), ronca: r.ronca && unos(RONQUIDOS[cfg.duracion]), patata: r.patata && unos(PATATAS[cfg.duracion]),
+    frases: r.frases !== false && cfg.nivel === 'canalla' && J.modos?.canalla?.frases?.length && tandas(vueltasFrase(gente)),
     parejas: r.parejas && [PAREJAS[cfg.duracion]], dibujo: r.dibujo && J.palabrasDe?.length && [1], retos: r.retos && [1]      // estas van enteras y una sola vez
   }).filter(([, t]) => t);
   // Cada prueba reparte sus tandas a lo largo de toda la partida. Entre varios sorteos se queda uno sin repeticiones seguidas.
@@ -958,20 +1003,20 @@ async function jugar() {
   try {
     const hace = {
       todos: n => rondaTest(sacar(n, true)), pulsador: n => rondaPulsador(sacar(n)), parejas: n => rondaParejas(n), mayoria: n => rondaMayoria(n), musica: n => rondaTest(preguntasMusica(n)),
-      ronca: n => rondaRonca(n), ataque: n => (entidades().length < 2 ? rondaDuelo : rondaAtaque)(sacar(n, true)), dibujo: () => (activos().length < 2 ? rondaGarabatos : rondaDibujo)(), patata: n => rondaPatata(n), retos: () => rondaRetos(), final: () => rondaFinal()
+      ronca: n => rondaRonca(n), ataque: n => (entidades().length < 2 ? rondaDuelo : rondaAtaque)(sacar(n, true)), dibujo: () => (activos().length < 2 ? rondaGarabatos : rondaDibujo)(), patata: n => rondaPatata(n), retos: () => rondaRetos(), frases: n => rondaFrases(n, !J.queda.includes('frases')), final: () => rondaFinal()
     };
     // la misma prueba se presenta de otra forma si no hay rivales
-    const cual = id => id === 'mayoria' && pocos() ? 'opino' : id === 'ataque' && entidades().length < 2 ? 'duelo' : id === 'dibujo' && activos().length < 2 ? 'garabatos' : id;
+    const cual = id => id === 'mayoria' && pocos() ? 'opino' : id === 'ataque' && entidades().length < 2 ? 'duelo' : id === 'dibujo' && activos().length < 2 ? 'garabatos' : id === 'frases' && pocos() ? 'frasesyo' : id;
     const votan = votosTema(), votables = temasVoto(), habia = hayVoto(); let hay = votan.some(Boolean); elegirTema(R?.tema);
     if (!R) {
       const [id, nombre, color] = temaDe(J.tema); if (!habia) hay = false; const pica = id === 'canalla' && habia && cfg.rondas.presentador ? barajar(PRESENTA.canalla.ELEGIDO[jugadores().length === 1 ? 's' : 'g'])[0] : ''; jugadores().forEach(p => { p.voto = null; });
       ganchos.sonido('ronda'); ganchos.voz(pica ? pica : !habia || id === 'canalla' ? `¡Empieza el ${nombre}!` : hay && jugadores().length > 1 ? `¡Ha ganado ${nombre}!` : `Hoy jugamos con ${nombre}.`);
       fase('tema', { id, nombre, color, votos: hay ? votan[votables.findIndex(t => t[0] === id)] : 0, pulla: pica }, TIEMPO.tema); await espera(TIEMPO.tema); await acabarVoz();
     }
-    J.cupo = R?.cupo || 0; J.ruletaVista = !!R?.ruletaVista; J.vistas = R?.vistas || []; J.rey1 = R?.rey1 ?? 1000; J.plan = R?.plan || hacerPlan();
+    J.cupo = R?.cupo || 0; J.ruletaVista = !!R?.ruletaVista; J.vistas = R?.vistas || []; J.juzgado = R?.juzgado || []; J.finales = []; J.rey1 = R?.rey1 ?? 1000; J.plan = R?.plan || hacerPlan();
     if (cfg.rondas.presentador && !R) await intro('bienvenida');
     for (let i = R?.paso || 0; i < J.plan.length; i++) {
-      const x = J.plan[i], luego = J.plan.slice(i + 1); J.quedaTest = luego.some(y => CON_TEST.includes(y.id));
+      const x = J.plan[i], luego = J.plan.slice(i + 1); J.queda = luego.map(y => y.id); J.quedaTest = luego.some(y => CON_TEST.includes(y.id));
       guardarPartida(x.id, i);
       try {
       J.saltable = true;

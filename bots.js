@@ -28,6 +28,8 @@ const Bots = (() => {
     if (J.fase === 'turno' && J.turno === p) haz(azar(1200, 4500), () => ({ t: 'resp', v: acierta ? J.sabe : otra(d.ops, J.sabe, d.malas) }));
     if (J.fase === 'ataque' && J.ataques.some(a => a.p === p)) haz(azar(1500, 5000), () => ({ t: 'ataque', arma: uno(d.armas), rival: uno(entidades().filter(e => e !== ent(p)))?.id }));
     if (J.fase === 'parejas') haz(azar(2500, 5000), () => { b.en += azar(1800, 5200) * (1.4 - s); b.sigue = (p.v || 0) + 1 < d.pares; return { t: 'par', v: (p.v || 0) + 1 }; });
+    if (J.fase === 'frase' && p.mano) haz(azar(2500, 12000), () => ({ t: 'final', v: Math.floor(Math.random() * 4) }));
+    if (J.fase === 'jurado' && p.juez) haz(azar(3000, 9000), () => ({ t: 'juzga', v: Math.floor(Math.random() * J.d.grupos[p.grupo].ops.length) }));
     if (J.fase === 'dibElige' && J.dib.p === p) haz(azar(1000, 2500), () => ({ t: 'elige', v: Math.floor(Math.random() * d.palabras.length) }));
     if (J.fase === 'dibujo' && J.dib.p === p) {
       const mio = GARABATOS[J.dib.palabra] || GARABATOS_CANALLA[J.dib.palabra] || uno(Object.values(GARABATOS)); let i = 0;      // si no sabe dibujarla, pinta otra cosa

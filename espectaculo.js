@@ -20,6 +20,7 @@ function bicho(n, clase = '') {
 const DECORADO = {                             // [arriba, abajo, color de los anillos]
   base: ['#160B33', '#4A1478', '#E4312B'], todos: ['#160B33', '#4A1478', '#E4312B'], pulsador: ['#2A0714', '#7A1230', '#FFC914'], parejas: ['#071A3D', '#17479E', '#35C3E8'], mayoria: ['#2B1204', '#8A3C08', '#FFC914'], opino: ['#2B1204', '#8A3C08', '#FFC914'],
   musica: ['#24062E', '#8A1470', '#35C3E8'], ataque: ['#23060C', '#74101E', '#FF8A1F'], duelo: ['#23060C', '#74101E', '#FF8A1F'], dibujo: ['#04262B', '#0B6A70', '#FFC914'], garabatos: ['#04262B', '#0B6A70', '#FFC914'], patata: ['#2E0F02', '#9A3A06', '#FF5A2B'],
+  frases: ['#2A0714', '#8A1470', '#FFC914'], frasesyo: ['#2A0714', '#8A1470', '#FFC914'],
   toques: ['#06281A', '#0E6A42', '#FFC914'], crono: ['#071A3D', '#17479E', '#FFC914'], semaforo: ['#06281A', '#0E6A42', '#E4312B'], final: ['#1C1030', '#6A1B7A', '#FFC914'], ruleta: ['#160B33', '#5A1890', '#FFC914'], ultima: ['#1C1030', '#6A1B7A', '#FFC914'], fin: ['#1C1030', '#6A1B7A', '#FFC914']
 };
 const Plato = (() => {

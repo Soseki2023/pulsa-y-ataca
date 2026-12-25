@@ -231,7 +231,7 @@ function vista(p) {
   if (f === 'pulsa') Object.assign(v, { n: d.n, it: d.it, texto: d.texto, puede: puedePulsar(p), lee: { de: d.lee.de, ini: d.lee.ini, dur: d.lee.dur } });
   if (f === 'frase') Object.assign(v, { n: d.n, texto: d.texto, juez: p.juez, mano: p.mano, cambios: p.cambios, r: p.fin, sinjuez: !d.grupos[0].juez });
   if (f === 'jurado') { const g = d.grupos[p.grupo]; Object.assign(v, { n: d.n, texto: d.texto, juez: p.juez, r: g?.elegida ?? null, quien: g?.juez.nombre, finales: g?.ops.map(o => o.t) || [] }); }
-  if (f === 'fraseRes') Object.assign(v, { n: d.n, nq: d.k, texto: d.texto, final: d.g.final, ganan: d.g.ganan.map(x => x.nombre), juez: d.g.juez?.nombre, mio: d.g.ganan.includes(p), grupo: d.grupos.length > 1 ? d.k + 1 : 0, tuyo: p.grupo === d.k });
+  if (f === 'fraseRes') Object.assign(v, { n: d.n, nq: d.k, texto: d.texto, juez: d.g.juez?.nombre, ...(d.lee ? { lee: true, ganan: [] } : { final: d.g.final, ganan: d.g.ganan.map(x => x.nombre), mio: d.g.ganan.includes(p) }), grupo: d.grupos.length > 1 ? d.k + 1 : 0, tuyo: p.grupo === d.k });
   if (f === 'turno') Object.assign(v, { n: d.n, it: d.it, texto: d.texto, pct: d.pct, quien: d.quien, b: J.turno?.bicho, mio: J.turno === p, ops: J.turno === p || J.sinTele ? d.ops : null, malas: d.malas });
   if (f === 'patata') {
     const x = J.patatas.find(x => x.p === p && !x.pum);
@@ -844,6 +844,9 @@ function daMano(p) {
   p.mano = barajar(p.mazo).sort((a, b) => peso(a) - peso(b)).slice(0, 4);
 }
 const enFrase = r => r + '…', enFinal = r => r[0].toUpperCase() + r.slice(1) + '.';
+// Al acabar los jueces, el presentador lee cada frase ganadora entera: primero la frase, una pausa y el final, que no se ve hasta que lo dice.
+const GANADORA = { una: 'El juez ya ha hablado. Y la frase ganadora es esta, cabrones.', varias: 'Los jueces ya han hablado. Y las frases ganadoras son estas, cabrones.', solo: 'Pues la que más me ha puesto es esta.' };
+async function leer(t, pausa) { ganchos.voz(t); await espera(durVoz(t) * VEL); await acabarVoz(); await espera(pausa * VEL); }
 async function rondaFrases(n, ultima) {
   const { frases } = J.modos.canalla; J.juzgado ||= [];
   const faltan = () => activos().filter(p => !J.juzgado.includes(p.id));
@@ -872,10 +875,14 @@ async function rondaFrases(n, ultima) {
       grupos.forEach(g => { const o = g.ops[g.elegida] || barajar(g.ops)[0]; g.final = o?.t; g.ganan = o ? [o.p] : []; });      // si el juez se duerme, decide la suerte
     }
     grupos.flatMap(g => g.ganan).forEach(p => { p.gana = PREMIO_FRASE; p.aporta = (p.aporta || 0) + PREMIO_FRASE; sumar(ent(p), PREMIO_FRASE); });
-    for (const [k, g] of grupos.entries()) {
-      if (!g.final) continue;
-      ganchos.sonido(g.ganan.length ? 'bien' : 'mal'); ganchos.voz(enFinal(g.final));
-      const d = durVoz(enFinal(g.final)) * VEL + 2600; fase('fraseRes', { ...base, k, g }, d); await espera(d); await acabarVoz();
+    const buenas = [...grupos.entries()].filter(([, g]) => g.final), aviso = GANADORA[solo ? 'solo' : buenas.length > 1 ? 'varias' : 'una'];
+    J.saltar = false; ganchos.prepara([aviso, enFrase(texto), ...buenas.map(([, g]) => enFinal(g.final))]);
+    for (const [j, [k, g]] of buenas.entries()) {
+      fase('fraseRes', { ...base, k, g, lee: true }, ((j ? 0 : durVoz(aviso) + 300) + durVoz(enFrase(texto)) + 450) * VEL);
+      if (!j) await leer(aviso, 300);
+      await leer(enFrase(texto), 450);
+      const d = durVoz(enFinal(g.final)) * VEL + 3000; fase('fraseRes', { ...base, k, g }, d); await leer(enFinal(g.final), 0);
+      ganchos.sonido(g.ganan.length ? 'bien' : 'mal'); await espera(Math.max(2200 * VEL, J.fin - T()));
     }
   }
 }

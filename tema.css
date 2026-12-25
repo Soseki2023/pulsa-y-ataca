@@ -297,3 +297,4 @@ body:not(.movil) #sala.repleta #nombres>button,body:not(.movil) #sala.repleta #n
 #app .simon,body:not(:has(#t)) .simon{width:min(100%,56dvh);margin:auto;font-size:64px}.simPie{text-align:center;font-weight:700}#m>h2+.simon{margin-block:auto}
 /* Si el presentador está en pantalla, el logo va sin su cara */
 body:has(.pres.vivo) .logo .lcara{display:none}
+@keyframes cAplastaK{from{scale:1 1}to{scale:.72 1.04}}

@@ -1,0 +1,59 @@
+/* Preguntas del Kamasutra (modo canalla): cada postura sale como un jeroglífico, con su nombre dibujado al pie de la letra. Nadie hace la postura.
+   Se suma a las escenas de clips.js y a los sonidos de sonidosclip.js. */
+(() => {
+  const an = a => a && 'animation:' + a + ';', F = (n, f) => Array.from({ length: n }, (_, i) => f(i)).join('');
+  const B = (n, x, y, h, a = '', e = '', c = '') => `<div class="cx" style="left:${x}%;bottom:${y}%;height:${h}%;${an(a)}${e}">${bicho(n, c)}</div>`;
+  const O = (t, x, y, h, a = '', e = '') => `<div class="cx ob" style="left:${x}%;bottom:${y}%;font-size:${h}cqh;${an(a)}${e}">${t}</div>`;
+  const T = (t, x, y, h, col = '#fff', a = '') => `<div class="cx tx" style="left:${x}%;bottom:${y}%;font-size:${h}cqh;color:${col};${an(a)}">${t}</div>`;
+  const G = (w, h, d, x, y, alto, a = '', e = '') => `<div class="cx" style="left:${x}%;bottom:${y}%;height:${alto}%;${an(a)}${e}"><svg viewBox="0 0 ${w} ${h}" style="height:100%;overflow:visible"><g fill="none" stroke="#17130F" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">${d}</g></svg></div>`;
+  const bota = 'cBota .6s infinite alternate', posa = 'cPosa .8s infinite alternate', salta = 'cSaltito .35s infinite alternate', risa = 'cRisa .2s infinite alternate';
+  const giro = (cx, cy, s) => `<animateTransform attributeName="transform" type="rotate" from="0 ${cx} ${cy}" to="360 ${cx} ${cy}" dur="${s}s" repeatCount="indefinite"/>`, mece = (cx, cy, g, s) => `<animateTransform attributeName="transform" type="rotate" values="-${g} ${cx} ${cy};${g} ${cx} ${cy};-${g} ${cx} ${cy}" dur="${s}s" repeatCount="indefinite"/>`;
+  const CUCHARA = '<ellipse cx="30" cy="34" rx="24" ry="31" fill="#DDE4F0"/><ellipse cx="25" cy="29" rx="11" ry="17" fill="#fff" stroke="none"/><path d="M25 64H35L38 158Q30 168 22 158Z" fill="#C3CDDE"/>';
+  const E = {
+    misionero: ['castillo', O('⛪', 24, 15, 50) + B(38, 56, 14, 54, posa, '--bd:-70deg') + O('🧳', 72, 15, 24, bota) + O('🌴', 88, 15, 40)],
+    perrito: ['parque', O('🐶', 40, 18, 44, bota) + O('🦴', 66, 16, 18, 'cGira 3s linear infinite') + O('🐾', 82, 20, 13) + O('🐾', 90, 34, 13)],
+    vaquera: ['oeste', B(66, 42, 14, 56, salta, '--bi:120deg;--bd:-40deg', 'feliz2') + O('🤠', 42, 62, 24, salta) + O('🐎', 70, 14, 44, bota) + O('🎀', 33, 58, 12, salta)],
+    invertida: ['oeste', `<div style="position:absolute;inset:0;rotate:180deg">${B(66, 42, 22, 56, salta, '--bi:120deg;--bd:-40deg', 'feliz2')}${O('🤠', 42, 70, 24, salta)}${O('🐎', 72, 20, 40, bota)}</div>` + O('🙃', 88, 18, 20, bota)],
+    cucharitas: ['alcoba', G(60, 168, CUCHARA, 42, 16, 66, posa) + G(60, 168, CUCHARA, 56, 16, 66, posa) + O('💤', 74, 62, 20, bota)],
+    resta: ['plato', T('70 − 1', 50, 36, 40, '#FFD23F', bota) + T('= ?', 78, 16, 24) + O('🧮', 18, 16, 28)],
+    carretilla: ['parque', B(110, 74, 14, 52, posa, '--bi:60deg', 'feliz2') + G(180, 110, '<path d="M10 30H92L78 74H34Z" fill="#E4312B"/><path d="M70 50L172 26M44 74L58 96M78 74L110 100" stroke-width="8"/><circle cx="30" cy="88" r="17" fill="#17130F"/><circle cx="30" cy="88" r="6" fill="#fff"/><path d="M22 30L34 12H52L60 30M50 30L62 8H80L86 30" fill="#C96A3A"/>', 40, 14, 42, 'cVaiven 1.6s infinite alternate')],
+    loto: ['mar', G(160, 110, '<ellipse cx="80" cy="92" rx="74" ry="14" fill="#2F8F4E"/><path d="M80 88Q34 86 14 44Q50 44 80 88ZM80 88Q126 86 146 44Q110 44 80 88Z" fill="#F58BB8"/><path d="M80 88Q40 62 42 18Q76 34 80 88ZM80 88Q120 62 118 18Q84 34 80 88Z" fill="#FFB1D0"/><path d="M80 88Q56 50 80 8Q104 50 80 88Z" fill="#FFD6E6"/>', 48, 18, 60, bota) + O('🐸', 84, 16, 22, salta)],
+    tijera: ['plato', O('✂️', 44, 24, 52, 'cSacude .35s infinite alternate') + G(120, 90, '<path d="M4 8H56L62 24L54 40L62 56L54 72L60 84H4Z" fill="#fff"/><path d="M78 8H116V84H76L70 72L78 56L70 40L78 24Z" fill="#fff"/>', 78, 20, 34)],
+    helicoptero: ['ciudad', O('🚁', 50, 36, 50, 'cVaiven 1.4s infinite alternate') + O('💨', 18, 40, 20, 'cHumo 1.4s infinite')],
+    mariposa: ['parque', O('🦋', 46, 34, 44, 'cFloss .4s infinite alternate') + O('🌼', 22, 14, 22) + O('🌷', 76, 14, 26) + O('🌼', 90, 14, 18)],
+    arco: ['bosque', O('🏹', 40, 24, 50, posa) + O('🎯', 80, 26, 34)],
+    puente: ['montana', G(240, 120, '<path d="M0 84H240" stroke-width="12"/><path d="M56 104V18M184 104V18" stroke="#C93A2B" stroke-width="12"/><path d="M0 66Q32 58 56 22Q120 104 184 22Q208 58 240 66" stroke="#C93A2B" stroke-width="6"/><path d="M80 82V50M100 82V62M120 82V66M140 82V62M160 82V50M28 82V54M212 82V54" stroke="#C93A2B" stroke-width="3"/>', 50, 18, 62) + O('🚗', 50, 40, 11, 'cVaiven 1.6s infinite alternate')],
+    sirena: ['mar', O('🧜‍♀️', 46, 18, 52, bota) + O('🐚', 76, 14, 20) + O('🎶', 72, 52, 18, bota)],
+    cangrejo: ['playa', O('🦀', 48, 18, 48, 'cVaiven .7s infinite alternate') + O('🏖️', 84, 16, 30)],
+    rana: ['bosque', O('🐸', 44, 16, 48, salta) + O('🪰', 74, 56, 13, 'cSacude .2s infinite alternate') + O('🌿', 86, 14, 28)],
+    mecedora: ['alcoba', G(130, 140, `<g>${mece(64, 130, 9, 1.8)}<path d="M8 122Q64 146 122 118" stroke="#8A5A2B" stroke-width="9"/><path d="M34 128V80M98 126V80" stroke="#8A5A2B" stroke-width="8"/><path d="M24 80H104" stroke="#8A5A2B" stroke-width="11"/><path d="M34 80L20 14M50 80L38 10M66 80L56 8" stroke="#8A5A2B" stroke-width="6"/><path d="M16 16L62 6" stroke="#8A5A2B" stroke-width="9"/><path d="M28 54H96V80" stroke="#8A5A2B" stroke-width="7"/></g>`, 42, 14, 66) + O('🧶', 74, 14, 20) + O('👵', 86, 16, 30, posa)],
+    candelabro: ['castillo', G(140, 150, '<path d="M70 132V50M22 62Q22 96 70 96Q118 96 118 62M44 138H96" stroke="#C9971C" stroke-width="10"/><path d="M14 30H30V60H14ZM62 18H78V48H62ZM110 30H126V60H110Z" fill="#FFF3D6"/><path d="M22 26Q12 14 22 2Q32 14 22 26ZM70 14Q60 2 70 -10Q80 2 70 14ZM118 26Q108 14 118 2Q128 14 118 26Z" fill="#FF9A2B" stroke-width="3"/>', 48, 14, 62, posa) + O('🦇', 80, 58, 18, bota)],
+    arana: ['guarida', O('🕸️', 26, 40, 42) + O('🕷️', 58, 28, 38, 'cBota .4s infinite alternate') + B(9, 86, 14, 44, risa, '--bi:150deg;--bd:-150deg', 'triste')],
+    caracola: ['bosque', O('🐌', 40, 16, 46, 'cVaiven 3s infinite alternate') + O('🥬', 80, 15, 26) + O('⏳', 84, 52, 18, posa)],
+    elefantito: ['parque', O('🐘', 42, 14, 60, posa) + O('🥜', 78, 16, 16, bota) + O('💦', 72, 52, 18, bota)],
+    tortuga: ['playa', O('🐢', 44, 16, 46, 'cVaiven 3.4s infinite alternate') + O('🏁', 82, 16, 32)],
+    molino: ['parque', G(150, 170, `<path d="M52 164L62 62H92L102 164Z" fill="#FFF6E6"/><path d="M58 62Q77 36 96 62Z" fill="#5A6B8C"/><path d="M70 164V138H84V164" fill="#8A5A2B"/><g>${giro(77, 62, 3)}<path d="M77 62V-8M77 62V132M77 62H7M77 62H147" stroke-width="5"/><path d="M80 -6H98V44H80ZM74 130H56V80H74ZM9 59V41H59V59ZM145 65V83H95V65Z" fill="#fff" stroke-width="3"/></g>`, 46, 14, 74) + O('🐴', 80, 14, 28, bota)],
+    amazona: ['bosque', O('🐎', 40, 14, 52, bota) + O('🏹', 66, 48, 28, posa) + O('🛡️', 86, 15, 24)],
+    acordeon: ['escenario', G(170, 110, '<rect x="6" y="14" width="42" height="82" rx="8" fill="#E4312B"/><rect x="122" y="14" width="42" height="82" rx="8" fill="#E4312B"/><path d="M48 18L58 26L68 18L78 26L88 18L98 26L108 18L122 22V88L108 92L98 84L88 92L78 84L68 92L58 84L48 92Z" fill="#FFF6E6"/><path d="M58 26V84M68 18V92M78 26V84M88 18V92M98 26V84M108 18V92" stroke-width="3"/><path d="M14 26H32M14 38H32M14 50H32M14 62H32M14 74H32" stroke="#fff" stroke-width="7"/><circle cx="142" cy="34" r="4" fill="#fff"/><circle cx="142" cy="54" r="4" fill="#fff"/><circle cx="142" cy="74" r="4" fill="#fff"/>', 46, 22, 48, 'cAplastaK .7s infinite alternate') + O('🎶', 82, 48, 20, bota)],
+    yunque: ['parque', G(170, 100, '<path d="M10 14H160Q150 40 112 42V60H128V86H48V60H64V42Q22 40 10 14Z" fill="#5C6780"/><path d="M26 20H130" stroke="#93A0BC"/>', 42, 14, 42) + O('🔨', 62, 50, 36, 'cMazo .8s infinite') + O('💥', 40, 52, 16, bota)],
+    medusa: ['mar', G(120, 150, '<path d="M10 66Q10 8 60 8Q110 8 110 66Q98 56 85 66Q72 56 60 66Q48 56 35 66Q22 56 10 66Z" fill="#C78BF2"/><path d="M26 70Q14 92 28 108T24 142M48 70Q36 94 50 112T46 148M72 70Q84 94 70 112T74 148M94 70Q106 92 92 108T96 142" stroke="#C78BF2" stroke-width="7"/><circle cx="44" cy="38" r="7" fill="#17130F" stroke="none"/><circle cx="76" cy="38" r="7" fill="#17130F" stroke="none"/>', 46, 16, 68, bota) + O('🫧', 74, 44, 18, bota) + O('🐟', 86, 22, 18, 'cVaiven 1.6s infinite alternate')],
+    delfin: ['mar', O('🐬', 46, 28, 50, 'cSaltito .7s infinite alternate') + O('🏐', 78, 60, 17, bota)],
+    trapecio: ['escenario', G(200, 190, `<g>${mece(100, 0, 16, 2)}<path d="M70 0V120M130 0V120" stroke="#fff"/><path d="M62 122H138" stroke="#FFD23F" stroke-width="10"/></g>`, 40, 32, 68) + O('🎪', 82, 14, 38)],
+    columpio: ['parque', G(200, 170, `<path d="M20 166L50 8L80 166M120 166L150 8L180 166M44 8H156" stroke="#C93A2B" stroke-width="9"/><g>${mece(100, 8, 22, 1.8)}<path d="M84 10V116M116 10V116" stroke="#17130F" stroke-width="4"/><path d="M74 118H126" stroke="#FFC914" stroke-width="11"/></g>`, 48, 14, 72)],
+    estrella: ['montana', O('⭐', 48, 30, 54, bota) + O('✨', 22, 58, 18, posa) + O('✨', 78, 22, 18, posa)],
+    hamaca: ['playa', G(240, 130, '<path d="M24 126Q34 70 22 10M216 126Q206 70 218 10" stroke="#8A5A2B" stroke-width="11"/><path d="M26 44Q120 150 214 44Q120 104 26 44Z" fill="#FF7A4D"/><path d="M62 72Q120 118 178 72" stroke="#FFD23F" stroke-width="6"/><path d="M22 14Q-4 4 -14 26M22 14Q44 -6 60 18M218 14Q244 4 254 26M218 14Q196 -6 180 18" stroke="#2F9A4E" stroke-width="10"/>', 50, 14, 58) + O('🍹', 50, 18, 16, bota)],
+    trono: ['castillo', G(120, 150, '<path d="M24 6L40 24L60 4L80 24L96 6V84H24Z" fill="#C9971C"/><path d="M34 34H86V84H34Z" fill="#B3201B"/><path d="M12 74H30V112H90V74H108V146H94V128H26V146H12Z" fill="#C9971C"/><path d="M28 92H92V112H28Z" fill="#E4312B"/>', 46, 14, 68) + O('👑', 46, 80, 17, bota)],
+    catapulta: ['castillo', G(190, 130, `<path d="M20 104H150M52 104L86 58L118 104" stroke="#8A5A2B" stroke-width="10"/><circle cx="36" cy="112" r="14" fill="#8A5A2B"/><circle cx="134" cy="112" r="14" fill="#8A5A2B"/><g>${mece(86, 58, 26, 1.6)}<path d="M150 82L18 26" stroke="#A9713C" stroke-width="9"/><circle cx="18" cy="14" r="15" fill="#8D8F99"/></g>`, 44, 14, 58) + O('🏰', 86, 15, 38)],
+    tornillo: ['gimnasio', G(90, 160, '<path d="M12 8H78V30Q45 44 12 30Z" fill="#A9B4CB"/><path d="M34 18H56" stroke-width="6"/><path d="M30 38H60V128L45 154L30 128Z" fill="#C9D2E3"/><path d="M26 56L64 46M26 74L64 64M26 92L64 82M26 110L64 100M28 126L62 118"/>', 40, 14, 70, 'cSacude .3s infinite alternate') + O('🪛', 70, 26, 40, posa)],
+    cisne: ['mar', O('🦢', 46, 18, 54, 'cVaiven 2.4s infinite alternate') + O('💕', 78, 52, 20, bota)],
+    pavo: ['castillo', O('🦚', 46, 16, 58, posa) + O('😎', 82, 20, 26, bota)],
+    libro: ['guarida', G(170, 120, '<path d="M85 24Q50 4 8 14V104Q50 94 85 114Q120 94 162 104V14Q120 4 85 24Z" fill="#FFF3D6"/><path d="M85 24V114"/><path d="M22 34Q48 28 72 40M22 52Q48 46 72 58M22 70Q48 64 72 76M98 40Q122 28 148 34M98 58Q122 46 148 52M98 76Q122 64 148 70" stroke="#B89A6A" stroke-width="4"/>', 42, 16, 52, bota) + O('🪔', 74, 16, 22, posa) + O('🐒', 88, 18, 28, salta)]
+  };
+  // El 69 lleva el cartel «70 − 1»; musiquilla de sofá, original, para todas
+  const n = s => 196 * 2 ** (s / 12), son = [4.8, o => {
+    [0, 7, 10, 7, 5, 9, 12, 9].forEach((s, i) => o.tono(n(s - 12), i * .6, .55, .34, 'triangle', undefined, 900));
+    [[.3, 12], [.75, 15], [1.05, 14], [1.8, 10], [2.7, 17], [3.15, 15], [3.45, 12], [4.05, 10]].forEach(([t, s]) => { o.tono(n(s), t, .42, .2, 'sawtooth', n(s) * 1.01, 1300); o.tono(n(s) * 1.004, t, .42, .1, 'triangle'); });
+    for (let i = 0; i < 8; i++) { o.soplo(i * .6, .05, 6500, .16, 'highpass'); o.soplo(i * .6 + .4, .04, 6500, .1, 'highpass'); if (i % 2) o.soplo(i * .6, .12, 1800, .28); }
+  }];
+  for (const [k, [f, h]] of Object.entries(E)) { ESCENA_CLIP['k_' + k] = h; FONDO_CLIP['k_' + k] = f; SON_CLIP['k_' + k] = son; }
+})();

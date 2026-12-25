@@ -54,11 +54,15 @@ En todas las rondas de preguntas puntúan todos los que aciertan, según el orde
 
 ## Simón
 
-En todos los modos. Se encienden cuatro colores en un orden, cada uno con su sonido, y cada jugador lo repite en su móvil. La serie crece en un color cada vez (hasta 7, 9 u 11 según la duración) y quien falla queda fuera. Puntúa de 300 a 50 según el puesto. Los botones son solo colores. En Canalla los sonidos son otros y el presentador no dice cuáles. Está en `simon.js`.
+En todos los modos. Se encienden cuatro colores en un orden, cada uno con su sonido, y cada jugador lo repite en su móvil. La serie crece en un color cada vez (hasta 7, 9 u 11 según la duración) y quien falla queda fuera. Puntúa de 300 a 50 según el puesto. Los botones son solo colores. En Canalla suenan cuatro gemidos cómicos (`sonidos/gemido0-3.mp3`, hechos con `voz/gemidos.py` fuera del repositorio) y el presentador no dice cuáles. Está en `simon.js`.
+
+## Kamasutra
+
+Solo en el modo canalla. 47 preguntas de la categoría «Kamasutra» en `preguntas/canalla.csv`. Cada postura sale como un jeroglífico cómico con su nombre dibujado al pie de la letra; las escenas están en `kamasutra.js`.
 
 ## Acaba la frase
 
-Solo en el modo canalla. Sale una frase a medias; cada jugador elige uno de sus cuatro finales y otro jugador, el juez, se queda con el mejor sin saber de quién es. El dueño gana 200 puntos y el resto nada. Todos hacen de juez una vez. Cada jugador tiene su propio mazo de 24 finales para toda la partida: en cada ronda ve 4 al azar, el que pone se descarta, y tres veces en total puede pedir otros 4. A partir de 8 jugadores se juega en varios grupos a la vez, cada uno con su juez. Con 1 o 2 jugadores decide el presentador. Las frases (`F`) y los finales (`R`) están en `frases-canalla.csv`: hay 684 finales, así que con 28 jugadores no se repite ninguno.
+Solo en el modo canalla. Sale una frase a medias; cada jugador elige uno de sus cuatro finales y otro jugador, el juez, se queda con el mejor sin saber de quién es. El dueño gana 200 puntos y el resto nada. Todos hacen de juez una vez. Cada jugador tiene su propio mazo de 24 finales para toda la partida: en cada ronda ve 4 al azar, el que pone se descarta, y tres veces en total puede pedir otros 4. A partir de 8 jugadores se juega en varios grupos a la vez, cada uno con su juez. Con 1 o 2 jugadores decide el presentador. Cuando han elegido todos los jueces, el presentador lee en voz alta cada frase ganadora entera, y el final no se ve hasta que lo dice. Las frases (`F`) y los finales (`R`) están en `frases-canalla.csv`: hay 684 finales, así que con 28 jugadores no se repite ninguno.
 
 ## Animaciones con sonido
 

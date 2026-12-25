@@ -270,8 +270,8 @@ body:not(.movil) #sala.repleta #nombres>button,body:not(.movil) #sala.repleta #n
 
 .tib svg{overflow:visible}.tib-cola,.tib-aleta,.tib-boca{transform-box:fill-box}.tib-cola{transform-origin:100% 50%;animation:tCola .25s infinite alternate ease-in-out}.tib-aleta{transform-origin:80% 0;animation:tAleta .3s infinite alternate ease-in-out}.tib-boca{transform-origin:50% 0;animation:tBoca .3s infinite alternate}@keyframes tCola{from{transform:scaleX(1) rotate(-9deg)}to{transform:scaleX(.72) rotate(9deg)}}@keyframes tAleta{from{transform:rotate(-14deg)}to{transform:rotate(22deg)}}@keyframes tBoca{from{transform:scaleY(1.08)}to{transform:scaleY(.45)}}
 
-#mandosTele{position:fixed;z-index:99;left:50%;bottom:3vh;transform:translateX(-50%);display:flex;gap:1.2vw;padding:1.2vw;border-radius:2vw;background:#0B0720E6;box-shadow:0 0 0 3px #fff3}#mandosTele[hidden]{display:none}#mandosTele button{font-size:max(18px,2.2vw);padding:.7em 1.1em;white-space:nowrap}.kiosko:not(.raton),.kiosko:not(.raton) *{cursor:none!important}.kiosko body{overflow:hidden;overscroll-behavior:none;user-select:none;-webkit-user-select:none}
-#mandosTele button[hidden]{display:none}
+#mandosTele{display:flex;gap:.5em;flex:none}#mandosTele button{font-size:max(14px,calc(var(--u)*1.55));padding:.42em .8em;white-space:nowrap}#mandosPausa{display:flex;flex-wrap:wrap;justify-content:center;gap:1em}#mandosPausa button{font-size:max(20px,calc(var(--u)*3));padding:.6em 1em}#mandosPausa [data-a=pau]{background:var(--sol);color:var(--tinta)}#sup1,#sup2{flex:1 1 0;min-width:0}#sup2{text-align:right}.kiosko:not(.raton),.kiosko:not(.raton) *{cursor:none!important}.kiosko body{overflow:hidden;overscroll-behavior:none;user-select:none;-webkit-user-select:none}
+#mandosTele[hidden]{display:none}
 .kiosko body:not(.movil) #cfg button{padding:.62em 1em}.kiosko body:not(.movil) #cfg input[type=range]{height:2.4em}
 
 .clip.video{background:#000}.clip.video video{width:100%;height:100%;object-fit:contain;display:block}
@@ -288,3 +288,5 @@ body:not(.movil) #sala.repleta #nombres>button,body:not(.movil) #sala.repleta #n
 #app .llega~h1 .lcara{margin-block:-.16em}
 @keyframes lojo{0%,92%,100%{opacity:0}94%,98%{opacity:1}}
 @keyframes lboca{0%,50%,100%{transform:scaleY(1)}60%,68%,76%{transform:scaleY(.72)}64%,72%,80%{transform:scaleY(1.18)}}
+#t .habla h1 .logo{font-size:1.15em}#app .habla h1 .logo{font-size:1em}
+.logo .lcara .pres{position:static!important;min-height:0!important;flex:none!important;order:0!important;margin:0!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;filter:none!important;translate:none!important}

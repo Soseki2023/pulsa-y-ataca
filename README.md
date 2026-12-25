@@ -46,7 +46,7 @@ En todas las rondas de preguntas puntúan todos los que aciertan, según el orde
 
 ## Acaba la frase
 
-Solo en el modo canalla. Sale una frase a medias; cada jugador elige uno de sus cuatro finales y otro jugador, el juez, se queda con el mejor sin saber de quién es. El dueño gana 200 puntos y el resto nada. Todos hacen de juez una vez. A partir de 8 jugadores se juega en varios grupos a la vez, cada uno con su juez. Con 1 o 2 jugadores decide el presentador. Las frases (`F`) y los finales (`R`) están en `frases-canalla.csv`.
+Solo en el modo canalla. Sale una frase a medias; cada jugador elige uno de sus cuatro finales y otro jugador, el juez, se queda con el mejor sin saber de quién es. El dueño gana 200 puntos y el resto nada. Todos hacen de juez una vez. Cada jugador tiene su propio mazo de 24 finales para toda la partida: en cada ronda ve 4 al azar, el que pone se descarta, y tres veces en total puede pedir otros 4. A partir de 8 jugadores se juega en varios grupos a la vez, cada uno con su juez. Con 1 o 2 jugadores decide el presentador. Las frases (`F`) y los finales (`R`) están en `frases-canalla.csv`.
 
 ## Animaciones con sonido
 

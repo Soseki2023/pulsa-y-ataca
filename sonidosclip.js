@@ -118,7 +118,11 @@ const SON_CLIP = (() => {
     jinete: [2.4, o => { for (let k = 0; k < 4; k++) [0, .13, .26].forEach((t, i) => { o.tono(i ? 420 : 300, k * .6 + t, .07, .6, 'triangle', 180); o.soplo(k * .6 + t, .03, 1300, .3); }); grito(o, 1.7, .5, 500, 900); }],
     turista: [4, o => { banda(o, 4, { raiz: 294, mel: '0 - 2 4 - 2 0 - 5 - 4 2 - 0 -1 -', bajo: '0 - 7 - 0 - 7 - 5 - 0 - 7 - 7 -', onda: 'triangle', v: .28 }); }],
     telas: M(4, { raiz: 247, mel: '0 - 3 - 7 - 5 - 3 - 5 - 0 - - -', bajo: '0 - 0 - 3 - 3 - 5 - 5 - 0 - 0 -', bat: 'b-h-c-h-b-h-c-hh', v: .15 }),
-    rodeo: [3.2, o => { [0, .25, .5, .75, 1, 1.25].forEach(t => { o.tono(200, t, .1, .6, 'triangle', 90); o.soplo(t, .05, 900, .4); }); grito(o, 1.3, .8, 400, 1000); o.tono(140, .3, .6, .4, 'sawtooth', 100, 600); golpe(o, 2.4, 1); aplauso(o, 2.55, .55, .35); }]
+    rodeo: [3.2, o => { [0, .25, .5, .75, 1, 1.25].forEach(t => { o.tono(200, t, .1, .6, 'triangle', 90); o.soplo(t, .05, 900, .4); }); grito(o, 1.3, .8, 400, 1000); o.tono(140, .3, .6, .4, 'sawtooth', 100, 600); golpe(o, 2.4, 1); aplauso(o, 2.55, .55, .35); }],
+    perro: [5, o => { for (let t = 0; t < 4.8; t += .2) o.soplo(t, .05, 800, .35, 'lowpass'); [.4, .7, 1.9, 2.2, 3.6].forEach(t => o.tono(520, t, .13, .5, 'sawtooth', 260, 1500)); grito(o, 1.1, .6, 420, 900); grito(o, 2.8, .8, 420, 1050); }],
+    panda: [4, o => { o.tono(98, .2, 1.6, .2, 'triangle', 130); o.soplo(1.45, .35, 1200, .3, 'bandpass', 2600, 2); o.soplo(1.95, .22, 3200, 1, 'highpass'); golpe(o, 2, 1); grito(o, 2.05, .7, 300, 800); }],
+    paelleras: M(4.8, { raiz: 196, mel: '0 - 3 - 2 - 0 - -2 - 0 - -5 - - -', bajo: '0 - - - -5 - - - -4 - - - -5 - - -', bat: 'b---c---b---c---', onda: 'triangle', v: .3 }),
+    tono: [3, o => { for (let i = 0; i < 16; i++) o.tono([1320, 1760][i % 2], (i < 8 ? 0 : 1.4) + (i % 8) * .09, .08, .28, 'square', undefined, 4000); }]
   };
 })();
 

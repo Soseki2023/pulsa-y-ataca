@@ -280,3 +280,11 @@ body:not(.movil) #sala.repleta #nombres>button,body:not(.movil) #sala.repleta #n
 #t #sup .logo{font-size:2.5em;margin-block:.12em}#t #sup .num .logo{font-size:1.2em;margin:0}#app h1 .logo{font-size:1.25em}#app .llega~h1 .logo{font-size:1.15em}
 
 .paso.bots{margin-top:.7em;gap:.6em;flex-wrap:nowrap;white-space:nowrap}.paso.bots .num{font-size:1.7em;min-width:1.5em;text-align:center}
+/* La cara del logo se mueve siempre, también con los efectos bajos. */
+.logo .lcara{animation:lcara 2.4s ease-in-out infinite alternate}.logo .lcara .pres{animation:lgira 3.2s ease-in-out infinite!important;transform-origin:50% 60%}
+.logo .parpado{animation:lojo 3.6s infinite!important}.logo .boca{animation:lboca 3.2s ease-in-out infinite!important;transform-box:fill-box;transform-origin:50% 0}
+@keyframes lcara{from{rotate:-10deg}to{rotate:10deg}}
+@keyframes lgira{0%,100%{transform:translateY(0) scale(1)}30%{transform:translateY(-4%) scale(1.12)}60%,68%,76%{transform:translateY(3%) scale(1.02)}64%,72%,80%{transform:translateY(-5%) scale(1.1)}}
+#app .llega~h1 .lcara{margin-block:-.16em}
+@keyframes lojo{0%,92%,100%{opacity:0}94%,98%{opacity:1}}
+@keyframes lboca{0%,50%,100%{transform:scaleY(1)}60%,68%,76%{transform:scaleY(.72)}64%,72%,80%{transform:scaleY(1.18)}}

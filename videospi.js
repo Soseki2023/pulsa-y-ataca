@@ -1,12 +1,16 @@
 /* Vídeos propios de quien monta la fiesta, en su Raspberry Pi o en el ordenador que hace de tele. El juego no los lleva ni los sube a
    ninguna parte: un archivo con el código entre corchetes, como «Nombre [j9V78UbdzWI].mkv», sustituye a la animación. */
 const VIDEOS_PI = [
-  ['j9V78UbdzWI', /enterradores|meme del ataúd|llevan al hombro/], ['PfYnvDL0Qcw', /We Are Number One|LazyTown/], ['a1Y73sPHKxw', /Dramatic Chipmunk|bicho dramático/],
-  ['gy1B3agGNxw', /Epic Sax|Eurovisión el del saxofón/], ['ZZ5LpwO-An4', /He-Man/], ['LDU_Txk06tM', /Crab Rave/], ['mLyOj_QD4a4', /Leeroy/], ['jNQXAC9IVRw', /primer vídeo de YouTube/],
+  ['j9V78UbdzWI', /enterradores|meme del ataúd|llevan al hombro/], ['PfYnvDL0Qcw', /We Are Number One|LazyTown/], ['y8Kyi0WNg40', /Dramatic Chipmunk|bicho dramático/],
+  ['pHXDMe6QV-U', /Epic Sax|Eurovisión el del saxofón/], ['ZZ5LpwO-An4', /He-Man/], ['LDU_Txk06tM', /Crab Rave/], ['mLyOj_QD4a4', /Leeroy/], ['jNQXAC9IVRw', /primer vídeo de YouTube/],
   ['dQw4w9WgXcQ', /Rick Astley|Never Gonna/], ['J---aiyznGQ', /Keyboard Cat|gato del teclado/], ['jofNR_WkoCE', /«The Fox»|Ylvis|qué dice el zorro/], ['Ct6BUPvE2sM', /Pikotaro|Pen Pineapple|boli y la piña/],
   ['qybUFnY7Y8w', /This Too Shall|máquina de OK Go/], ['dTAAsCNK7RA', /OK Go/], ['M7FIvfx5J10', /Van Damme/], ['owGykVbfgUE', /Old Spice/], ['IJNR2EpS0jw', /Dumb Ways/], ['0Bmhjf0rKe8', /Surprised Kitty/],
   ['FzG4uDgje3M', /Dame tu cosita/], ['V0PisGe66mY', /Aserejé|Ketchup/], ['zWaymcVmJ-A', /Macarena/], ['XqZsoesa55w', /Baby Shark/], ['kJQP7kiw5Fk', /Despacito/], ['ZyhrYis509A', /Barbie Girl/],
-  ['dMH0bHeiRNg', /Evolution of Dance/], ['EwTZ2xpQwpA', /Chocolate Rain/], ['OQSNhk5ICTI', /Double Rainbow/], ['y6120QOlsfU', /Sandstorm|qué canción es esta/], ['djV11Xbc914', /Take On Me/], ['9bZkp7q19f0', /Gangnam/]
+  ['dMH0bHeiRNg', /Evolution of Dance/], ['EwTZ2xpQwpA', /Chocolate Rain/], ['OQSNhk5ICTI', /Double Rainbow/], ['y6120QOlsfU', /Sandstorm|qué canción es esta/], ['djV11Xbc914', /Take On Me/], ['9bZkp7q19f0', /Gangnam/],
+  ['wfeCIvOxXBo', /el Chikilicuatre/], ['5mKKc2F0GbQ', /El Koala, el del rock|construir El Koala|la turra El Koala/], ['M8xfzsjB2jI', /curraba el Fary|de verdad el Fary|hacía el Fary/],
+  ['hRdVg_JATII', /amaba a Laura|amaban a Laura/], ['0VIStKrCBHQ', /soy Edu|hacía Edu/], ['UKSEBn6N0RQ', /paelleras|falsos al Risitas/], ['93hq0YU3Gqk', /madre panda/], ['k85mRPqvMbE', /Crazy Frog/],
+  ['YnopHCL1Jk8', /O-Zone/], ['oavMtUWDBTM', /Trololó/], ['3GRSbr0EYYU', /Fenton/], ['KQ6zr6kCPj8', /LMFAO/], ['mDFBTdToRmw', /Little Big/], ['wCDIYvFmgW8', /Fatboy Slim/],
+  ['INscMGmhmX4', /gata Grumpy/], ['sOnqjkJTMaA', /«Thriller»/], ['astISOttCQ0', /Gummibär/], ['8vJiSSAMNWw', /Harlem Shake/], ['ZXsQAXx_ao0', /«¡hazlo!»/], ['2yJgwwDcgV8', /Nyan Cat|«nyan»/]
 ];
 const VideosPi = (() => {
   const URL_PI = 'http://127.0.0.1:8123', ARCHIVO = /\[([\w-]{11})\]\.(mkv|mp4|webm|mov|m4v)$/i, url = {}, malos = new Set();

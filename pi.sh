@@ -90,7 +90,7 @@ WIFI
     sudo udevadm control --reload && sudo udevadm trigger --subsystem-match=input --action=change && sudo udevadm settle || true
     sudo tee "$SERVICIO" >/dev/null <<UNIDAD
 [Unit]
-Description=Pulsa y Ataca en la pantalla
+Description=Vuzz en la pantalla
 Wants=dbus.socket systemd-logind.service
 After=dbus.socket systemd-logind.service systemd-user-sessions.service plymouth-quit-wait.service getty@tty1.service sound.target
 Conflicts=getty@tty1.service
@@ -135,7 +135,7 @@ UNIDAD
     return
   fi
 
-  printf '[Desktop Entry]\nType=Application\nName=Pulsa y Ataca\nExec=%s\nIcon=%s\nTerminal=false\nCategories=Game;\n' \
+  printf '[Desktop Entry]\nType=Application\nName=Vuzz\nExec=%s\nIcon=%s\nTerminal=false\nCategories=Game;\n' \
     "$carpeta/tele.sh" "$carpeta/icono.svg" | tee "$inicio" > "$menu"
   if [ -d "$escritorio" ]; then cp "$menu" "$escritorio/"; chmod +x "$escritorio/pulsa-y-ataca.desktop"; fi
 

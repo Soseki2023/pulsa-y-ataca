@@ -857,7 +857,7 @@ async function rondaDibujo() {
     const p = barajar(faltan()).sort((a, b) => (porEq[a.eq] || 0) - (porEq[b.eq] || 0))[0];
     let libres = J.palabras.filter(w => !J.usadas.has('d:' + w[0])); if (libres.length < 3) { J.palabras.forEach(w => J.usadas.delete('d:' + w[0])); libres = J.palabras; }
     // A los bots solo les tocan palabras que saben dibujar.
-    if (esBot(p.id)) { const sabe = palabrasBot(), nuevas = sabe.filter(w => !J.usadas.has('d:' + w[0])); if (sabe.length) const suyas = cfg.nivel === 'canalla' ? nuevas.filter(w => GARABATOS_CANALLA[w[0]]) : []; libres = suyas.length ? suyas : nuevas.length ? nuevas : sabe; }
+    if (esBot(p.id)) { const sabe = palabrasBot(), nuevas = sabe.filter(w => !J.usadas.has('d:' + w[0])); const suyas = cfg.nivel === 'canalla' ? nuevas.filter(w => GARABATOS_CANALLA[w[0]]) : []; if (sabe.length) libres = suyas.length ? suyas : nuevas.length ? nuevas : sabe; }
     const palabras = barajar(libres).slice(0, 3), base = { n: t, total, quien: p.nombre, color: ent(p).color };
     J.dib = { p, elegida: null, log: [], intentos: [] };
     jugadores().forEach(x => { Object.assign(x, { r: null, gana: 0, pos: 0, doble: false, casi: false, ult: '', fallos: 0, ve: false, dibN: 0, intento: null }); });

@@ -1,5 +1,5 @@
 /* Simón: cuatro colores que suenan. Los usan la tele y los móviles. En el modo canalla, cada color es un ruido de alcoba en plan cómico: muelles, azote, gemido del presentador y cabecero contra la pared. */
-const SIMON = { colores: ['#E4312B', '#1F6FEB', '#16A34A', '#F4B400'], dibujos: ['●', '▲', '■', '★'], canalla: ['🛏️', '🍑', '🥵', '🚪'], nombres: ['Rojo', 'Azul', 'Verde', 'Amarillo'] };
+const SIMON = { colores: ['#E4312B', '#1F6FEB', '#16A34A', '#F4B400'], nombres: ['Rojo', 'Azul', 'Verde', 'Amarillo'] };
 const Simon = (() => {
   let gemido = null;
   const nota = f => o => { o.tono(f, 0, .5, .4, 'triangle'); o.tono(f * 2, 0, .3, .12); o.tono(f * 1.005, 0, .45, .16, 'square', undefined, 1800); };
@@ -20,7 +20,7 @@ const Simon = (() => {
     },
     // Qué color toca en el milisegundo t de la muestra, o -1
     luz(t, n) { const k = Math.floor((t - n.sal) / n.ritmo); return k >= 0 && k < n.sec.length && (t - n.sal) % n.ritmo < n.ritmo * .68 ? n.sec[k] : -1; },
-    html: (guarro, boton) => `<div class="simon">${SIMON.colores.map((c, i) => `<${boton ? 'button' : 'div'} class="sim" data-s="${i}" style="--c:${c}" aria-label="${SIMON.nombres[i]}"><span>${(guarro ? SIMON.canalla : SIMON.dibujos)[i]}</span></${boton ? 'button' : 'div'}>`).join('')}</div>`,
+    html: boton => `<div class="simon">${SIMON.colores.map((c, i) => `<${boton ? 'button' : 'div'} class="sim" data-s="${i}" style="--c:${c}" aria-label="${SIMON.nombres[i]}"></${boton ? 'button' : 'div'}>`).join('')}</div>`,
     enciende(i) { document.querySelectorAll('.simon .sim').forEach((e, j) => e.classList.toggle('luz', i === j)); }
   };
 })();

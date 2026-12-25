@@ -54,7 +54,7 @@ En todas las rondas de preguntas puntúan todos los que aciertan, según el orde
 
 ## Simón
 
-En todos los modos. Se encienden cuatro colores en un orden, cada uno con su sonido, y cada jugador lo repite en su móvil. La serie crece en un color cada vez (hasta 7, 9 u 11 según la duración) y quien falla queda fuera. Puntúa de 300 a 50 según el puesto. En Canalla los sonidos son muelles, azote, gemido y cabecero. Está en `simon.js`.
+En todos los modos. Se encienden cuatro colores en un orden, cada uno con su sonido, y cada jugador lo repite en su móvil. La serie crece en un color cada vez (hasta 7, 9 u 11 según la duración) y quien falla queda fuera. Puntúa de 300 a 50 según el puesto. Los botones son solo colores. En Canalla los sonidos son otros y el presentador no dice cuáles. Está en `simon.js`.
 
 ## Acaba la frase
 

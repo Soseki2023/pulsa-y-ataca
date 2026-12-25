@@ -4,6 +4,7 @@ const COLORES = [
   ['Rosas', '#D6247F'], ['Naranjas', '#C65100'], ['Turquesas', '#0B7F8C'], ['Negros', '#17130F']
 ];
 const DURACION = { corta: 5, normal: 8, larga: 12 };   // preguntas por ronda
+const SIMON_MAX = { corta: 7, normal: 9, larga: 11 };      // colores de la serie más larga
 const TIEMPO = { tema: 4500, pregunta: 15000, solucion: 5500, pulsa: 20000, elegir: 7000, ataque: 14000, intro: 7000, marcador: 7000, apuesta: 14000, toques: 8000, crono: 13000, ruleta: 10000, giro: 5500, giroRes: 5000, patataRes: 7500, ronca: 25000, roncaRes: 7500, parejas: 60000, dibElige: 10000, dibujo: 60000, dibRes: 8000 };
 // Dibujan todos, uno detrás de otro. Cuantos más sois, más corto es cada turno.
 const turnoDibujo = n => ({ elige: n > 8 ? 7000 : 10000, dibuja: Math.max(25000, Math.min(60000, 68000 - 2000 * n)), final: n > 8 ? 5000 : 8000 });
@@ -14,7 +15,7 @@ const PATATAS = { corta: 2, normal: 3, larga: 4 };      // tandas de patata cali
 const ROBO = 150, ESPERA_HIELO = 5000, CRONO = [7, 30];   // el reloj a ciegas pide un tiempo al azar entre estos segundos
 
 const cfg = { jugadores: 28, modo: 'equipos', equipos: 4, duracion: 'normal', voz: true, nivel: 'normal',
-  rondas: { todos: true, pulsador: true, parejas: true, mayoria: true, musica: true, ataque: true, dibujo: true, patata: true, ronca: true, frases: true, presentador: true, retos: true, final: true, ruleta: true } };
+  rondas: { todos: true, pulsador: true, parejas: true, mayoria: true, musica: true, ataque: true, dibujo: true, patata: true, ronca: true, frases: true, presentador: true, retos: true, simon: true, final: true, ruleta: true } };
 let VEL = Number(new URLSearchParams(location.search).get('vel')) || 1; // solo para pruebas
 
 const J = { fase: 'config', d: {}, fin: 0, dur: 0, ronda: null, equipos: [], jug: new Map(), banco: [], todas: [], opiniones: [], palabras: [], usadas: new Set(), canciones: [], enJuego: false };
@@ -192,6 +193,9 @@ function recibir(m) {
     else { p.casi = d2 <= 2 && largo >= 4; p.ult = txt; p.fallos++; J.dib.intentos.push({ p, txt }); J.dib.intentos = J.dib.intentos.slice(-7); }
   }
   else if (m.t === 'ronca' && J.fase === 'ronca') { if (!robar(p, m)) return; }
+  else if (m.t === 'simon' && J.fase === 'simonToca' && p.sim == null && J.simon.has(p) && m.n === d.n && Array.isArray(m.v) && m.v.length && m.v.length <= d.sec.length) {
+    p.sim = m.v.length === d.sec.length && m.v.every((x, i) => x === d.sec[i]) ? 'bien' : 'mal'; if (p.sim === 'bien') { p.v = d.sec.length; p.simMs += rt; }
+  }
   else if (m.t === 'patata' && J.fase === 'patata') {
     const x = J.patatas.find(x => x.p === p && !x.pum);
     if (!x || m.nq !== x.nq || T() < x.castigo - 300 || x.q.ops[m.v] === undefined) return;
@@ -235,6 +239,8 @@ function vista(p) {
     if (x) Object.assign(v, { texto: x.q.texto, ops: x.q.ops, fallo: x.fallo, globo: [(x.ini - J.ini) / VEL, (x.fin - x.ini) / VEL] });
   }
   if (f === 'ronca') { const s = p.saco ||= sacoNuevo(); Object.assign(v, { n: d.n, est: s.est, pts: s.pts, ruido: s.ruido, obj: s.obj, escudo: s.escudo, sabe: s.lupa ? d.aguante : null, min: AGUANTE[0], max: AGUANTE[1] }); }
+  if (f === 'simonVe') Object.assign(v, { n: d.n, sec: d.sec, ritmo: d.ritmo / VEL, sal: d.sal / VEL, vivo: J.simon.has(p), hasta: p.v || 0, quedan: J.simon.size });
+  if (f === 'simonToca') Object.assign(v, { n: d.n, sec: d.sec, vivo: J.simon.has(p), est: p.sim ?? null, hasta: p.v || 0, quedan: [...J.simon].filter(x => x.sim !== 'mal').length });
   if (f === 'roncaRes') Object.assign(v, { n: d.n, est: p.saco?.est, aguante: d.aguante, ruido: p.saco?.ruido || 0, gana: p.gana || 0 });
   if (f === 'parejas') Object.assign(v, { n: d.n, cartas: p.cartas, pares: d.pares });
   if (f === 'dibElige') Object.assign(v, { n: d.n, quien: d.quien, mio: J.dib.p === p, palabras: J.dib.p === p ? d.palabras.map(x => x[0]) : null });
@@ -277,7 +283,7 @@ function vistaSinTele(p) {
   if (f === 'ruleta' || f === 'giro' || f === 'giroRes') Object.assign(v, { segs: d.segs, angulo: d.angulo || 0 });
   return v;
 }
-const valorReto = (tipo, v, p) => tipo === 'parejas' ? (v === p.pares ? (p.ms / 1000).toFixed(1).replace('.', ',') + ' s' : `${v} de ${p.pares} parejas`) : tipo === 'toques' ? v + ' toques' : tipo === 'crono' ? (v / 1000).toFixed(2).replace('.', ',') + ' s' : v + ' ms';
+const valorReto = (tipo, v, p) => tipo === 'simon' ? `${v} ${v === 1 ? 'color' : 'colores'}` : tipo === 'parejas' ? (v === p.pares ? (p.ms / 1000).toFixed(1).replace('.', ',') + ' s' : `${v} de ${p.pares} parejas`) : tipo === 'toques' ? v + ' toques' : tipo === 'crono' ? (v / 1000).toFixed(2).replace('.', ',') + ' s' : v + ' ms';
 function enviarA(p, forzar) {
   const v = vista(p), clave = JSON.stringify(v);
   if (clave === p.clave && !forzar) return;
@@ -711,6 +717,33 @@ async function rondaRonca(noches) {
     fase('roncaRes', { n, total: noches, aguante, orden, pillados }, TIEMPO.roncaRes); await espera(TIEMPO.roncaRes); await acabarVoz();
   }
 }
+/* --- Simón: repetir la serie de colores, que crece en uno cada vez --- */
+async function rondaSimon() {
+  const peques = cfg.nivel === 'peques', x = cfg.nivel === 'canalla' ? 'x' : '', tope = SIMON_MAX[cfg.duracion], sec = [], otro = () => { let c; do c = Math.floor(Math.random() * 4); while (sec.length > 1 && c === sec.at(-1) && c === sec.at(-2)); return c; };
+  if (!await hayGente(1)) return;
+  jugadores().forEach(p => { p.v = null; p.gana = 0; p.sim = null; p.simMs = 0; });
+  J.simon = new Set(jugadores()); const eran = J.simon.size;
+  if (!peques) sec.push(otro());
+  ganchos.voz(jerga('¡Atentos a los colores!')); let antes = 1;
+  for (let n = 1; sec.length < tope; n++) {
+    sec.push(otro()); jugadores().forEach(p => { p.sim = null; });
+    const ritmo = Math.max(peques ? 700 : 480, (x ? 860 : peques ? 900 : 760) - sec.length * 35), sal = antes ? 2900 : 900, serie = [...sec]; antes = 0;
+    fase('simonVe', { n, sec: serie, ritmo, sal }, sal + serie.length * ritmo + 250);
+    for (const [k, c] of serie.entries()) { await espera(sal + k * ritmo - (T() - J.ini)); ganchos.sonido('simon' + c + x); }
+    await espera(ritmo + 250);
+    const plazo = (peques ? 5000 : 3500) + serie.length * (peques ? 1500 : 1100);
+    ganchos.sonido('verde'); fase('simonToca', { n, sec: serie }, plazo);
+    await espera(plazo, () => { const l = activos().filter(p => J.simon.has(p)); return l.length && l.every(p => p.sim); });
+    if ([...J.simon].some(p => p.on && !p.sim)) await dormir(350);
+    J.simon.forEach(p => { if (p.sim !== 'bien') { p.sim = 'mal'; J.simon.delete(p); } }); difundir();
+    ganchos.sonido(J.simon.size ? 'bien' : 'mal'); await espera(1500);
+    if (!J.simon.size || eran > 1 && J.simon.size === 1) break;
+  }
+  const orden = jugadores().filter(p => p.v > 0).sort((a, b) => b.v - a.v || a.simMs - b.simMs), solo = jugadores().length === 1;
+  repartir(new Map(orden.map((p, i) => [p, solo ? Math.min(300, p.v * 35) : 300 - (orden.length > 1 ? 250 * i / (orden.length - 1) : 0)])));
+  ganchos.sonido(orden.length ? 'bien' : 'mal'); if (orden[0] && !solo) ganchos.voz(`Gana ${orden[0].nombre}.`);
+  fase('retoRes', { tipo: 'simon', orden, titulo: nombreDe('simon') }, 7000); await espera(7000); await acabarVoz();
+}
 async function rondaAtaque(lista) {
   for (const [i, q] of lista.entries()) {
     const n = i + 1, total = lista.length, ultima = n === total;
@@ -1007,7 +1040,7 @@ function hacerPlan(gente = jugadores().length) {
     todos: r.todos && tandas(n), pulsador: r.pulsador && tandas(n), mayoria: r.mayoria && J.opinionesDe?.length && tandas(Math.ceil(n * .7)),
     musica: r.musica && J.canciones?.length >= 4 && tandas(n), ataque: r.ataque && tandas(n), ronca: r.ronca && unos(RONQUIDOS[cfg.duracion]), patata: r.patata && unos(PATATAS[cfg.duracion]),
     frases: r.frases !== false && cfg.nivel === 'canalla' && J.modos?.canalla?.frases?.length && tandas(vueltasFrase(gente)),
-    parejas: r.parejas && [PAREJAS[cfg.duracion]], dibujo: r.dibujo && J.palabrasDe?.length && [1], retos: r.retos && [1]      // estas van enteras y una sola vez
+    parejas: r.parejas && [PAREJAS[cfg.duracion]], dibujo: r.dibujo && J.palabrasDe?.length && [1], retos: r.retos && [1], simon: r.simon && [1]      // estas van enteras y una sola vez
   }).filter(([, t]) => t);
   // Cada prueba reparte sus tandas a lo largo de toda la partida. Entre varios sorteos se queda uno sin repeticiones seguidas.
   let plan = null, peor = Infinity;
@@ -1041,7 +1074,7 @@ async function jugar() {
   try {
     const hace = {
       todos: n => rondaTest(sacar(n, true)), pulsador: n => rondaPulsador(sacar(n)), parejas: n => rondaParejas(n), mayoria: n => rondaMayoria(n), musica: n => rondaTest(preguntasMusica(n)),
-      ronca: n => rondaRonca(n), ataque: n => (entidades().length < 2 ? rondaDuelo : rondaAtaque)(sacar(n, true)), dibujo: () => (activos().length < 2 ? rondaGarabatos : rondaDibujo)(), patata: n => rondaPatata(n), retos: () => rondaRetos(), frases: n => rondaFrases(n, !J.queda.includes('frases')), final: () => rondaFinal()
+      ronca: n => rondaRonca(n), ataque: n => (entidades().length < 2 ? rondaDuelo : rondaAtaque)(sacar(n, true)), dibujo: () => (activos().length < 2 ? rondaGarabatos : rondaDibujo)(), patata: n => rondaPatata(n), retos: () => rondaRetos(), simon: () => rondaSimon(), frases: n => rondaFrases(n, !J.queda.includes('frases')), final: () => rondaFinal()
     };
     // la misma prueba se presenta de otra forma si no hay rivales
     const cual = id => id === 'mayoria' && pocos() ? 'opino' : id === 'ataque' && entidades().length < 2 ? 'duelo' : id === 'dibujo' && activos().length < 2 ? 'garabatos' : id === 'frases' && pocos() ? 'frasesyo' : id;

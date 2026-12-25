@@ -42,6 +42,7 @@ const Bots = (() => {
       const tope = azar(6, 17);
       haz(azar(800, 2500), () => { const x = p.saco; if (!x || x.est !== 'dentro') { b.sigue = false; return null; } b.en += azar(1100, 2600); b.sigue = true; return { t: 'ronca', v: x.obj.length && x.ruido >= tope ? 'sale' : 'coge', n: x.obj.length }; });
     }
+    if (J.fase === 'simonToca' && J.simon.has(p)) haz(azar(1000, 2400) + d.sec.length * 380, () => ({ t: 'simon', n: d.n, v: Math.random() < 1 - d.sec.length * .05 * (1.35 - s) ? d.sec : [...d.sec.slice(0, -1), (d.sec.at(-1) + 1) % 4] }));
     if (J.fase === 'ruleta' && J.lanza.p === p) haz(azar(1000, 2500), () => ({ t: 'lanza' }));
     if (J.fase === 'apuesta') haz(azar(1500, 7000), () => ({ t: 'apuesta', v: uno([0, .25, .5, .5, 1]) }));
     if (J.fase === 'reto') {

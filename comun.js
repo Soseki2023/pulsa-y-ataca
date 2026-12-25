@@ -98,6 +98,7 @@ const nota = (f, t, d, tipo = 'square', v = .12) => { const o = ac.createOscilla
 const SON = { tension: Array.from({ length: 13 }, (_, i) => [i % 2 ? 98 : 110, i * .095, .07]), entra: [[660, 0, .1], [880, .08, .12]], ronda: [[392, 0, .15], [523, .13, .15], [659, .26, .15], [784, .39, .4]], bien: [[523, 0, .12], [659, .1, .12], [1047, .2, .35]], mal: [[196, 0, .25], [147, .2, .5]], pulsador: [[220, 0, .4], [233, 0, .4]], ataque: [[880, 0, .1], [440, .1, .1], [880, .2, .1], [440, .3, .3]], verde: [[988, 0, .3]], tic: [[1200, 0, .03]], pasa: [[520, 0, .06], [780, .06, .08]], gruñe: [[92, 0, .5], [70, .12, .6], [84, .3, .5]], pum: [[110, 0, .5], [70, .05, .7], [55, .1, .9]], final: [[523, 0, .2], [523, .2, .1], [523, .3, .1], [698, .4, .3], [880, .7, .3], [1047, 1, .8]] };
 let finEfecto = 0;                          // cuándo acaba el último efecto, para no hablar encima
 function sonar(n) {
+  const s = /^simon(\d)(x?)$/.exec(n); if (s) return Simon.suena(+s[1], !!s[2]);
   if (!ac || !SON[n]) return; SON[n].forEach(a => nota(...a));
   if (!['tic', 'pasa', 'entra', 'tension'].includes(n)) finEfecto = Math.max(finEfecto, performance.now() + 1000 * Math.max(...SON[n].map(a => a[1] + a[2])));
 }

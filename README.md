@@ -140,7 +140,7 @@ Los nombres y las respuestas pasan por esos servicios y no son privados, así qu
 
 ## Licencias
 
-MQTT.js, PeerJS y qrcode-generator, licencia MIT. Voz: Piper, modelo es_ES davefx, dominio público (CC0). Tipografías Bowlby One y Archivo, licencia SIL OFL.
+MQTT.js, PeerJS y qrcode-generator, licencia MIT. Voz: Piper, modelo [es_ES miro](https://huggingface.co/OpenVoiceOS/pipertts_es-ES_miro) de OpenVoiceOS, licencia [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/): las grabaciones de `voz` están modificadas (tono y ecualización), llevan esa misma licencia y no se pueden usar con fines comerciales. Tipografías Bowlby One y Archivo, licencia SIL OFL.
 
 ## Aspecto
 

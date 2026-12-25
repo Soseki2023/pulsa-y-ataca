@@ -33,25 +33,34 @@ function Lienzo() {
   };
 }
 
-/* --- presentador: tronco, brazos en dos piezas y cabeza de la imagen, con párpados, boca y manos dibujados encima. Lo mueve presentador.js --- */
+/* --- presentador: tronco, cabeza y brazos en los bolsillos de la imagen; el resto de brazos, las manos, los párpados y la boca van dibujados. Lo mueve presentador.js --- */
+// Manos: la muñeca está en 0,0 y los dedos hacia arriba. Son la derecha del muñeco vista por la palma, con el pulgar a la derecha.
 const MANO = (() => {
-  const d = (h, x = '') => `<g class="m ${h}" fill="url(#piel)" stroke="#7E3F17" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round">${x}</g>`;
-  const dedo = (x, y, l, g, w = 13) => `<rect x="${-w / 2}" y="0" width="${w}" height="${l}" rx="${w / 2}" transform="translate(${x} ${y}) rotate(${g})"/>`;
-  const palma = '<path d="M-19 0C-27 14 -27 36 -20 46C-10 54 12 54 21 45C28 34 26 12 19 0Z"/>', junta = '<path d="M-17 41C-6 48 10 48 19 40" fill="none" stroke="#F3A86B" stroke-width="7"/>';
-  const puno = '<path d="M-20 0C-30 12 -30 40 -18 50C-6 57 14 57 23 48C31 36 28 12 20 0Z"/><path d="M-8 53V36M4 55V37M15 52V37" fill="none"/>';
-  return d('abierta', dedo(-17, 38, 26, 20) + dedo(-6, 42, 31, 6) + dedo(6, 42, 31, -7) + dedo(17, 38, 25, -21) + dedo(18, 14, 30, -66, 15) + palma + junta)
-    + d('indice', dedo(-9, 36, 42, 3, 14) + puno + dedo(16, 18, 24, 58, 14)) + d('pulgar', dedo(-14, 16, 42, 88, 17) + puno) + d('cerrada', puno + dedo(17, 16, 26, 52, 14));
+  const dedo = (d, w) => `<path d="${d}" stroke="#8C4A20" stroke-width="${w + 4.5}"/><path d="${d}" stroke="url(#piel)" stroke-width="${w}"/>`;
+  const forma = d => `<path d="${d}" fill="url(#piel)" stroke="#8C4A20" stroke-width="2.4"/>`, raya = d => `<path d="${d}" stroke="#B4632F" stroke-width="2.4" opacity=".75"/>`;
+  const luz = d => `<path d="${d}" stroke="#FFD0A0" stroke-width="3.5" opacity=".55"/>`, g = (n, x) => `<g class="m ${n}" fill="none" stroke-linecap="round" stroke-linejoin="round">${x}</g>`;
+  const largos = dedo('M-22 -48Q-29 -64 -33 -80', 13) + dedo('M-8 -54Q-11 -78 -12 -98', 15) + dedo('M8 -55Q9 -80 11 -103', 15) + dedo('M22 -50Q27 -72 32 -92', 15);
+  const palma = 'M-18 6C-19 -8 -31 -20 -31 -44C-31 -60 -18 -64 0 -64C20 -64 32 -60 32 -44C32 -24 20 -10 18 6Z', puno = 'M-19 6C-20 -6 -34 -16 -34 -38C-34 -58 -22 -65 0 -65C22 -65 34 -58 34 -38C34 -16 20 -6 19 6Z';
+  const doblados = l => l.map(([x, y]) => dedo(`M${x} ${y}V${y + 21}`, 13)).join('');
+  const pulgarFuera = dedo('M19 -20Q38 -28 47 -50', 16);
+  return g('palma', pulgarFuera + largos + forma(palma) + raya('M-20 -36C-6 -28 8 -34 22 -44M-14 -20C0 -14 10 -22 16 -34') + luz('M-10 -76L-11 -94M11 -80L12 -98M27 -68L31 -86'))
+    + g('dorso', pulgarFuera + largos + forma(palma) + raya('M-23 -53q3 -4 6 0M-11 -57q3 -4 7 0M5 -58q3 -4 7 0M19 -54q3 -4 6 0') + luz('M-22 -34C-18 -46 0 -48 12 -46'))
+    + g('indice', dedo('M21 -50Q23 -78 25 -106', 16) + luz('M23 -82L25 -100') + forma(puno) + doblados([[-23, -52], [-8, -56], [7, -57]]) + dedo('M25 -20Q14 -34 -8 -30', 15))
+    + g('pulgar', dedo('M22 -30Q42 -40 64 -40', 18) + luz('M44 -43L62 -44') + forma(puno) + doblados([[-24, -51], [-9, -55], [6, -55], [21, -51]]))
+    + g('puno', forma(puno) + doblados([[-24, -51], [-9, -55], [6, -55], [21, -51]]) + dedo('M27 -18Q16 -28 -6 -24', 15))
+    + g('nudillos', forma(puno) + raya('M-17 -62V-40M0 -64V-40M17 -62V-40') + luz('M-24 -34C-18 -30 10 -30 24 -34'))
+    + g('canto', dedo('M-7 -22Q-9 -62 -3 -98', 17) + dedo('M4 -18Q3 -58 5 -92', 21) + luz('M7 -52L8 -86') + dedo('M12 -14Q18 -34 13 -58', 15) + forma('M-17 6C-18 -12 -17 -30 -8 -36C4 -40 17 -32 19 -16C20 -8 18 0 17 6Z'));
 })();
-const TINTE_PIEL = '<defs><radialGradient id="piel" cx=".35" cy=".3" r=".9"><stop offset="0" stop-color="#F8B57C"/><stop offset=".6" stop-color="#E08E50"/><stop offset="1" stop-color="#B8632C"/></radialGradient></defs>';
-const PUNO = '<path d="M-23 -10H23L21 5H-21Z" fill="#F4F0EE" stroke="#8d8583" stroke-width="2" stroke-linejoin="round"/>';
+const TINTES = '<defs><radialGradient id="piel" gradientUnits="userSpaceOnUse" cx="-12" cy="-66" r="92"><stop offset="0" stop-color="#F9BB84"/><stop offset=".55" stop-color="#E99A5C"/><stop offset="1" stop-color="#C97537"/></radialGradient></defs>';
+// Manga de una pieza: presentador.js calcula su contorno en cada momento
+const BRAZO = l => `<g class="br ${l}"><g class="man"><g class="lado">${MANO}</g>${l === 'de' ? '<path d="M-20 -3Q0 3 20 -3" fill="none" stroke="#1b1a1d" stroke-width="13"/><circle cy="-2" r="13" fill="#17161a" stroke="#8d8f96" stroke-width="3.5"/><path d="M0 -9V-2L5 1" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/>' : ''}<path d="M-29 3Q0 -6 29 3L30 22H-30Z" fill="#F4F0EE" stroke="#8d8583" stroke-width="2" stroke-linejoin="round"/></g><path class="tela" fill="#191514" stroke="#080606" stroke-width="3" stroke-linejoin="round"/><path class="brillo" fill="none" stroke="#272120" stroke-width="30" stroke-linecap="round" opacity=".55"/><path class="brillo" fill="none" stroke="#352e2b" stroke-width="11" stroke-linecap="round" opacity=".5"/><path class="pliegue" fill="none" stroke="#070505" stroke-width="3.2" stroke-linecap="round" opacity=".85"/></g>`;
 const presentador = (caja = '135 0 415 1000', vivo = true) => `<svg class="pres${vivo ? ' vivo' : ''}" viewBox="${caja}" role="img" aria-label="Presentador">
-${vivo ? `${TINTE_PIEL}<g class="todo"><image href="img/tronco.webp" x="156" y="257" width="391" height="737"/>
-<g class="bol iz"><image href="img/izq0.webp" x="164" y="567" width="31" height="45"/></g><g class="bol de"><image href="img/der0.webp" x="409" y="562" width="69" height="69"/></g>` : '<image href="img/cuerpo.webp" width="667" height="1000"/>'}
+${vivo ? `${TINTES}<g class="todo"><image href="img/tronco.webp" x="156" y="257" width="391" height="737"/>
+<image class="bol iz" href="img/brazoiz.webp" x="135" y="316" width="77" height="296"/><image class="bol de" href="img/brazode.webp" x="409" y="310" width="134" height="321"/>` : '<image href="img/cuerpo.webp" width="667" height="1000"/>'}
 <g class="pcab"><image href="img/cabeza.webp" width="667" height="1000"/><g transform="scale(.651)">
-<g class="parpado"><path d="M338 230C345 200 372 190 392 192C418 195 436 220 436 245C436 262 432 272 426 272L374 272C356 268 345 252 338 230Z" fill="#EFA062"/><path d="M340 236C356 262 372 270 430 270" fill="none" stroke="#17130F" stroke-width="6" stroke-linecap="round"/>
-<path d="M519 266C525 238 550 222 575 223C605 224 630 248 638 274C634 290 622 302 606 303C575 303 540 298 519 284Z" fill="#EFA062"/><path d="M521 282C550 298 590 306 634 284" fill="none" stroke="#17130F" stroke-width="6" stroke-linecap="round"/></g>
-<g class="boca" transform="translate(464 340) scale(1 0)"><path d="M-48 -5C-20 4 20 7 48 3C38 26 16 36 -4 34C-28 31 -44 16 -48 -5Z" fill="#4A1512"/><path d="M-38 -1C-14 5 16 8 40 5L36 11C12 13 -14 11 -34 6Z" fill="#fff"/><path d="M-22 27C-10 18 14 19 24 27C12 35 -10 35 -22 27Z" fill="#D2605A"/></g></g></g>${vivo ? `<g class="br iz"><circle cx="190" cy="345" r="24" fill="#191514"/><image href="img/der1.webp" width="103" height="200" transform="translate(235 305) scale(-1 1)"/><g class="ant"><circle cx="165" cy="474" r="30" fill="#191514"/><g class="man" transform="translate(180 588)">${MANO}${PUNO}</g><image href="img/izq2.webp" x="135" y="431" width="77" height="173"/></g></g>
-<g class="br de"><image href="img/der1.webp" x="440" y="310" width="103" height="200"/><g class="ant"><circle cx="508" cy="474" r="33" fill="#191514"/><g class="man" transform="translate(449 590)"><g transform="scale(-1 1)">${MANO}</g>${PUNO}</g><image href="img/der2.webp" x="417" y="429" width="126" height="182"/></g></g></g>` : ''}</svg>`;
+<g class="parpado"><path d="M338 230C345 200 372 190 392 192C418 195 436 220 436 245C436 262 432 272 426 272L374 272C356 268 345 252 338 230Z" fill="#EFA062"/><path d="M344 262C356 226 408 226 426 268" fill="none" stroke="#17130F" stroke-width="6" stroke-linecap="round"/>
+<path d="M519 266C525 238 550 222 575 223C605 224 630 248 638 274C634 290 622 302 606 303C575 303 540 298 519 284Z" fill="#EFA062"/><path d="M526 284C542 246 602 250 624 296" fill="none" stroke="#17130F" stroke-width="6" stroke-linecap="round"/></g>
+<g class="boca" transform="translate(464 340) scale(1 0)"><path d="M-48 -5C-20 4 20 7 48 3C38 26 16 36 -4 34C-28 31 -44 16 -48 -5Z" fill="#4A1512"/><path d="M-38 -1C-14 5 16 8 40 5L36 11C12 13 -14 11 -34 6Z" fill="#fff"/><path d="M-22 27C-10 18 14 19 24 27C12 35 -10 35 -22 27Z" fill="#D2605A"/></g></g></g>${vivo ? `${BRAZO('iz')}${BRAZO('de')}</g>` : ''}</svg>`;
 // Logo: la cara del presentador y «Buzz» con una V pintada a lo bruto encima de la B.
 const logo = () => `<span class="logo" role="img" aria-label="Vuzz"><span class="lcara">${presentador('172 0 300 300', false).replace(' role="img" aria-label="Presentador"', ' aria-hidden="true"')}</span><span class="lpal" aria-hidden="true"><span class="lb">B<svg viewBox="0 0 100 100"><path d="M5 12C20 38 33 66 45 95C60 60 78 28 101 -4" fill="none" stroke="#17130F" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 12C20 38 33 66 45 95C60 60 78 28 101 -4" fill="none" stroke="#FF3B2B" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/><path d="M9 17C20 38 30 58 38 78M59 60C70 40 80 22 95 3" fill="none" stroke="#FF8A7A" stroke-width="3" stroke-linecap="round"/><path d="M45 97V112M52 88V99" stroke="#FF3B2B" stroke-width="5" stroke-linecap="round"/></svg></span>uzz</span></span>`;
 const presentadorSala = () => `<div class="charla">${presentador('95 -24 455 420')}<div class="globito"><p></p></div></div>`;
@@ -67,18 +76,20 @@ const presentadorVuela = () => `<svg class="vuelo" viewBox="-60 -40 790 1330" ro
 const rotulo = t => t === 'Vuzz' ? logo() : esc(t);      // el nombre del juego siempre es el logo
 const conPresentador = (n, saltar) => `<div class="escena${n.risa ? ' rie' : ''}" data-guasa="${n.risa ? 9 : n.guasa || 0}"><div class="habla"><h1>${rotulo(n.titulo)}</h1><div class="globito"><p></p></div><div class="puntos">${n.frases.map(() => '<i></i>').join('')}</div>${n.resumen ? `<dl class="resumen">${n.resumen.map(([a, b]) => `<div><dt>${esc(a)}</dt><dd>${esc(b)}</dd></div>`).join('')}</dl>` : ''}${saltar || ''}</div>${presentador()}</div>`;
 // ms: tiempo desde que empezó la escena. tiempos: [inicio, fin de la voz] de cada frase.
-function animaPresentador(ms, frases, tiempos, quieto, remates) {
+// La voz puede empezar tarde (espera a que acabe un efecto o a que cargue): donde suena, manda ella y no el reloj.
+function animaPresentador(ms, frases, tiempos, quieto, remates, chiste = false) {
   const g = document.querySelector('.globito'); if (!g || !tiempos) return;
   let i = 0; while (i < tiempos.length - 1 && ms >= tiempos[i + 1][0]) i++;
   if (g.dataset.i !== i + frases[i]) {
     g.dataset.i = i + frases[i]; g.firstChild.textContent = frases[i]; g.classList.remove('sale'); void g.offsetWidth; g.classList.add('sale');
     document.querySelectorAll('.puntos i').forEach((p, k) => p.classList.toggle('va', k <= i));
   }
+  if (hablando && !sonando && ms >= tiempos[i][0]) ms = tiempos[i][0];
   // El remate de un chiste no se lee hasta que lo dice; antes hay un silencio
   const rem = remates?.[i], oculto = !!rem && ms < tiempos[i][0] + rem[1] - 60, p = g.firstChild;
   if (g.dataset.o !== i + '' + oculto) { g.dataset.o = i + '' + oculto; if (oculto) { p.textContent = frases[i].slice(0, rem[0]); const s = document.createElement('span'); s.style.visibility = 'hidden'; s.textContent = frases[i].slice(rem[0]); p.append(s); } else p.textContent = frases[i]; }
-  const habla = !quieto && ms >= tiempos[i][0] && ms < tiempos[i][1] && !(rem && oculto && ms > tiempos[i][0] + rem[1] - 850);
-  Gestos.habla(habla, frases[i], quieto, i, ms >= tiempos[i][1]);
+  const habla = !quieto && !(hablando && !sonando) && ms >= tiempos[i][0] && ms < tiempos[i][1] && !(rem && oculto && ms > tiempos[i][0] + rem[1] - 850);
+  Gestos.habla(habla, frases[i], quieto, i, ms >= tiempos[i][1], chiste);
 }
 
 /* --- globo que se hincha (patata caliente) --- */
@@ -118,7 +129,7 @@ function sonar(n) {
 }
 // Voz: primero la grabada (masculina, igual en todos los aparatos). Lo que lleva nombres de jugadores no se
 // puede grabar antes: lo dice la voz del aparato, masculina si la hay y, si no, en tono más grave.
-let clip = null, turnoVoz = 0, hablando = false;      // hablando: desde que se pide una frase hasta que acaba de sonar
+let clip = null, turnoVoz = 0, hablando = false, sonando = false;      // hablando: desde que se pide una frase hasta que acaba de sonar
 const cargadas = new Map();
 function cargarVoz(k) {
   if (!cargadas.has(k)) {
@@ -130,9 +141,9 @@ function cargarVoz(k) {
 const prepararVoz = l => { if (ac) l.forEach(t => { const k = claveVoz(t); if (VOCES[k]) cargarVoz(k).catch(() => {}); }); };      // así no hay espera al empezar cada frase
 const HOMBRE = /pablo|[aá]lvaro|jorge|diego|carlos|enrique|juan|\bmale\b|hombre|es-es-x-ee[df]/i;
 async function decir(t, antes = () => 0, desde = 0) {      // desde: por dónde seguir leyendo, en milisegundos
-  const mio = ++turnoVoz, fin = () => { if (mio === turnoVoz) hablando = false; };
+  const mio = ++turnoVoz, fin = () => { if (mio === turnoVoz) hablando = sonando = false; };
   const sigue = () => clip ? ac.currentTime < clip.hasta : !!window.speechSynthesis?.speaking;
-  hablando = !!t;
+  hablando = !!t; sonando = false;
   if (t && sigue()) {                          // una frase nueva no corta la que está sonando: espera a que acabe
     if (ac && VOCES[claveVoz(t)]) cargarVoz(claveVoz(t)).catch(() => {});
     const tope = performance.now() + 9000; while (sigue() && performance.now() < tope) { await new Promise(r => setTimeout(r, 40)); if (mio !== turnoVoz) return; }
@@ -144,14 +155,14 @@ async function decir(t, antes = () => 0, desde = 0) {      // desde: por dónde 
   if (calla > 0) { await new Promise(r => setTimeout(r, calla + 60)); if (mio !== turnoVoz) return; }
   if (ac && VOCES[k]) try {
     const b = await cargarVoz(k); if (mio !== turnoVoz) return;
-    clip = ac.createBufferSource(); clip.buffer = b; clip.connect(ac.destination); clip.onended = fin; clip.hasta = ac.currentTime + b.duration - desde / 1000; clip.start(0, desde / 1000); return;
+    clip = ac.createBufferSource(); clip.buffer = b; clip.connect(ac.destination); clip.onended = fin; clip.hasta = ac.currentTime + b.duration - desde / 1000; clip.start(0, desde / 1000); sonando = true; return;
   } catch { if (mio !== turnoVoz) return; }
   if (!window.speechSynthesis) return fin();
   if (desde) t = t.slice(Math.floor(desde / 62));
   const u = new SpeechSynthesisUtterance(t), es = speechSynthesis.getVoices().filter(x => /^es/i.test(x.lang)), nac = es.filter(x => /es[-_]ES/i.test(x.lang));
   if (!speechSynthesis.getVoices().length) setTimeout(() => { if (mio === turnoVoz && !speechSynthesis.speaking) fin(); }, 1500);
   const h = nac.find(x => HOMBRE.test(x.name)) || es.find(x => HOMBRE.test(x.name)), v = h || nac[0] || es[0];
-  u.onend = u.onerror = fin; u.lang = v?.lang || 'es-ES'; if (v) u.voice = v; u.rate = 1.05; u.pitch = h ? 1 : .6; speechSynthesis.speak(u);
+  u.onstart = () => { if (mio === turnoVoz) sonando = true; }; u.onend = u.onerror = fin; u.lang = v?.lang || 'es-ES'; if (v) u.voice = v; u.rate = 1.05; u.pitch = h ? 1 : .6; speechSynthesis.speak(u);
 }
 
 /* --- Don Ronquido --- */

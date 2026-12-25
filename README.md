@@ -163,4 +163,4 @@ En los ajustes, **Preguntas** permite elegir:
 Las preguntas están en `preguntas/peques.csv` y `preguntas/canalla.csv`; lo que dice el presentador, en `modos.js`. En la columna `Clip`, `gif:nombre` una animación de `clips.js`.
 
 
-- `presentador.js`: gestos, boca y risa del presentador. Los chistes llevan un silencio antes del remate (`REMATE` en `voces.js`) y el bocadillo no lo enseña hasta que lo dice.
+- `presentador.js`: gestos, boca y risa del presentador. Los brazos y las manos van dibujados y se calculan en cada momento. Los chistes llevan un silencio antes del remate (`REMATE` en `voces.js`), el bocadillo no lo enseña hasta que lo dice y la risa espera a que acabe la voz.

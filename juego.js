@@ -19,7 +19,7 @@ const cfg = { jugadores: 28, modo: 'equipos', equipos: 4, duracion: 'normal', vo
 let VEL = Number(new URLSearchParams(location.search).get('vel')) || 1; // solo para pruebas
 
 const J = { fase: 'config', d: {}, fin: 0, dur: 0, ronda: null, equipos: [], jug: new Map(), banco: [], todas: [], opiniones: [], palabras: [], usadas: new Set(), canciones: [], enJuego: false };
-const ganchos = { cambio() {}, sonido() {}, voz() {}, musica() {}, enviar() {}, trazo() {}, hablando: () => false, prepara() {} };
+const ganchos = { cambio() {}, sonido() {}, voz() {}, musica() {}, enviar() {}, trazo() {}, hablando: () => false, sonando: () => true, prepara() {} };
 // Nadie pisa al presentador: antes de pasar a otra cosa se espera a que acabe la frase, con un tope por si falla el audio.
 const acabarVoz = (tope = 9000) => espera(tope * VEL, () => J.saltar || !ganchos.hablando());
 
@@ -221,7 +221,7 @@ function vista(p) {
   const v = { f, yo, ...(DEBUG && { debug: 1 }), ronda: J.ronda?.nombre, plato: J.plato, pausa: !!J.pausa };
   if (cfg.nivel === 'canalla') v.x = 1; if (d?.pulla) v.pulla = d.pulla;
   if (J.sinTele) Object.assign(v, vistaSinTele(p));
-  if (f === 'sala') Object.assign(v, { charla: J.charla?.frase ? [J.charla.frase, J.charla.dur, rematar(J.charla.frase)] : null, modo: cfg.modo, equipos: porEquipos() ? J.equipos.map(x => ({ nombre: x.nombre, color: x.color, n: jugadores().filter(q => q.eq === x.i).length })) : null });
+  if (f === 'sala') Object.assign(v, { charla: J.charla?.frase ? [J.charla.frase, J.charla.dur, rematar(J.charla.frase), guasa(J.charla.frase)] : null, modo: cfg.modo, equipos: porEquipos() ? J.equipos.map(x => ({ nombre: x.nombre, color: x.color, n: jugadores().filter(q => q.eq === x.i).length })) : null });
   if (f === 'sala' && !J.reanuda && !hayVoto()) v.nivel = temaDe(cfg.nivel).slice(1);
   if (f === 'sala' && !J.reanuda && hayVoto()) { const n = votosTema(); v.temas = temasVoto().map(([id, nombre, color], i) => ({ id, nombre, color, n: n[i], mio: p.voto === id })); }
   if (f === 'tema') Object.assign(v, { nombre: d.nombre, color: d.color, votos: d.votos });
@@ -303,7 +303,7 @@ function charlar() {
   if (J.fase !== 'sala' || J.enJuego || !cfg.rondas.presentador || cfg.jugadores === 1) { J.charla = null; return; }
   const a = performance.now(), n = activos().length, vale = { tele: !J.sinTele, sinTele: !!J.sinTele, equipos: porEquipos() };
   const C = J.charla ||= { n, sig: a + 1200, hasta: 0, aviso: 0, cola: [], lleno: false };
-  const di = f => { C.frase = f; C.ini = a; C.dur = durVoz(f); C.hasta = a + C.dur + 700; C.sig = C.hasta + 8000; ganchos.voz(f); difundir(); };
+  const di = f => { C.frase = f; C.ini = a; C.dur = durVoz(f); C.hasta = a + C.dur + (guasa(f) ? 2200 : 700); C.sig = C.hasta + 8000; ganchos.voz(f); difundir(); };
   if (n > C.n) C.aviso = a + 900;                  // si entran varios seguidos, un solo aviso
   C.n = n; const lleno = n >= cfg.jugadores; if (!lleno) C.lleno = false;
   if (lleno && !C.lleno) { if (a < C.hasta || ganchos.hablando()) return; C.lleno = true; C.aviso = 0; return di(COMPLETO); }
@@ -363,12 +363,18 @@ const ritmo = () => cfg.voz ? 1 : VEL;       // sin voz no hay que esperar a que
 const durVoz = t => ((typeof VOCES !== 'undefined' && VOCES[claveVoz(t)] * 10) || 900 + t.length * 62) / ritmo();
 const PAUSA = 1150;                          // silencio entre frase y frase, para que dé tiempo a entenderlas
 const rematar = (f, dicha = f) => { const x = typeof REMATE !== 'undefined' && REMATE[claveVoz(dicha)]; return x ? [x[0] + f.length - dicha.length, x[1] * 10 / ritmo()] : 0; };      // letra y milisegundo en que empieza el remate de un chiste
-const guasa = f => delModo('CHISTES').includes(f) || delModo('MONIGOTE').includes(f), callado = f => (PAUSA + (guasa(f) ? 1500 : 0)) / ritmo();      // tras un chiste se ríe
-const duraEscena = f => 1000 + f.reduce((a, x) => a + durVoz(x) + callado(x), 0) + 500;
+const guasa = f => delModo('CHISTES').includes(f) || delModo('MONIGOTE').includes(f), callado = (f, ríe) => (PAUSA + (ríe || guasa(f) ? 1500 : 0)) / ritmo();      // tras un chiste se ríe
+const duraEscena = (f, ríe) => 1000 + f.reduce((a, x) => a + durVoz(x) + callado(x, ríe), 0) + 500;
+// Espera a que la voz empiece a sonar y retrasa la escena lo mismo, para que boca, bocadillo y risa vayan con ella en todas las pantallas.
+async function alCompas() {
+  const a = T(), nf = J.nf; if (!ganchos.hablando() || ganchos.sonando()) return;
+  await espera(4000 * VEL, () => J.saltar || !ganchos.hablando() || ganchos.sonando());
+  const d = T() - a; if (J.saltar || nf !== J.nf || d < 60 * VEL) return; J.ini += d; J.fin += d; jugadores().forEach(p => p.on && enviarA(p, true));
+}
 // escritas: lo que pone el bocadillo; dichas: lo que se oye (igual, pero sin nombres de jugadores)
 async function escena(titulo, escritas, dichas = escritas, resumen = null, telon = false) {
-  let t = 1000 + (telon ? TELON : 0); const tiempos = dichas.map(f => { const i = t, d = durVoz(f); t += d + callado(f); return [i, i + d]; });
-  J.saltar = false; fase('intro', { titulo, frases: escritas, tiempos, remates: escritas.map((f, i) => rematar(f, dichas[i])), resumen, telon, guasa: guasa(dichas[0]) ? 1 : titulo === '¿Cómo vais?' ? 9 : 0 }, (duraEscena(dichas) + (telon ? TELON : 0)) * VEL);
+  const ríe = titulo === '¿Cómo vais?'; let t = 1000 + (telon ? TELON : 0); const tiempos = dichas.map(f => { const i = t, d = durVoz(f); t += d + callado(f, ríe); return [i, i + d]; });
+  J.saltar = false; fase('intro', { titulo, frases: escritas, tiempos, remates: escritas.map((f, i) => rematar(f, dichas[i])), resumen, telon, guasa: guasa(dichas[0]) ? 1 : ríe ? 9 : 0 }, (duraEscena(dichas, ríe) + (telon ? TELON : 0)) * VEL);
   ganchos.prepara(dichas);
   for (const [i, f] of dichas.entries()) {
     await espera(tiempos[i][0] * VEL - (T() - J.ini), () => J.saltar); if (J.saltar) break;
@@ -376,7 +382,7 @@ async function escena(titulo, escritas, dichas = escritas, resumen = null, telon
       const a = T(); await acabarVoz(); if (J.saltar) break; await espera(400 * VEL, () => J.saltar);
       J.ini += T() - a; J.fin += T() - a; jugadores().forEach(p => p.on && enviarA(p, true));
     }
-    ganchos.voz(f);
+    ganchos.voz(f); await alCompas();
   }
   await espera(J.fin - T(), () => J.saltar); await acabarVoz(); if (J.saltar) ganchos.voz('');
 }
@@ -389,8 +395,8 @@ function broma(tipo) {
 // El presentador se ríe: de quien corta la pregunta y falla, o al robar puntos en su duelo.
 async function burla(tipo, titulo) {
   if (!cfg.rondas.presentador) return;
-  const x = broma(tipo), d = durVoz(x), ini = 350;
-  J.saltar = false; ganchos.voz(x); fase('intro', { titulo, frases: [x], tiempos: [[ini, ini + d]], remates: [rematar(x)], risa: true }, (ini + d + 2400) * VEL);
+  const x = broma(tipo), d = durVoz(x), ini = 0;
+  J.saltar = false; ganchos.voz(x); fase('intro', { titulo, frases: [x], tiempos: [[ini, ini + d]], remates: [rematar(x)], risa: true }, (ini + d + 2400) * VEL); await alCompas();
   await espera(J.fin - T(), () => J.saltar); await acabarVoz(); if (J.saltar) ganchos.voz('');
 }
 async function comentar(quedan) {

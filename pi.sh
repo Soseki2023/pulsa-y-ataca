@@ -123,7 +123,8 @@ StandardOutput=journal
 StandardError=journal
 UtmpIdentifier=tty1
 UtmpMode=user
-Environment=PYA_LITE=1 LANG=C.UTF-8 XDG_SESSION_TYPE=wayland
+# Sin ratón ni táctil enchufados, cage no arrancaría.
+Environment=PYA_LITE=1 LANG=C.UTF-8 XDG_SESSION_TYPE=wayland WLR_LIBINPUT_NO_DEVICES=1
 ExecStart=/usr/bin/cage -s -- $carpeta/tele.sh
 Restart=on-failure
 RestartSec=5

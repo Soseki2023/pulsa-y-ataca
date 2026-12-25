@@ -1,11 +1,11 @@
 /* Lo que dice el presentador antes de cada prueba. Cada frase es un bocadillo.
    g: en grupo, s: en solitario, c: resumen escrito que se queda en pantalla (cs: en solitario). Si cambias una frase, sonará con la voz del dispositivo hasta grabarla de nuevo. */
 const REGLAS = {
-  bienvenida: { t: 'Pulsa y Ataca',            // { si, f }: la frase solo sale si se cumple la condición
-    g: ['¡Bienvenidos a Pulsa y Ataca! Soy vuestro presentador.', 'Vais a jugar varias pruebas distintas. Antes de cada una os explico, con calma, qué hay que hacer.', 'Vuestro móvil es el mando. Ahí respondéis, pulsáis y dibujáis.',
+  bienvenida: { t: 'Vuzz',            // { si, f }: la frase solo sale si se cumple la condición
+    g: ['¡Bienvenidos a Vuzz! Soy vuestro presentador.', 'Vais a jugar varias pruebas distintas. Antes de cada una os explico, con calma, qué hay que hacer.', 'Vuestro móvil es el mando. Ahí respondéis, pulsáis y dibujáis.',
       { si: 'equipos', f: 'Jugáis por equipos: los puntos de cada uno se reparten con los demás del equipo.' }, { si: 'individual', f: 'Aquí cada uno juega para sí mismo.' },
       { si: 'ruleta', f: 'Entre prueba y prueba puede salir la ruleta, que da premios y castigos.' }, 'Gana quien tenga más puntos al final. ¡Empezamos!'],
-    s: ['¡Hola! Te doy la bienvenida a Pulsa y Ataca.', 'Vas a jugar varias pruebas distintas. Antes de cada una te explico, con calma, qué hay que hacer.', { si: 'ruleta', f: 'Al acabar cada prueba giramos la ruleta, que da premios y castigos.' }, 'Al final verás cuántos puntos has conseguido. ¡Empezamos!'] },
+    s: ['¡Hola! Te doy la bienvenida a Vuzz.', 'Vas a jugar varias pruebas distintas. Antes de cada una te explico, con calma, qué hay que hacer.', { si: 'ruleta', f: 'Al acabar cada prueba giramos la ruleta, que da premios y castigos.' }, 'Al final verás cuántos puntos has conseguido. ¡Empezamos!'] },
   todos: { t: 'Todos a una', ts: 'Preguntas',
     g: ['En esta prueba respondéis todos a la vez.', 'Sale una pregunta con cuatro respuestas. Tocad en el móvil la que creáis correcta.', { si: 'noPeques', f: 'Tenéis 15 segundos, y no se puede cambiar la respuesta.' }, { si: 'esPeques', f: 'Tenéis 25 segundos, y no se puede cambiar la respuesta.' }, 'Todos los que acierten ganan puntos: 200 el primero, y un poco menos cada uno de los siguientes.', 'Si falláis, no perdéis nada. Así que responded siempre.'],
     s: ['Sale una pregunta con cuatro respuestas. Toca la que creas correcta.', { si: 'noPeques', f: 'Tienes 15 segundos. Cuanto antes aciertes, más puntos: entre 200 y 50.' }, { si: 'esPeques', f: 'Tienes 25 segundos. Cuanto antes aciertes, más puntos: entre 200 y 50.' }, 'Si fallas, no pierdes nada. Así que responde siempre.'],

@@ -107,6 +107,7 @@ const SON_CLIP = (() => {
     celda: [4, o => { banda(o, 4, { raiz: 659, mel: '0 0 4 - 0 0 4 - 0 0 4 5 4 2 0 -', bat: 'b-c-b-c-b-c-b-c-', onda: 'square', v: .16 }); [.7, 2.2, 3.3].forEach(t => grito(o, t, .5, 380, 250)); }],
     tiburones: [4, o => { banda(o, 4, { raiz: 98, bajo: '0 - - - 3 - - - 0 - 3 - 0 3 0 3', bat: '' }); [.4, 1.5, 2.4, 3.2].forEach(t => gluglu(o, t, 4)); }],
     trofeo: [4, o => { [[0, 392], [.2, 392], [.4, 392], [.6, 523], [1, 466], [1.2, 523], [1.4, 659]].forEach(([t, f]) => { o.tono(f, t, t === 1.4 ? 1 : .18, .26, 'sawtooth', undefined, 2600); o.tono(f * 1.26, t, t === 1.4 ? 1 : .18, .16, 'sawtooth', undefined, 2600); }); aplauso(o, 1.6, 2.2, .3); }],
+    tibufama: [4, o => { banda(o, 4, { raiz: 523, mel: '0 4 7 - 4 7 9 7 5 4 5 7 4 2 0 -', bat: 'b-c-b-c-b-c-b-cc', onda: 'square', v: .15 }); [0, 2].forEach(t => gluglu(o, t, 4)); aplauso(o, 2, 1.8, .22); }],
     contador: [4, o => { for (let i = 0; i < 60; i++) o.tono(1400 + i * 14, i * .055, .03, .22, 'square', undefined, 4000); brillo(o, 3.35); aplauso(o, 3.4, .5, .3); }],
     pareja: M(4, { raiz: 440, mel: '0 0 7 - 5 4 - 2 0 0 9 - 7 5 4 -', bajo: '0 - 0 - 5 - 5 - 0 - 0 - 7 - 7 -', bat: 'b-h-b-h-b-h-bbhh', v: .13 }),
     micro: [4, o => { o.tono(2600, .1, .5, .12, 'sine', 3100); [1, 1.5, 2.4].forEach(t => o.soplo(t, .05, 1200, .7)); o.soplo(3, .5, 1800, .4); }],

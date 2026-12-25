@@ -26,6 +26,33 @@ const DIBUJOS_CARTA = {
   lubricante: '<path d="M34 36L66 36L70 88L30 88Z" fill="#FF7FB0" /><rect x="40" y="18" width="20" height="18" rx="3" fill="#fff" /><rect x="37" y="52" width="26" height="20" rx="3" fill="#fff" /><path d="M50 55C55 62 55 67 50 67C45 67 45 62 50 55Z" fill="#5BC0EB" /><path d="M80 60C85 68 85 73 80 73C75 73 75 68 80 60Z" fill="#CFE8FF" />',
   cactus: '<path d="M40 88L40 28C40 12 60 12 60 28L60 88Z" fill="#3FA34D" /><path d="M40 60L28 60C18 60 18 52 18 40C18 32 28 32 28 40L28 48L40 48M60 52L72 52L72 36C72 28 82 28 82 36C82 56 80 64 72 64L60 64" fill="#3FA34D" /><path d="M50 30L50 38M46 50L46 56M54 68L54 74M24 42L22 42M78 42L76 42" fill="none" /><path d="M42 14L50 6L58 14Z" fill="#FF7FB0" />'
 };
+// Al destapar por primera vez cada dibujo en Parejas sale una de estas frases bajo el tablero.
+const FRASES_CARTA = {
+  berenjena: ['Tranquila, que así de gorda no la has visto en tu puta vida.', 'La verdura que más mandas y menos comes.', 'Al horno, dice. Sí, al horno la vas a meter tú.'],
+  platano: ['Este sí está duro, no como otros de esta sala.', 'Pélalo con cariño, que se corre.', 'Lleva potasio. Y más alegría que tu matrimonio.'],
+  pepino: ['Fresquito, con bultitos y sin quejarse. El marido perfecto.', 'Si te va a repetir, que sea por la boca, coño.', 'En la ensalada, animal. ¡En la ensalada!'],
+  chorizo: ['Torcido, rojo y grasiento. ¿Te suena de algo?', 'Dos vueltas de cuerda y no se baja. Tomad nota.', 'Ibérico, no como esa salchicha tuya de paquete.'],
+  almeja: ['Fresca del día, y no como la que tú te sabes.', 'Se abre con calor y con cariño, zoquete.', 'Cuidado al chupar, que a veces lleva arena.'],
+  conejo: ['Peludito y siempre con hambre. El conejo también.', 'Este no ve una zanahoria desde el Mundial.', 'No lo acaricies a contrapelo, bruto.'],
+  higo: ['Maduro, abierto y chorreando. Estoy hablando de fruta, cerdo.', 'De higos a brevas, como tus polvos.', 'Se come con la lengua y sin prisas, inútil.'],
+  melones: ['Mírale a los ojos, coño, que están más arriba.', 'Hay que apretarlos para saber si están en su punto.', 'Uno siempre es más grande que el otro. Es normal.'],
+  flanes: ['Míralos cómo tiemblan, como tú cuando te toca follar.', 'Sin sujetador y a la aventura.', 'Dale una palmadita y verás qué bailecito.'],
+  melocoton: ['Un culo como este no cabe en tu cama. Ni en tu vida.', 'Se muerde, se azota y se da las gracias.', 'Con pelusilla y todo, para los más exigentes.'],
+  huevos: ['Fritos, como los tienes tú de estar en ese sofá.', 'Hay que tener dos para jugar tan mal.', 'Uno mira a Cuenca y el otro a la mierda.'],
+  kiwis: ['Peludos, arrugados y colgando. Hola, papá.', 'Aféitalos antes de servir, guarro.', 'Ácidos por dentro y ásperos por fuera. Como los tuyos.'],
+  paquete: ['Vibra solo. Dile al vecino que es un cepillo de dientes.', 'Envío discreto, dice. Se oye desde el portal, coño.', 'Venía con pilas. Ya no le quedan.'],
+  paja: ['Una paja triste, como la de anoche.', 'Tu plan de todos los sábados, con lacito y todo.', 'Ha sudado más ella que tú.'],
+  pocho: ['Nos pasa a todos. A ti más, pero a todos.', '«Es que he bebido.» Ya, ya. Míralo, pobrecito.', 'Ni con grúa, chaval. Ni con grúa.'],
+  mierda: ['¡Anda, si es tu foto de perfil!', 'Más firme y con mejor cara que tú.', 'Así llevas la partida, para que te hagas una idea.'],
+  pedo: ['Ese ha venido con sorpresa. Mírate el calzoncillo.', 'El que lo destapa es el que se lo ha tirado.', 'Huele a col, a huevo y a vergüenza.'],
+  tanga: ['Más hilo dental que tela. Y luego, a buscarlo.', 'Lo llevó tu cuñado en Benidorm y no se habla de ello.', 'Si lo encuentras en tu coche, corre.'],
+  condon: ['Caducó esperándote, campeón.', 'Póntelo, que otro como tú no lo aguantamos.', 'Talla optimista. Te va a sobrar por todas partes.'],
+  esposas: ['Y ahora, ¿dónde cojones está la llave?', 'Los bomberos ya se saben tu dirección.', 'Las únicas esposas que te aguantan toda la noche.'],
+  ladilla: ['Salúdala, que lleva años viviendo contigo.', 'Tu única compañera de cama fija.', '¿Te pica? Pues no viene sola, trae familia.'],
+  cuernos: ['Lo sabía todo el mundo menos tú.', 'Agáchate al entrar, que rayas el marco.', 'Con esos cuernos coges hasta la tele de Portugal.'],
+  lubricante: ['Échale sin miedo, que lo que viene es gordo.', 'Para lo tuyo, un bote. Para tu suegra, una garrafa.', 'No era gel de manos. Ya es tarde.'],
+  cactus: ['Con esa pinta y nadie que se le siente encima.', 'Seco, tieso y pinchando. Tu ex en maceta.', 'Siéntate, siéntate. Con confianza.']
+};
 const CARTAS_CANALLA = Object.keys(DIBUJOS_CARTA);
 const dibujoCarta = k => `<svg class="dib" viewBox="0 0 100 100" aria-hidden="true"><g stroke="#17130F" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">${DIBUJOS_CARTA[k]}</g></svg>`;
 const OBJETOS_CANALLA = [['🥄', 'Una cuchara chupada por este cerdo'], ['🧦', 'Un calcetín tieso de pajas'], ['📕', 'Un Kamasutra con las hojas pegadas'], ['👓', 'Unas gafas de mirón'], ['⛓️', 'Unas esposas de follar'], ['👞', 'Un zapato que huele a ojete'], ['🏺', 'Un jarrón lleno de condones'], ['🎸', 'La guitarra de ligar, sin éxito'], ['👑', 'Una corona de rey de las pajas'], ['🔔', 'La campana de los orgasmos'], [dibujoCarta('paquete'), 'Un consolador a toda hostia'], ['🎺', 'Una trompeta que suena a pedo'], ['🥁', 'Un tambor para tocar los cojones'], ['🐔', 'Una gallina con muy mala hostia'],

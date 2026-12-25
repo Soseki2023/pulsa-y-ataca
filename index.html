@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#160B33"><title>Pulsa y Ataca</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='14' fill='%23E4312B' stroke='%2317130F' stroke-width='3'/></svg>">
-<link rel="stylesheet" href="estilo.css?v=39">
+<link rel="stylesheet" href="estilo.css?v=40">
 <style>
 body{overscroll-behavior:none}
 #app{min-height:100dvh;display:flex;flex-direction:column;padding:max(14px,env(safe-area-inset-top)) 16px max(16px,env(safe-area-inset-bottom));max-width:560px;margin:auto}
@@ -67,8 +67,10 @@ body.quema{background:#FF8A1F}
 .conglobo{display:flex;gap:12px;align-items:center;min-height:132px}.conglobo .enun{flex:1}.conglobo .hincha{width:100px;flex:none}
 .globos{display:flex;flex-wrap:wrap;justify-content:center;gap:14px 22px}.globos div{display:grid;justify-items:center;gap:4px}.globos .hincha{width:96px}
 .pumba{width:min(70%,240px)}
-.memo{flex:1;display:grid;gap:9px;max-height:calc(var(--filas)*118px);min-height:0}
-.memo button{border-radius:14px;background:var(--tinta);font-size:clamp(28px,9vw,46px);line-height:1;min-height:52px;touch-action:none}
+.memo{flex:1;display:grid;grid-template-rows:repeat(var(--filas),minmax(38px,1fr));gap:9px;max-height:calc(var(--filas)*118px);min-height:0}
+.memo button{border-radius:14px;background:var(--tinta);font-size:clamp(28px,9vw,46px);line-height:1;min-height:0;padding:0;overflow:hidden;position:relative;touch-action:none}
+.dicho{flex:none;height:2.9em;margin:0;display:flex;align-items:center;justify-content:center;text-align:center;font-weight:700;font-size:clamp(14px,4vw,18px);line-height:1.2;text-wrap:balance}
+.dicho span{animation:dicho .3s}@keyframes dicho{from{transform:scale(.7);opacity:0}}
 .memo .ab{background:var(--papel);box-shadow:inset 0 0 0 3px var(--tinta)}
 .memo .ok{background:#BFE8CB}
 #van{float:right}
@@ -91,10 +93,10 @@ body.quema{background:#FF8A1F}
 .medidor{position:relative;width:100%;height:24px;border:4px solid var(--tinta);border-radius:99px;background:var(--papel);overflow:hidden}.medidor i{position:absolute;top:0;bottom:0}.medidor .riesgo{right:0;background:repeating-linear-gradient(135deg,#F6B3AE 0 8px,#FFDCD9 8px 16px)}.medidor .va{left:0;background:var(--tinta)}.medidor .marca{width:6px;margin-left:-3px;background:var(--rojo)}
 .dato{display:flex;justify-content:space-between;width:100%;font-size:16px}.otros{display:flex;flex-wrap:wrap;justify-content:center;gap:5px;font-size:14px;max-height:84px;overflow:auto}.otros span{background:var(--papel);border-radius:99px;padding:2px 10px}.otros .pillado{background:var(--tinta);color:var(--sol)}.otros .fuera{background:var(--verde);color:#fff}
 .dos{display:grid;grid-template-columns:1fr 1fr;gap:12px;flex:none;margin-top:12px}.dos .btn{min-height:92px;margin:0;padding:8px;font-size:21px}.dos .sale{background:var(--verde);color:#fff}.dos .btn:disabled{opacity:.4}
-</style><link rel="stylesheet" href="tema.css?v=39"></head><body>
+</style><link rel="stylesheet" href="tema.css?v=40"></head><body>
 <div id="app"><header id="cab" hidden></header><div id="barra" hidden><i></i></div><div id="ronda" hidden></div><main id="m"></main></div>
 <div id="aviso" role="status" hidden></div>
-<script src="lib/mqtt.min.js"></script><script src="lib/peerjs.min.js"></script><script src="red.js?v=39"></script><script src="comun.js?v=39"></script><script src="espectaculo.js?v=39"></script><script src="clips.js?v=39"></script><script src="ruidos.js?v=39"></script><script src="sonidosclip.js?v=39"></script><script src="tacos.js?v=39"></script>
+<script src="lib/mqtt.min.js"></script><script src="lib/peerjs.min.js"></script><script src="red.js?v=40"></script><script src="comun.js?v=40"></script><script src="espectaculo.js?v=40"></script><script src="decorados.js?v=40"></script><script src="clips.js?v=40"></script><script src="ruidos.js?v=40"></script><script src="sonidosclip.js?v=40"></script><script src="tacos.js?v=40"></script>
 <script>
 const $ = id => document.getElementById(id), m = $('m');
 const guarda = (k, v) => { try { v === undefined ? 0 : localStorage.setItem(k, v); return localStorage.getItem(k); } catch { return v ?? null; } };
@@ -469,15 +471,21 @@ function pinta(n, nueva) {
   if (n.f === 'giroRes' && n.mio && !n.bueno) { Efecto.destello('#FF3B2B'); Efecto.tiembla(); }
 }
 /* --- parejas --- */
+const pullasDichas = {};                 // en el siguiente tablero, el mismo dibujo trae otra frase
+function pullaCarta(c) {
+  let q = pullasDichas[c]; if (!q?.length) q = pullasDichas[c] = [...FRASES_CARTA[c]].sort(() => Math.random() - .5);
+  return q.pop();
+}
 function memoria(n) {
-  m.className = ''; const cols = 4; let abiertas = [], hechas = 0;
-  m.innerHTML = `<p class="enun">Encuentra las ${n.pares} parejas <span id="van">0 de ${n.pares}</span></p><div class="memo" style="grid-template-columns:repeat(${cols},minmax(0,1fr));--filas:${n.cartas.length / cols}">${n.cartas.map((_, i) => `<button data-c="${i}" aria-label="Carta ${i + 1}"></button>`).join('')}</div>`;
+  m.className = ''; const cols = 4; let abiertas = [], hechas = 0; const canalla = !!DIBUJOS_CARTA[n.cartas[0]], vistas = new Set();
+  m.innerHTML = `<p class="enun">Encuentra las ${n.pares} parejas <span id="van">0 de ${n.pares}</span></p><div class="memo" style="grid-template-columns:repeat(${cols},minmax(0,1fr));--filas:${n.cartas.length / cols}">${n.cartas.map((_, i) => `<button data-c="${i}" aria-label="Carta ${i + 1}"></button>`).join('')}</div>${canalla ? '<p class="dicho" id="dicho" aria-live="polite"></p>' : ''}`;
   const cs = [...m.querySelectorAll('.memo button')];
   const tapa = b => { b.classList.remove('ab'); b.innerHTML = ''; };
   cs.forEach((b, i) => tocar(b, () => {
     if (e.pausa || e.f !== 'parejas' || b.classList.contains('ab')) return;
     if (abiertas.length === 2) { abiertas.forEach(x => tapa(cs[x])); abiertas = []; }     // no hace falta esperar
     b.classList.add('ab'); const c = n.cartas[i]; if (DIBUJOS_CARTA[c]) b.innerHTML = dibujoCarta(c); else b.textContent = c; abiertas.push(i);
+    if (canalla && !vistas.has(c)) { vistas.add(c); $('dicho').innerHTML = `<span>${esc(pullaCarta(c))}</span>`; }
     if (abiertas.length < 2) return;
     const [x, y] = abiertas;
     if (n.cartas[x] === n.cartas[y]) {
@@ -525,7 +533,7 @@ function adivinar(n, nueva) {
 function opciones(r, malas) {
   if (e.clip && r != null && m.querySelector('.clip')) { m.querySelectorAll('.ops button').forEach((b, i) => { b.disabled = true; b.classList.toggle('sel', i === r); b.classList.toggle('no', i !== r); }); return; }      // sin tocar el vídeo
   m.className = '';
-  m.innerHTML = `<p class="enun">${esc(e.texto)}${e.doble ? ' <u>Vale doble</u>' : ''}${e.mayoria ? `<br><small>${e.yo ? '¿Qué diría el presentador?' : '¿Qué dirá la mayoría?'}</small>` : ''}</p>${e.clip ? clipHTML(e.clip) : ''}${e.pct != null ? `<p>${leidoPct(e.pct)}</p>` : ''}<div class="ops${malas.length || r != null ? '' : ' entra'}">${e.ops.map((o, i) => `<button class="op${i} ${r === i ? 'sel' : r != null || malas.includes(i) ? 'no' : ''}" data-i="${i}">${'ABCD'[i]}. ${esc(o)}</button>`).join('')}</div>`;
+  m.innerHTML = `<p class="enun">${esc(e.texto)}${e.doble ? ' <u>Vale doble</u>' : ''}${e.mayoria ? `<br><small>${e.yo ? '¿Qué diría el presentador?' : '¿Qué dirá la mayoría?'}</small>` : ''}</p>${e.clip ? clipHTML(e.clip, e.ops) : ''}${e.pct != null ? `<p>${leidoPct(e.pct)}</p>` : ''}<div class="ops${malas.length || r != null ? '' : ' entra'}">${e.ops.map((o, i) => `<button class="op${i} ${r === i ? 'sel' : r != null || malas.includes(i) ? 'no' : ''}" data-i="${i}">${'ABCD'[i]}. ${esc(o)}</button>`).join('')}</div>`;
   const bs = [...m.querySelectorAll('.ops button')];
   const falta = (e.hielo || 0) - rt();
   if (falta > 0 && r == null) {

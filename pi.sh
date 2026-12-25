@@ -68,9 +68,19 @@ if [ -n "$LITE" ]; then
   EXTRA=(--ozone-platform=wayland); export GDK_BACKEND=wayland
   # Sonido por el HDMI. Para otra salida, escribe parte de su nombre (wpctl status -n) en el archivo «salida».
   ( SALIDA="$(cat "$HOME/.local/share/pulsa-y-ataca/salida" 2>/dev/null || echo hdmi)"
-    for _ in $(seq 30); do
+    for N in $(seq 40); do
       ID="$(wpctl status -n | sed -n '/Sinks:/,/Sources:/p' | grep -i -- "$SALIDA" | grep -oE '[0-9]+\.' | head -1 | tr -d .)"
-      [ -n "$ID" ] && wpctl set-default "$ID" && wpctl set-mute "$ID" 0 && wpctl set-volume "$ID" 1.0 && break
+      [ -n "$ID" ] && { wpctl set-mute "$ID" 0; wpctl set-volume "$ID" 1.0; wpctl set-default "$ID" && break; }
+      # Si la pantalla se enchufó tarde, el sistema de sonido no la ve hasta que se reinicia.
+      [ "$N" = 6 ] && systemctl --user restart wireplumber
+      # Y si aun así no la ofrece, se crea la salida a mano en el HDMI que tenga altavoces.
+      if [ "$N" = 14 ] && [ "$SALIDA" = hdmi ]; then
+        for C in 0 1; do
+          grep -q 'sad_count[[:space:]]*[1-9]' /proc/asound/vc4hdmi$C/eld* || continue
+          pw-cli create-node adapter "{ factory.name=api.alsa.pcm.sink node.name=hdmi-juego node.description=Pantalla media.class=Audio/Sink api.alsa.path=\"sysdefault:CARD=vc4hdmi$C\" audio.format=S16LE audio.rate=48000 audio.channels=2 audio.position=[FL,FR] object.linger=true }"
+          break
+        done
+      fi
       sleep 1
     done ) >/dev/null 2>&1 9>&- &
 fi

@@ -66,7 +66,13 @@ LITE="${PYA_LITE:-}"; EXTRA=()
 [[ "$(locale charmap 2>/dev/null)" = UTF-8 ]] || { unset LC_ALL LC_CTYPE; export LANG=C.UTF-8; }
 if [ -n "$LITE" ]; then
   EXTRA=(--ozone-platform=wayland); export GDK_BACKEND=wayland
-  ( for _ in $(seq 20); do wpctl set-volume @DEFAULT_AUDIO_SINK@ 1.0 && break; sleep 1; done ) >/dev/null 2>&1 9>&- &
+  # Sonido por el HDMI. Para otra salida, escribe parte de su nombre (wpctl status -n) en el archivo «salida».
+  ( SALIDA="$(cat "$HOME/.local/share/pulsa-y-ataca/salida" 2>/dev/null || echo hdmi)"
+    for _ in $(seq 30); do
+      ID="$(wpctl status -n | sed -n '/Sinks:/,/Sources:/p' | grep -i -- "$SALIDA" | grep -oE '[0-9]+\.' | head -1 | tr -d .)"
+      [ -n "$ID" ] && wpctl set-default "$ID" && wpctl set-mute "$ID" 0 && wpctl set-volume "$ID" 1.0 && break
+      sleep 1
+    done ) >/dev/null 2>&1 9>&- &
 fi
 # En una Raspberry con Pi-hole no se ofrece apagar: dejaría la casa sin DNS.
 FUERA='Ir al escritorio'; [ -n "$LITE" ] && FUERA='Cerrar el juego'

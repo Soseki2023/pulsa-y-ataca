@@ -25,6 +25,7 @@ principal() {
   if [ "$(id -u)" = 0 ]; then echo "Ejecútalo con tu usuario normal, sin sudo."; exit 1; fi
 
   if [ "${1:-}" = quitar ]; then
+    sudo rm -f /etc/chromium/policies/managed/pulsa-y-ataca.json
     if [ -f "$SERVICIO" ]; then
       sudo systemctl disable --now pulsa-y-ataca.service || true
       sudo rm -f "$SERVICIO" "$REGLA"; sudo udevadm control --reload; sudo systemctl daemon-reload
@@ -45,11 +46,11 @@ principal() {
   if [ $lite = si ]; then
     echo "  Sin escritorio: pongo solo una pantalla mínima para el juego."
     if [ "$(df --output=avail -m / | tail -1)" -lt 2000 ]; then echo "Hacen falta 2 GB libres en la tarjeta."; exit 1; fi
-    instala cage chromium zenity curl fonts-noto-color-emoji dbus-user-session libpam-systemd \
+    instala cage chromium zenity curl python3 fonts-noto-color-emoji dbus-user-session libpam-systemd \
       pipewire pipewire-pulse pipewire-alsa wireplumber adwaita-icon-theme
   else
     command -v chromium >/dev/null || command -v chromium-browser >/dev/null || instala chromium
-    instala curl zenity fonts-noto-color-emoji
+    instala curl zenity python3 fonts-noto-color-emoji
   fi
 
   echo "2/3 Preparando el juego…"
@@ -88,6 +89,9 @@ fi
 FUERA='Ir al escritorio'; [ -n "$LITE" ] && FUERA='Cerrar el juego'
 APAGAR=(--extra-button='Apagar'); [ -d /etc/pihole ] && APAGAR=()
 
+# La música de ~/musica, solo para el navegador de esta Raspberry.
+python3 "$HOME/.local/share/pulsa-y-ataca/musica.py" >/dev/null 2>&1 9>&- &
+
 while true; do
   # Espera a tener internet, hasta dos minutos.
   for _ in $(seq 40); do curl -fsS -m 5 -o /dev/null "$WEB/version.json" && break; sleep 3; done
@@ -95,7 +99,7 @@ while true; do
   PREF="$DATOS/Default/Preferences"
   [ -f "$PREF" ] && sed -i 's/"exit_type":"[^"]*"/"exit_type":"Normal"/' "$PREF"
   "$NAV" --kiosk --user-data-dir="$DATOS" --no-first-run --no-default-browser-check --noerrdialogs \
-    --disable-session-crashed-bubble --disable-infobars --disable-features=Translate --password-store=basic \
+    --disable-session-crashed-bubble --disable-infobars --disable-features=Translate,LocalNetworkAccessChecks --password-store=basic \
     --autoplay-policy=no-user-gesture-required --touch-events=enabled --disable-pinch \
     --overscroll-history-navigation=0 --lang=es "${EXTRA[@]}" "$WEB/tele.html?kiosko" 9>&-
   if [ $? -ne 0 ]; then sleep 3; continue; fi
@@ -108,6 +112,46 @@ while true; do
 done
 TELE
   chmod +x "$carpeta/tele.sh"
+  mkdir -p "$HOME/musica"
+  cat > "$carpeta/musica.py" <<'MUSICA'
+# Enseña al juego las canciones de ~/musica. Solo escucha dentro de la propia Raspberry.
+import json, os, re
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from urllib.parse import parse_qs, urlparse
+RAIZ = os.path.realpath(os.path.expanduser('~/musica'))
+ORIGEN = os.environ.get('PYA_ORIGEN', 'https://soseki2023.github.io')
+AUDIO = re.compile(r'\.(mp3|m4a|aac|ogg|oga|opus|wav|flac|webm)$', re.I)
+
+class Musica(BaseHTTPRequestHandler):
+    def cabeceras(self, codigo, tipo='text/plain', largo=0):
+        self.send_response(codigo)
+        self.send_header('Access-Control-Allow-Origin', ORIGEN)
+        self.send_header('Access-Control-Allow-Private-Network', 'true')
+        self.send_header('Content-Type', tipo)
+        self.send_header('Content-Length', str(largo))
+        self.end_headers()
+    def do_OPTIONS(self): self.cabeceras(204)
+    def do_GET(self):
+        u = urlparse(self.path)
+        if u.path == '/lista':
+            l = []
+            for d, _, fs in os.walk(RAIZ):
+                for f in sorted(fs):
+                    p = os.path.join(d, f)
+                    if AUDIO.search(f) and not f.startswith('.'): l.append({'f': os.path.relpath(p, RAIZ), 't': os.path.getsize(p)})
+            b = json.dumps(l).encode(); self.cabeceras(200, 'application/json', len(b)); self.wfile.write(b); return
+        p = os.path.realpath(os.path.join(RAIZ, parse_qs(u.query).get('f', [''])[0]))
+        if u.path != '/cancion' or not p.startswith(RAIZ + os.sep) or not AUDIO.search(p) or not os.path.isfile(p): return self.cabeceras(404)
+        self.cabeceras(200, 'application/octet-stream', os.path.getsize(p))
+        with open(p, 'rb') as f:
+            while b := f.read(1 << 18): self.wfile.write(b)
+    def log_message(self, *a): pass
+
+ThreadingHTTPServer(('127.0.0.1', 8123), Musica).serve_forever()
+MUSICA
+  # Permiso para que la página del juego lea esa música sin preguntar.
+  sudo mkdir -p /etc/chromium/policies/managed
+  echo '{"LocalNetworkAccessAllowedForUrls":["https://soseki2023.github.io"]}' | sudo tee /etc/chromium/policies/managed/pulsa-y-ataca.json >/dev/null
   curl -fsSL https://soseki2023.github.io/pulsa-y-ataca/icono.svg -o "$carpeta/icono.svg" 2>/dev/null || true
 
   echo "3/3 Arranque directo…"
@@ -157,6 +201,7 @@ UNIDAD
     echo "Listo. El juego tiene que estar saliendo en la pantalla, sin reiniciar."
     echo "  Volver a abrirlo:   sudo systemctl start pulsa-y-ataca"
     echo "  Cerrarlo:           sudo systemctl stop pulsa-y-ataca"
+    echo "  Música para la ronda musical:  copia las canciones en ~/musica"
     echo "  Si no se ve nada:   journalctl -b -u pulsa-y-ataca -n 40 --no-pager"
     return
   fi

@@ -38,7 +38,7 @@ Vale cualquier Raspberry Pi 4 o 5 con Raspberry Pi OS de 64 bits, con escritorio
 
     curl -fsSL https://soseki2023.github.io/pulsa-y-ataca/pi.sh | bash
 
-Al reiniciar entra sola en el juego a pantalla completa, sin cursor y sin apagar la pantalla. Usa `tele.html?kiosko`, que empieza con los efectos bajos. En la versión Lite no instala un escritorio: abre solo el juego como servicio (`sudo systemctl start pulsa-y-ataca` y `stop`) y no hace falta reiniciar. Si hay Pi-hole, no ofrece apagar. El botón **Salir** de los ajustes deja volver al juego, apagar o ir al escritorio. Para quitarlo: el mismo comando terminado en `| bash -s quitar`.
+Al reiniciar entra sola en el juego a pantalla completa, sin cursor y sin apagar la pantalla. Usa `tele.html?kiosko`, que empieza con los efectos bajos. En la versión Lite no instala un escritorio: abre solo el juego como servicio (`sudo systemctl start pulsa-y-ataca` y `stop`) y no hace falta reiniciar. Si hay Pi-hole, no ofrece apagar. El botón **Salir** de los ajustes deja volver al juego, apagar o ir al escritorio. La música de la ronda musical se copia en la carpeta `~/musica` de la Raspberry y entra sola en el juego. Para quitarlo: el mismo comando terminado en `| bash -s quitar`.
 
 ## Puntos
 

@@ -525,7 +525,8 @@ async function preguntaTodos(q, n, total) {
   entidades().forEach(e => { e.congelado = false; e.doble = false; });
   if (q.audio) ganchos.musica('suena', q.audio); else ganchos.voz(q.texto);
   // Un vídeo propio se ve 20 segundos con sonido, desde que acaba la lectura, aunque ya hayan respondido todos.
-  const video = () => q.clip && !ganchos.sinVideo?.() && VideosPi.cual(q.texto), minimo = (durVoz(q.texto) + 20500) * VEL;
+  // Las canciones, igual.
+  const video = () => q.audio || q.clip && !ganchos.sinVideo?.() && VideosPi.cual(q.texto), minimo = ((q.audio ? 0 : durVoz(q.texto)) + 20500) * VEL;
   const dur = video() ? Math.max(tiempoPregunta(q), minimo + 1000 * VEL) : tiempoPregunta(q); fase('pregunta', { ...q, n, total }, dur);
   await espera(dur, () => activos().length && activos().every(p => p.r) && (T() - J.ini >= minimo || !video()));
   if (!activos().every(p => p.r)) await dormir(350);  // respuestas que venían de camino

@@ -30,7 +30,15 @@ El enlace del juego es siempre `https://soseki2023.github.io/pulsa-y-ataca/`, y 
 3. Cada jugador escanea el QR y pone su nombre.
 4. Cuando están todos, empieza solo a los 15 segundos. También puedes pulsar **Empezar** antes.
 
-Durante la partida: **espacio** pausa y **Escape** la termina. No recargues la página de la tele ni la dejes en segundo plano. Si un móvil se bloquea o se recarga, vuelve a entrar con sus puntos.
+Durante la partida: **espacio** pausa y **Escape** la termina. En una pantalla táctil, toca en cualquier sitio y salen los botones de pausa y terminar. No recargues la página de la tele ni la dejes en segundo plano. Si un móvil se bloquea o se recarga, vuelve a entrar con sus puntos.
+
+## Raspberry Pi como tele
+
+Con Raspberry Pi OS de 64 bits con escritorio y la wifi puesta, abre una terminal y pega:
+
+    curl -fsSL https://soseki2023.github.io/pulsa-y-ataca/pi.sh | bash
+
+Al reiniciar entra sola en el juego a pantalla completa, sin cursor y sin apagar la pantalla. Usa `tele.html?kiosko`, que empieza con los efectos bajos. El botón **Salir** de los ajustes deja volver al juego, apagar o ir al escritorio. Para quitarlo: el mismo comando terminado en `| bash -s quitar`.
 
 ## Puntos
 

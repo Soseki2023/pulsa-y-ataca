@@ -1,7 +1,7 @@
 /* Parte visual del juego: el plató de fondo, los efectos, los monstruitos de los jugadores y las cortinillas.
    La usan el móvil y la tele. Con «Efectos: bajos» el fondo se queda quieto y no hay confeti. */
 const FX = { bajos: false };
-{ let v = null; try { v = localStorage.getItem('pya_efectos'); } catch {} FX.bajos = v ? v === 'bajos' : matchMedia('(prefers-reduced-motion:reduce)').matches; }
+{ let v = null; try { v = localStorage.getItem('pya_efectos'); } catch {} FX.bajos = v ? v === 'bajos' : matchMedia('(prefers-reduced-motion:reduce)').matches || /[?&]kiosko/.test(location.search); }
 const marcaFx = () => document.documentElement.classList.toggle('bajos', FX.bajos); marcaFx();
 function ponerEfectos(bajos) { FX.bajos = bajos; try { localStorage.setItem('pya_efectos', bajos ? 'bajos' : 'altos'); } catch {} marcaFx(); Plato.repinta(); }
 

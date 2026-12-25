@@ -278,3 +278,5 @@ body:not(.movil) #sala.repleta #nombres>button,body:not(.movil) #sala.repleta #n
 
 .logo{display:inline-flex;align-items:center;gap:.16em;font:400 2em/1 Titulo,Impact,sans-serif;color:var(--sol);text-shadow:0 .07em 0 var(--tinta);white-space:nowrap}.logo .lcara{width:1.35em;height:1.35em;flex:none;border-radius:50%;overflow:hidden;background:#FF7A1A;box-shadow:0 0 0 .07em #fff,0 0 0 .14em var(--tinta);margin-right:.12em}.logo .lcara .pres{width:100%;height:100%;display:block}.logo .lb{position:relative;display:inline-block;color:#fff;margin-right:.1em}.logo .lb svg{position:absolute;left:-8%;top:2%;width:122%;height:96%;overflow:visible}
 #t #sup .logo{font-size:2.5em;margin-block:.12em}#t #sup .num .logo{font-size:1.2em;margin:0}#app h1 .logo{font-size:1.25em}#app .llega~h1 .logo{font-size:1.15em}
+
+.paso.bots{margin-top:.7em;gap:.6em;flex-wrap:nowrap;white-space:nowrap}.paso.bots .num{font-size:1.7em;min-width:1.5em;text-align:center}

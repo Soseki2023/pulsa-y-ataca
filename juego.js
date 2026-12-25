@@ -103,13 +103,16 @@ function cambiarAparato(p, id) {             // el jugador sigue siendo el mismo
 function reconocer(m) {                      // devuelve el jugador, 'preguntar' o null si es alguien nuevo
   const viejo = J.sustituidos?.get(m.id);
   if (viejo) { if (!m.aqui || !jugadores().includes(viejo)) return 'otro'; cambiarAparato(viejo, m.id); return viejo; }
-  const libres = jugadores().filter(x => x.id !== J.anfitrion);
+  const libres = jugadores().filter(x => x.id !== J.anfitrion && !esBot(x.id));
   const elegido = m.soy && libres.find(x => x.nombre === m.soy);
   const fuera = !m.nuevo && libres.find(x => !x.on && igual(x.nombre, m.nombre));
   if (elegido || fuera) { cambiarAparato(elegido || fuera, m.id); return elegido || fuera; }
-  const lleno = jugadores().length >= cfg.jugadores, dudas = libres.filter(x => !x.on || igual(x.nombre, m.nombre));
+  const personas = jugadores().filter(x => !esBot(x.id)).length, lleno = personas >= cfg.jugadores, dudas = libres.filter(x => !x.on || igual(x.nombre, m.nombre));
   if ((J.enJuego || lleno) && dudas.length && (lleno || !m.nuevo)) return { f: 'quien', nombres: dudas.map(x => x.nombre), lleno };
-  return lleno ? 'llena' : null;
+  if (lleno) return 'llena';
+  // Los bots dejan su sitio a las personas. Con la partida empezada no se quita ninguno, porque puede estar jugando.
+  if (!J.enJuego && jugadores().length >= cfg.jugadores) { const b = jugadores().filter(x => esBot(x.id)).pop(); if (b) J.jug.delete(b.id); }
+  return null;
 }
 
 // Cada jugador lleva su monstruito. Si ya lo ha cogido otro, le toca el mismo en otro color.
@@ -838,6 +841,12 @@ function repartirTrazos() {              // a los móviles que muestran el dibuj
   });
 }
 const pistaDe = (w, letra) => w.split(' ').map(x => [...x].map((c, i) => letra && !i ? c.toUpperCase() : '_').join(' ')).join('   ');
+const garabatoDe = w => GARABATOS[w] || cfg.nivel === 'canalla' && GARABATOS_CANALLA[w];
+function palabrasBot() {
+  const l = new Map(J.palabras.map(w => [w[0], w]));
+  if (cfg.nivel !== 'peques') { for (const w of J.palabrasDe || []) if (!l.has(w[0])) l.set(w[0], w); if (cfg.nivel === 'canalla') for (const w in GARABATOS_CANALLA) if (!l.has(w)) l.set(w, [w]); }
+  return [...l.values()].filter(w => garabatoDe(w[0]));
+}
 async function rondaDibujo() {
   jugadores().forEach(p => { p.dibujos = 0; p.faltas = 0; });
   const porEq = {}, faltan = () => activos().filter(p => !p.dibujos && p.faltas < 2);
@@ -847,6 +856,8 @@ async function rondaDibujo() {
     // Por equipos se van alternando: le toca al equipo que menos ha dibujado.
     const p = barajar(faltan()).sort((a, b) => (porEq[a.eq] || 0) - (porEq[b.eq] || 0))[0];
     let libres = J.palabras.filter(w => !J.usadas.has('d:' + w[0])); if (libres.length < 3) { J.palabras.forEach(w => J.usadas.delete('d:' + w[0])); libres = J.palabras; }
+    // A los bots solo les tocan palabras que saben dibujar.
+    if (esBot(p.id)) { const sabe = palabrasBot(), nuevas = sabe.filter(w => !J.usadas.has('d:' + w[0])); if (sabe.length) const suyas = cfg.nivel === 'canalla' ? nuevas.filter(w => GARABATOS_CANALLA[w[0]]) : []; libres = suyas.length ? suyas : nuevas.length ? nuevas : sabe; }
     const palabras = barajar(libres).slice(0, 3), base = { n: t, total, quien: p.nombre, color: ent(p).color };
     J.dib = { p, elegida: null, log: [], intentos: [] };
     jugadores().forEach(x => { Object.assign(x, { r: null, gana: 0, pos: 0, doble: false, casi: false, ult: '', fallos: 0, ve: false, dibN: 0, intento: null }); });

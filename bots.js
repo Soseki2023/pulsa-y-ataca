@@ -1,19 +1,19 @@
-/* Modo debug: se activa abriendo el juego con ?debug en la dirección. Añade jugadores automáticos que juegan solos
-   a todas las pruebas mandando los mismos mensajes que un móvil. Sin ?debug este archivo no hace nada. */
+/* Bots: jugadores automáticos que juegan solos a todas las pruebas mandando los mismos mensajes que un móvil.
+   En la tele se eligen en los ajustes y empiezan siempre en 0. Con ?debug en la dirección hay además velocidad y salto de prueba, también en el móvil. */
 const DEBUG = new URLSearchParams(location.search).has('debug');
 const esBot = id => /^BOTBOTBOTB[A-Z]{2}$/.test(id);
 const Bots = (() => {
-  if (!DEBUG) return { max: () => 0, cuantos: () => 0 };
+  if (!DEBUG && (!/tele\.html$/.test(location.pathname) || new URLSearchParams(location.search).has('movil'))) return { hay: false, max: () => 0, cuantos: () => 0 };
   const NOMBRES = 'Paco,Lola,Manolo,Pepi,Curro,Chelo,Fermín,Puri,Nacho,Maruja,Benito,Conchi,Ramón,Loli,Tomás,Encarna,Quique,Toñi,Chema,Rosario,Emilio,Pili,Germán,Nati,Rufino,Mari,Julián,Charo,Ovidio,Merche,Isidro,Trini,Blas,Amparo,Gregorio,Reme,Fulgencio,Vicenta,Casimiro,Eulalia'.split(',');
   const ID = i => 'BOTBOTBOTB' + String.fromCharCode(65 + Math.floor(i / 26), 65 + i % 26), azar = (a, b) => a + Math.random() * (b - a), uno = l => l[Math.floor(Math.random() * l.length)];
-  const max = () => cfg.jugadores - (MOVIL ? 1 : 0), cuantos = () => Math.max(0, Math.min(cfg.bots ?? max(), max()));
+  const max = () => cfg.jugadores - (MOVIL || !DEBUG ? 1 : 0), cuantos = () => Math.max(0, Math.min(DEBUG ? cfg.bots ?? max() : J.bots || 0, max()));
   const cabeza = new Map();                    // lo que piensa cada bot: destreza y plan para la fase actual
   let nf = -1, entra = 0;
   const di = (p, o) => recibir({ id: p.id, ...o });
   const listo = b => b.destreza ??= azar(.35, .85);
 
   function sala() {
-    const n = cuantos();
+    const n = Math.min(cuantos(), Math.max(0, cfg.jugadores - jugadores().filter(p => !esBot(p.id)).length));      // dejan su sitio a las personas
     jugadores().filter(p => esBot(p.id)).forEach(p => { if (NOMBRES.findIndex((_, i) => ID(i) === p.id) >= n) { J.jug.delete(p.id); difundir(); } });
     if (performance.now() - entra < 140) return;
     for (let i = 0; i < n; i++) if (!J.jug.has(ID(i)) && !J.vetados?.has(ID(i)) && jugadores().length < cfg.jugadores) { entra = performance.now(); recibir({ id: ID(i), t: 'hola', nombre: 'Bot ' + NOMBRES[i], nuevo: 1 }); return; }
@@ -32,7 +32,7 @@ const Bots = (() => {
     if (J.fase === 'jurado' && p.juez) haz(azar(3000, 9000), () => ({ t: 'juzga', v: Math.floor(Math.random() * J.d.grupos[p.grupo].ops.length) }));
     if (J.fase === 'dibElige' && J.dib.p === p) haz(azar(1000, 2500), () => ({ t: 'elige', v: Math.floor(Math.random() * d.palabras.length) }));
     if (J.fase === 'dibujo' && J.dib.p === p) {
-      const mio = GARABATOS[J.dib.palabra] || GARABATOS_CANALLA[J.dib.palabra] || uno(Object.values(GARABATOS)); let i = 0;      // si no sabe dibujarla, pinta otra cosa
+      const mio = garabatoDe(J.dib.palabra); let i = 0; if (!mio) return;      // siempre la sabe: ver palabrasBot
       haz(900, () => { const [c, g, l] = mio[i]; b.en += 700; b.sigue = ++i < mio.length; return { t: 'trazo', v: [['t', i, c, g, l]] }; });
     } else if (J.fase === 'dibujo') {
       const sale = J.dur * azar(.25, 1.25 - .5 * s);
@@ -69,5 +69,5 @@ const Bots = (() => {
       b.sigue = false; const o = b.que(), pasado = T() - J.ini; b.hecho = !b.sigue; if (o) di(p, { rt: pasado / VEL, ...o });
     }
   }, 90);
-  return { max, cuantos };
+  return { hay: true, max, cuantos, pon(n) { n = n === 'todos' ? max() : Math.max(0, Math.min(max(), cuantos() + +n)); if (DEBUG) cfg.bots = n; else J.bots = n; } };
 })();

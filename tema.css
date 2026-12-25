@@ -273,3 +273,5 @@ body:not(.movil) #sala.repleta #nombres>button,body:not(.movil) #sala.repleta #n
 #mandosTele{position:fixed;z-index:99;left:50%;bottom:3vh;transform:translateX(-50%);display:flex;gap:1.2vw;padding:1.2vw;border-radius:2vw;background:#0B0720E6;box-shadow:0 0 0 3px #fff3}#mandosTele[hidden]{display:none}#mandosTele button{font-size:max(18px,2.2vw);padding:.7em 1.1em;white-space:nowrap}.kiosko:not(.raton),.kiosko:not(.raton) *{cursor:none!important}.kiosko body{overflow:hidden;overscroll-behavior:none;user-select:none;-webkit-user-select:none}
 #mandosTele button[hidden]{display:none}
 .kiosko body:not(.movil) #cfg button{padding:.62em 1em}.kiosko body:not(.movil) #cfg input[type=range]{height:2.4em}
+
+.clip.video{background:#000}.clip.video video{width:100%;height:100%;object-fit:contain;display:block}

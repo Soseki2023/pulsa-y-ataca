@@ -114,12 +114,14 @@ TELE
   chmod +x "$carpeta/tele.sh"
   mkdir -p "$HOME/musica"
   cat > "$carpeta/musica.py" <<'MUSICA'
-# Enseña al juego las canciones de ~/musica. Solo escucha dentro de la propia Raspberry.
+# Enseña al juego las canciones de ~/musica y los vídeos que haya en la carpeta personal. Solo escucha dentro de la propia Raspberry.
 import json, os, re
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlparse
 RAIZ = os.path.realpath(os.path.expanduser('~/musica'))
 ORIGEN = os.environ.get('PYA_ORIGEN', 'https://soseki2023.github.io')
+CASA = os.path.dirname(RAIZ)
+VIDEO = re.compile(r'\[([\w-]{11})\]\.(mkv|mp4|webm|mov|m4v)$', re.I)      # «Nombre [código].mkv»
 AUDIO = re.compile(r'\.(mp3|m4a|aac|ogg|oga|opus|wav|flac|webm)$', re.I)
 
 class Musica(BaseHTTPRequestHandler):
@@ -138,13 +140,39 @@ class Musica(BaseHTTPRequestHandler):
             for d, _, fs in os.walk(RAIZ):
                 for f in sorted(fs):
                     p = os.path.join(d, f)
-                    if AUDIO.search(f) and not f.startswith('.'): l.append({'f': os.path.relpath(p, RAIZ), 't': os.path.getsize(p)})
+                    if AUDIO.search(f) and not VIDEO.search(f) and not f.startswith('.'): l.append({'f': os.path.relpath(p, RAIZ), 't': os.path.getsize(p)})
             b = json.dumps(l).encode(); self.cabeceras(200, 'application/json', len(b)); self.wfile.write(b); return
+        if u.path == '/videos':
+            v = {}
+            for d, ds, fs in os.walk(CASA):
+                ds[:] = [x for x in ds if not x.startswith('.')]
+                for f in fs:
+                    c = VIDEO.search(f)
+                    if c: v[c[1]] = os.path.relpath(os.path.join(d, f), CASA)
+            b = json.dumps(v).encode(); self.cabeceras(200, 'application/json', len(b)); self.wfile.write(b); return
+        if u.path == '/video': return self.video(parse_qs(u.query).get('f', [''])[0])
         p = os.path.realpath(os.path.join(RAIZ, parse_qs(u.query).get('f', [''])[0]))
         if u.path != '/cancion' or not p.startswith(RAIZ + os.sep) or not AUDIO.search(p) or not os.path.isfile(p): return self.cabeceras(404)
         self.cabeceras(200, 'application/octet-stream', os.path.getsize(p))
         with open(p, 'rb') as f:
             while b := f.read(1 << 18): self.wfile.write(b)
+    def video(self, f):
+        p = os.path.realpath(os.path.join(CASA, f))
+        if not p.startswith(CASA + os.sep) or not VIDEO.search(p) or not os.path.isfile(p): return self.cabeceras(404)
+        n = os.path.getsize(p); a, z = 0, n - 1; m = re.match(r'bytes=(\d+)-(\d*)$', self.headers.get('Range', ''))
+        if m: a = int(m[1]); z = min(int(m[2] or z), z)
+        if a > z: return self.cabeceras(416)
+        self.send_response(206 if m else 200)
+        self.send_header('Access-Control-Allow-Origin', ORIGEN)
+        self.send_header('Content-Type', 'video/mp4' if p.lower().endswith(('mp4', 'm4v', 'mov')) else 'video/webm')
+        self.send_header('Accept-Ranges', 'bytes')
+        if m: self.send_header('Content-Range', f'bytes {a}-{z}/{n}')
+        self.send_header('Content-Length', str(z - a + 1)); self.end_headers()
+        try:
+            with open(p, 'rb') as g:
+                g.seek(a); q = z - a + 1
+                while q > 0 and (b := g.read(min(1 << 18, q))): self.wfile.write(b); q -= len(b)
+        except (BrokenPipeError, ConnectionResetError): pass
     def log_message(self, *a): pass
 
 ThreadingHTTPServer(('127.0.0.1', 8123), Musica).serve_forever()

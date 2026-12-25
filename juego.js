@@ -319,12 +319,21 @@ function chascarrillo() {
 }
 
 /* --- rondas --- */
+// Si en la tele hay vídeos propios, todas estas preguntas llevan uno. No se repite vídeo hasta que salgan todos, tampoco entre partidas.
+function conVideo(n) {
+  if (ganchos.sinVideo?.() !== false) return [];
+  const por = new Map(); J.banco.forEach(q => { const id = q.clip && VideosPi.cual(q.p); if (id) por.has(id) ? por.get(id).push(q) : por.set(id, [q]); });
+  let ya = []; try { ya = JSON.parse(localStorage.getItem('vuzz_vistos')) || []; } catch {}
+  const toca = [...barajar([...por.keys()].filter(id => !ya.includes(id))), ...ya.filter(id => por.has(id))].slice(0, n);
+  try { localStorage.setItem('vuzz_vistos', JSON.stringify([...ya.filter(id => !toca.includes(id)), ...toca])); } catch {}
+  return toca.map(id => { const l = por.get(id), libres = l.filter(q => !J.usadas.has(q.p)); return barajar(libres.length ? libres : l)[0]; });
+}
 // conClip: de las preguntas con vídeo o animación, más o menos una de cada tres; en las demás pruebas no salen.
 function sacar(n, conClip = false) {
   const bolsa = J.banco.filter(q => !q.clip); let libres = bolsa.filter(q => !J.usadas.has(q.p));
   if (libres.length < n) { bolsa.forEach(q => J.usadas.delete(q.p)); libres = bolsa; }
   const clips = conClip ? J.banco.filter(q => q.clip) : []; let nuevos = clips.filter(q => !J.usadas.has(q.p)); if (nuevos.length < n) { clips.forEach(q => J.usadas.delete(q.p)); nuevos = clips; }
-  const vistos = new Set(), van = barajar(nuevos).filter(q => !vistos.has(q.clip.split('.')[0]) && vistos.add(q.clip.split('.')[0])).slice(0, Math.ceil(n * .4)), l = barajar([...van, ...barajar(libres).slice(0, n - van.length)]); ganchos.prepara(l.flatMap(q => [q.p, `La respuesta es ${q.ok}.`]));
+  const vistos = new Set(), suyos = conClip ? conVideo(n) : [], van = [...suyos, ...barajar(nuevos).filter(q => !suyos.includes(q) && !vistos.has(q.clip.split('.')[0]) && vistos.add(q.clip.split('.')[0])).slice(0, Math.max(0, Math.ceil(n * .4) - suyos.length))], l = barajar([...van, ...barajar(libres).slice(0, n - van.length)]); ganchos.prepara(l.flatMap(q => [q.p, `La respuesta es ${q.ok}.`]));
   return l.map(q => {
     J.usadas.add(q.p);
     const ops = barajar([q.ok, ...q.mal]);
@@ -516,7 +525,7 @@ async function preguntaTodos(q, n, total) {
   entidades().forEach(e => { e.congelado = false; e.doble = false; });
   if (q.audio) ganchos.musica('suena', q.audio); else ganchos.voz(q.texto);
   // Un vídeo propio se ve 20 segundos con sonido, desde que acaba la lectura, aunque ya hayan respondido todos.
-  const video = () => q.clip && !ganchos.sinVideo?.() && VideosPi.tiene(q.texto), minimo = (durVoz(q.texto) + 20500) * VEL;
+  const video = () => q.clip && !ganchos.sinVideo?.() && VideosPi.cual(q.texto), minimo = (durVoz(q.texto) + 20500) * VEL;
   const dur = video() ? Math.max(tiempoPregunta(q), minimo + 1000 * VEL) : tiempoPregunta(q); fase('pregunta', { ...q, n, total }, dur);
   await espera(dur, () => activos().length && activos().every(p => p.r) && (T() - J.ini >= minimo || !video()));
   if (!activos().every(p => p.r)) await dormir(350);  // respuestas que venían de camino
@@ -947,8 +956,9 @@ async function rondaRetos() {
     fase('retoRes', { tipo, orden, titulo: nombreDe(tipo) }, 7000); await espera(7000);
   }
 }
+const conVideoHay = () => ganchos.sinVideo?.() === false && J.banco.some(q => q.clip && VideosPi.cual(q.p));
 async function rondaFinal() {
-  const [q] = sacar(1);
+  const [q] = sacar(1, !!conVideoHay());
   jugadores().forEach(p => { p.apuesta = null; });
   fase('apuesta', { cat: q.cat }, TIEMPO.apuesta);
   ganchos.voz(`La categoría es ${q.cat}. Haced vuestras apuestas.`);

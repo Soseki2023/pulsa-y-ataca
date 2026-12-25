@@ -58,7 +58,7 @@ Solo en el modo canalla. Sale una frase a medias; cada jugador elige uno de sus 
 
 ## Animaciones con sonido
 
-Las preguntas de «Vídeos míticos» y de memes llevan animaciones propias (`clips.js`, con los decorados en `decorados.js`), cada una hecha para lo que pregunta, con sonidos y melodías originales hechos con código (`sonidosclip.js`). No se usa YouTube. El sonido entra cuando el presentador acaba de leer, en la tele o en el móvil que lleva la partida, y en los que tengan el altavoz encendido. En `videos.html` se pueden ver y oír todas. Quien tenga en su ordenador o en su Raspberry alguno de los 50 vídeos de la lista de `videospi.js` lo verá en lugar de la animación; el juego no los incluye.
+Las preguntas de «Vídeos míticos» y de memes llevan animaciones propias (`clips.js`, con los decorados en `decorados.js`), cada una hecha para lo que pregunta, con sonidos y melodías originales hechos con código (`sonidosclip.js`). No se usa YouTube. El sonido entra cuando el presentador acaba de leer, en la tele o en el móvil que lleva la partida, y en los que tengan el altavoz encendido. En `videos.html` se pueden ver y oír todas. Quien tenga en su ordenador o en su Raspberry alguno de los 50 vídeos de la lista de `videospi.js` lo verá en lugar de la animación; el juego no los incluye. Con vídeos propios en la tele, en Canalla todas las preguntas de «Todos a una», «Ataque» y la apuesta final llevan uno, y cada uno se ve al menos 20 segundos.
 
 ## Modo debug
 

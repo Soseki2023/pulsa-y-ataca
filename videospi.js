@@ -40,7 +40,7 @@ const VideosPi = (() => {
       await this.lee(); return r;
     },
     async vaciar() { await orden('readwrite', s => s.clear()).catch(() => {}); mios = {}; for (const k in url) { URL.revokeObjectURL(url[k]); delete url[k]; } },
-    tiene(texto) { const id = VIDEOS_PI.find(([, r]) => r.test(texto))?.[0]; return !!(id && !malos.has(id) && fuente(id)); },
+    cual(texto) { const id = VIDEOS_PI.find(([, r]) => r.test(texto))?.[0]; return id && !malos.has(id) && (mios[id] || hay[id]) ? id : ''; },
     html(texto) {
       const id = VIDEOS_PI.find(([, r]) => r.test(texto))?.[0], f = id && !malos.has(id) && fuente(id); if (!f) return '';
       return `<div class="clip video" data-id="${id}"><video muted loop playsinline autoplay src="${f}"></video></div>`;

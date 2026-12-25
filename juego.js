@@ -341,7 +341,8 @@ function sacar(n, conClip = false) {
   const bolsa = J.banco.filter(q => !q.clip); let libres = bolsa.filter(q => !J.usadas.has(q.p));
   if (libres.length < n) { bolsa.forEach(q => J.usadas.delete(q.p)); libres = bolsa; }
   const clips = conClip ? J.banco.filter(q => q.clip) : []; let nuevos = clips.filter(q => !J.usadas.has(q.p)); if (nuevos.length < n) { clips.forEach(q => J.usadas.delete(q.p)); nuevos = clips; }
-  const vistos = new Set(), suyos = conClip ? conVideo(n) : [], van = [...suyos, ...barajar(nuevos).filter(q => !suyos.includes(q) && !vistos.has(q.clip.split('.')[0]) && vistos.add(q.clip.split('.')[0])).slice(0, Math.max(0, Math.ceil(n * .4) - suyos.length))], l = barajar([...van, ...barajar(libres).slice(0, n - van.length)]); ganchos.prepara(l.flatMap(q => [q.p, `La respuesta es ${q.ok}.`]));
+  const vistos = new Set(), kama = conClip && n > 2 && (conVideoHay() || Math.random() < .5) ? barajar(clips.filter(q => q.cat === 'Kamasutra' && !J.usadas.has(q.p) && !VideosPi.cual(q.p))).slice(0, 1) : [],      // con vídeos cargados, una de cada tanda es del Kamasutra dibujado; sin ellos, en la mitad de las tandas
+    suyos = conClip ? [...conVideo(n - kama.length), ...kama] : [], van = [...suyos, ...barajar(nuevos).filter(q => !suyos.includes(q) && !vistos.has(q.clip.split('.')[0]) && vistos.add(q.clip.split('.')[0])).slice(0, Math.max(0, Math.ceil(n * .4) - suyos.length))], l = barajar([...van, ...barajar(libres).slice(0, n - van.length)]); ganchos.prepara(l.flatMap(q => [q.p, `La respuesta es ${q.ok}.`]));
   return l.map(q => {
     J.usadas.add(q.p);
     const ops = barajar([q.ok, ...q.mal]);

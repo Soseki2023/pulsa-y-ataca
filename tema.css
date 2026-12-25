@@ -275,3 +275,6 @@ body:not(.movil) #sala.repleta #nombres>button,body:not(.movil) #sala.repleta #n
 .kiosko body:not(.movil) #cfg button{padding:.62em 1em}.kiosko body:not(.movil) #cfg input[type=range]{height:2.4em}
 
 .clip.video{background:#000}.clip.video video{width:100%;height:100%;object-fit:contain;display:block}
+
+.logo{display:inline-flex;align-items:center;gap:.16em;font:400 2em/1 Titulo,Impact,sans-serif;color:var(--sol);text-shadow:0 .07em 0 var(--tinta);white-space:nowrap}.logo .lcara{width:1.35em;height:1.35em;flex:none;border-radius:50%;overflow:hidden;background:#FF7A1A;box-shadow:0 0 0 .07em #fff,0 0 0 .14em var(--tinta);margin-right:.12em}.logo .lcara .pres{width:100%;height:100%;display:block}.logo .lb{position:relative;display:inline-block;color:#fff;margin-right:.1em}.logo .lb svg{position:absolute;left:-8%;top:2%;width:122%;height:96%;overflow:visible}
+#t #sup .logo{font-size:2.5em;margin-block:.12em}#t #sup .num .logo{font-size:1.2em;margin:0}#app h1 .logo{font-size:1.25em}#app .llega~h1 .logo{font-size:1.15em}

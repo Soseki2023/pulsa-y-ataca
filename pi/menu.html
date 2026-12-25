@@ -1,0 +1,59 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Menú</title><style>
+*{box-sizing:border-box;margin:0}html{font-size:min(2.1vw,3.7vh)}body{height:100vh;overflow:hidden;background:radial-gradient(circle at 50% 110%,#6A2BB8,#1A0B36 65%);color:#fff;font:600 1rem/1.35 system-ui,'DejaVu Sans',sans-serif;display:grid;place-items:center;user-select:none;-webkit-user-select:none}
+main{width:min(46rem,94vw);max-height:96vh;display:flex;flex-direction:column;gap:.8rem}h1{font-size:2.1rem;font-weight:900;color:#FFC914;text-shadow:0 .12rem 0 #17130F}p{color:#E9DDFB}
+button{font-family:inherit;font-weight:800;font-size:1.3rem;line-height:1.2;color:#17130F;background:#FFC914;border:.18rem solid #17130F;border-radius:.8rem;padding:.75rem 1.2rem;box-shadow:0 .25rem 0 #17130F;cursor:pointer}button:active{transform:translateY(.15rem);box-shadow:none}button.claro{background:#3B2168;color:#fff}button:disabled{opacity:.5}
+.col{display:flex;flex-direction:column;gap:.7rem}.fila{display:flex;gap:.7rem;flex-wrap:wrap}.fila>*{flex:1}
+#redes{overflow:auto;display:flex;flex-direction:column;gap:.45rem;min-height:0;padding:0 .3rem .4rem 0}#redes button{display:flex;justify-content:space-between;gap:1rem;text-align:left;background:#FFF6DF;padding:.6rem 1rem;font-size:1.05rem;box-shadow:none;flex:none}#redes button.u{background:#8DF0B4}#redes small{font-weight:600;white-space:nowrap}#redes span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+input{font-family:inherit;font-weight:600;font-size:1.4rem;width:100%;padding:.6rem .9rem;border-radius:.7rem;border:.18rem solid #17130F;background:#fff;color:#17130F;user-select:text;-webkit-user-select:text}.aviso{color:#FFC914}
+#tec{display:flex;flex-direction:column;gap:.3rem}#tec div{display:flex;gap:.3rem;justify-content:center}#tec button{flex:1;min-width:0;padding:.45rem 0;font-size:1.15rem;border-width:.12rem;border-radius:.45rem;box-shadow:none;background:#FFF6DF}#tec .an{flex:2;background:#C9B4EE}
+</style></head><body><main id="m"></main><script>
+const LLAVE = '{{LLAVE}}', JUEGO = '{{WEB}}/tele.html?kiosko', m = document.getElementById('m');
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const pide = async (r, d = {}) => { const x = await fetch(r, { method: 'POST', headers: { 'X-Llave': LLAVE }, body: JSON.stringify(d) }); if (!x.ok) throw Error(x.status); return x.json(); };
+const mira = () => fetch('/estado').then(r => r.json()).catch(() => ({}));
+const jugar = () => location.replace(JUEGO), en = (id, f) => { const b = document.getElementById(id); if (b) b.onclick = f; };
+let e = {}, sitio = '', red = null, lista = [];
+const conexion = () => e.red ? `Wifi: <b>${esc(e.red)}</b>${e.cable ? ' y cable de red' : ''}` : e.cable ? 'Conectada por cable de red' : 'Sin wifi';
+function menu(aviso = '') {
+  sitio = 'menu';
+  m.innerHTML = `<h1>${aviso ? 'No hay internet' : '¿Qué quieres hacer?'}</h1><p>${aviso || conexion()}</p><div class="col">
+  ${aviso ? '' : '<button id="v">Volver al juego</button>'}<button id="w" class="${aviso ? '' : 'claro'}">Cambiar de wifi</button>${aviso ? '<button id="r" class="claro">Reintentar</button>' : ''}
+  <div class="fila">${e.pihole ? '' : '<button id="a" class="claro">Apagar</button>'}<button id="c" class="claro">${e.lite ? 'Cerrar el juego' : 'Ir al escritorio'}</button></div></div>${e.pihole ? '<p>Aquí no se puede apagar: esta Raspberry lleva también el Pi-hole.</p>' : ''}`;
+  en('v', jugar); en('w', redes); en('r', () => abrir()); en('c', () => { m.innerHTML = '<h1>Cerrando…</h1>'; pide('/cerrar').catch(() => {}); });
+  en('a', ev => { if (ev.target.dataset.s) { m.innerHTML = '<h1>Apagando…</h1>'; pide('/apagar').catch(() => {}); } else { ev.target.dataset.s = 1; ev.target.textContent = '¿Seguro? Toca otra vez'; } });
+}
+async function redes() {
+  sitio = 'redes'; m.innerHTML = '<h1>Buscando redes…</h1><p>Tarda unos segundos.</p>';
+  lista = await pide('/redes').catch(() => []);
+  m.innerHTML = `<h1>Elige la wifi</h1>${lista.length ? '' : '<p class="aviso">No encuentro ninguna red.</p>'}${e.pihole && !e.cable ? '<p class="aviso">Ojo: si estás en casa, al cambiar de red el Pi-hole deja de estar en su sitio.</p>' : ''}<div id="redes">${lista.map((r, i) => `<button data-i="${i}" class="${r.u ? 'u' : ''}"><span>${esc(r.n)}</span><small>${r.u ? 'Conectada' : r.c ? r.g ? 'Guardada' : 'Con clave' : 'Abierta'} · ${r.s} %</small></button>`).join('')}</div><div class="fila"><button id="b" class="claro">Buscar otra vez</button><button id="v" class="claro">Atrás</button></div>`;
+  en('b', redes); en('v', abrir);
+  document.getElementById('redes').onclick = ev => { const b = ev.target.closest('button'); if (!b) return; red = lista[b.dataset.i]; red.c && !red.g ? clave() : conecta(''); };
+}
+const TEC = { a: ['1234567890', 'qwertyuiop', 'asdfghjklñ', 'zxcvbnm.-_'], s: ['!"·$%&/()=', '@#€¬|[]{}~', '*+^?¿¡\'ºª\\', ',;:<>.-_ç`'] };
+function clave(aviso = '', antes = '') {
+  sitio = 'clave'; let may = false, sim = false;
+  m.innerHTML = `<h1>${esc(red.n)}</h1>${aviso ? `<p class="aviso">${aviso}</p>` : '<p>Escribe la clave de la wifi.</p>'}<input id="k" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="63"><div id="tec"></div><div class="fila"><button id="ok">Conectar</button><button id="v" class="claro">Atrás</button></div>`;
+  const k = document.getElementById('k'), t = document.getElementById('tec'); k.value = antes; k.focus();
+  const pinta = () => { t.innerHTML = TEC[sim ? 's' : 'a'].map(f => `<div>${[...f].map(c => { const x = may ? c.toUpperCase() : c; return `<button data-c="${esc(x)}">${esc(x)}</button>`; }).join('')}</div>`).join('') + `<div><button class="an" data-f="may">${may ? 'abc' : 'ABC'}</button><button class="an" data-f="sim">${sim ? 'Letras' : '#€!'}</button><button class="an" data-c=" ">Espacio</button><button class="an" data-f="bor">Borrar</button></div>`; };
+  pinta(); t.onpointerdown = ev => ev.preventDefault();
+  t.onclick = ev => { const b = ev.target.closest('button'); if (!b) return; const { c, f } = b.dataset; if (c) k.setRangeText(c, k.selectionStart, k.selectionEnd, 'end'); else if (f === 'bor') { const a = k.selectionStart, z = k.selectionEnd; if (z) k.setRangeText('', a === z ? a - 1 : a, z, 'end'); } else { if (f === 'may') may = !may; else sim = !sim; pinta(); } k.focus(); };
+  const va = () => k.value.length < 8 ? clave('La clave de una wifi tiene al menos 8 caracteres.', k.value) : conecta(k.value);
+  k.onkeydown = ev => { if (ev.key === 'Enter') va(); }; en('ok', va); en('v', redes);
+}
+async function conecta(c) {
+  sitio = 'conecta'; m.innerHTML = `<h1>Conectando…</h1><p>${esc(red.n)}</p>`;
+  const r = await pide('/conecta', { red: red.n, clave: c }).catch(() => ({}));
+  if (r.internet) { m.innerHTML = `<h1>¡Conectada!</h1><p>${esc(red.n)}. Abriendo el juego…</p>`; return setTimeout(jugar, 1500); }
+  if (r.ok) { e = await mira(); return menu(`Conectada a <b>${esc(red.n)}</b>, pero la red no da internet. Si pide aceptar condiciones en una página, usa mejor el móvil como punto de acceso.`); }
+  red.c ? clave('No se ha podido conectar. Revisa la clave.', c) : redes();
+}
+// Al encender: espera a tener internet y pasa sola al juego.
+async function abrir() {
+  if (location.pathname === '/menu') { e = await mira(); return menu(); }
+  sitio = 'abre'; m.innerHTML = '<h1>Abriendo el juego…</h1><p>Esperando a tener internet.</p>';
+  for (let i = 0; i < 9; i++) { e = await mira(); if (e.internet) return jugar(); await new Promise(r => setTimeout(r, 2500)); if (sitio !== 'abre') return; }
+  menu('El juego lo necesita. Elige una wifi, o usa el móvil como punto de acceso.');
+}
+setInterval(async () => { if (location.pathname === '/' && sitio === 'menu') { const x = await mira(); if (x.internet && sitio === 'menu') jugar(); } }, 8000);
+addEventListener('contextmenu', ev => ev.preventDefault()); abrir();
+</script></body></html>

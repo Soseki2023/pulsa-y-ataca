@@ -51,5 +51,7 @@ const RUIDOS = (() => {
   };
   const ORDEN = ['cuchara', 'calcetin', 'libro', 'gafas', 'llaves', 'zapato', 'jarron', 'guitarra', 'corona', 'campana', 'despertador', 'trompeta', 'tambor', 'gallina', 'zapatillas', 'peluche', 'lupa', 'nana'];      // el mismo orden que OBJETOS
   const carga = async () => { if (gallo || !ac) return; try { gallo = await ac.decodeAudioData(await (await fetch('sonidos/gallina.mp3')).arrayBuffer()); } catch {} };
-  return { nombres: Object.keys(L), carga, suena(x, dentro = 0) { if (!ac) return; salida = sal(x === 'rugido' ? .8 : 1.9); t0 = ac.currentTime + .02 + dentro; (L[x] || L[ORDEN[x]])?.(); } };
+  // Para las animaciones de las preguntas: programa los sonidos de una vuelta y devuelve la salida, para poder cortarla.
+  const escena = (fn, en = 0, v = 1.7) => { salida = sal(v); t0 = ac.currentTime + .03 + en; fn({ tono, soplo, L }); return salida; };
+  return { nombres: Object.keys(L), carga, escena, suena(x, dentro = 0) { if (!ac) return; salida = sal(x === 'rugido' ? .8 : 1.9); t0 = ac.currentTime + .02 + dentro; (L[x] || L[ORDEN[x]])?.(); } };
 })();

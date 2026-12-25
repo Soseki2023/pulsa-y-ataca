@@ -48,9 +48,9 @@ En todas las rondas de preguntas puntúan todos los que aciertan, según el orde
 
 Solo en el modo canalla. Sale una frase a medias; cada jugador elige uno de sus cuatro finales y otro jugador, el juez, se queda con el mejor sin saber de quién es. El dueño gana 200 puntos y el resto nada. Todos hacen de juez una vez. A partir de 8 jugadores se juega en varios grupos a la vez, cada uno con su juez. Con 1 o 2 jugadores decide el presentador. Las frases (`F`) y los finales (`R`) están en `frases-canalla.csv`.
 
-## Vídeos
+## Animaciones con sonido
 
-Los vídeos arrancan callados y se les abre el sonido cuando el presentador acaba de leer. Suenan en la tele o en el móvil que lleva la partida, y en los que tengan el altavoz encendido. Los anuncios los pone YouTube y no se pueden evitar: en `videos.html` se puede quitar cualquier vídeo de las partidas que se creen con ese aparato.
+Las preguntas de «Vídeos míticos» y de memes llevan animaciones propias (`clips.js`) con sonidos y melodías originales hechos con código (`sonidosclip.js`). No se usa YouTube. El sonido entra cuando el presentador acaba de leer, en la tele o en el móvil que lleva la partida, y en los que tengan el altavoz encendido. En `videos.html` se pueden ver y oír todas.
 
 ## Modo debug
 
@@ -146,8 +146,7 @@ En los ajustes, **Preguntas** permite elegir:
 
 - **Normal**: seis temas y el modo Canalla +18, que se votan en la sala.
 - **Peques**: 1.000 preguntas para niños de 7 a 10 años, con más tiempo para responder y un presentador más amable.
-- **Canalla +18** (sale en la votación): más de 2.200 preguntas para adultos, con muchas palabrotas y humor negro. El presentador insulta y remata casi todas las respuestas; las parejas llevan dibujos de doble sentido, y los dibujos y Don Ronquido, palabras soeces. En «Todos a una» y «Ataque» salen 30 vídeos y varias animaciones. Los textos están en `modos.js` y `tacos.js`.
+- **Canalla +18** (sale en la votación): más de 2.200 preguntas para adultos, con muchas palabrotas y humor negro. El presentador insulta y remata casi todas las respuestas; las parejas llevan dibujos de doble sentido, y los dibujos y Don Ronquido, palabras soeces. En «Todos a una» y «Ataque» salen 57 animaciones con sonido. Los textos están en `modos.js` y `tacos.js`.
 
-Las preguntas están en `preguntas/peques.csv` y `preguntas/canalla.csv`; lo que dice el presentador, en `modos.js`. En la columna `Clip`, `yt:CÓDIGO:segundo` inserta un vídeo de YouTube y `gif:nombre` una animación de `clips.js`.
+Las preguntas están en `preguntas/peques.csv` y `preguntas/canalla.csv`; lo que dice el presentador, en `modos.js`. En la columna `Clip`, `gif:nombre` una animación de `clips.js`.
 
-Para saber qué vídeos se ven en un móvil, abre en él `videos.html`: los que fallen dejan de salir en las partidas que se creen con ese aparato. Si uno falla durante la partida, sale su título.

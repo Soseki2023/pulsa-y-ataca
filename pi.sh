@@ -6,6 +6,7 @@
 set -euo pipefail
 
 SERVICIO=/etc/systemd/system/pulsa-y-ataca.service
+REGLA=/etc/udev/rules.d/99-pulsa-y-ataca.rules
 
 # Instala sin quitar nunca nada de lo que ya hay.
 instala() {
@@ -26,7 +27,7 @@ principal() {
   if [ "${1:-}" = quitar ]; then
     if [ -f "$SERVICIO" ]; then
       sudo systemctl disable --now pulsa-y-ataca.service || true
-      sudo rm -f "$SERVICIO"; sudo systemctl daemon-reload
+      sudo rm -f "$SERVICIO" "$REGLA"; sudo udevadm control --reload; sudo systemctl daemon-reload
       sudo systemctl start getty@tty1.service || true
     fi
     rm -f "$inicio" "$menu" "$escritorio/pulsa-y-ataca.desktop"
@@ -95,6 +96,9 @@ TELE
 
   echo "3/3 Arranque directo…"
   if [ $lite = si ]; then
+    # El mando por HDMI (CEC) se presenta como ratón y deja un puntero fijo en la pantalla.
+    echo 'SUBSYSTEM=="input", ATTRS{name}=="vc4-hdmi*", ENV{LIBINPUT_IGNORE_DEVICE}="1"' | sudo tee "$REGLA" >/dev/null
+    sudo udevadm control --reload && sudo udevadm trigger --subsystem-match=input --action=change && sudo udevadm settle || true
     sudo tee "$SERVICIO" >/dev/null <<UNIDAD
 [Unit]
 Description=Pulsa y Ataca en la pantalla

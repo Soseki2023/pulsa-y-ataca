@@ -221,11 +221,11 @@ function vista(p) {
   const v = { f, yo, ...(DEBUG && { debug: 1 }), ronda: J.ronda?.nombre, plato: J.plato, pausa: !!J.pausa };
   if (cfg.nivel === 'canalla') v.x = 1; if (d?.pulla) v.pulla = d.pulla;
   if (J.sinTele) Object.assign(v, vistaSinTele(p));
-  if (f === 'sala') Object.assign(v, { charla: J.charla?.frase ? [J.charla.frase, J.charla.dur] : null, modo: cfg.modo, equipos: porEquipos() ? J.equipos.map(x => ({ nombre: x.nombre, color: x.color, n: jugadores().filter(q => q.eq === x.i).length })) : null });
+  if (f === 'sala') Object.assign(v, { charla: J.charla?.frase ? [J.charla.frase, J.charla.dur, rematar(J.charla.frase)] : null, modo: cfg.modo, equipos: porEquipos() ? J.equipos.map(x => ({ nombre: x.nombre, color: x.color, n: jugadores().filter(q => q.eq === x.i).length })) : null });
   if (f === 'sala' && !J.reanuda && !hayVoto()) v.nivel = temaDe(cfg.nivel).slice(1);
   if (f === 'sala' && !J.reanuda && hayVoto()) { const n = votosTema(); v.temas = temasVoto().map(([id, nombre, color], i) => ({ id, nombre, color, n: n[i], mio: p.voto === id })); }
   if (f === 'tema') Object.assign(v, { nombre: d.nombre, color: d.color, votos: d.votos });
-  if (f === 'intro') Object.assign(v, { titulo: d.titulo, texto: d.texto, frases: d.frases, tiempos: d.tiempos, resumen: d.resumen, risa: d.risa, telon: d.telon });
+  if (f === 'intro') Object.assign(v, { titulo: d.titulo, texto: d.texto, frases: d.frases, tiempos: d.tiempos, remates: d.remates, resumen: d.resumen, risa: d.risa, guasa: d.guasa, telon: d.telon });
   if (f === 'pregunta') Object.assign(v, { n: d.n, texto: d.texto, ops: d.ops, mayoria: !!d.mayoria, yo: !!d.yo, r: p.r ? p.r.v : null, hielo: p.hielo && !p.r ? Math.max(0, (p.hielo - J.ini) / VEL) : 0, doble: !!p.doble, clip: d.clip });
   if (f === 'solucion') Object.assign(v, { n: d.n, pos: p.pos || 0, mayoria: !!d.mayoria, presen: !!d.yo, bien: p.r ? buena(d, p.r.v) : null, buena: textoBuena(d), gana: p.gana || 0, texto: d.texto, ops: d.ops, oks: d.mayoria ? d.buenas : [d.ok], r: p.r ? p.r.v : null, tension: d.tension / VEL });
   if (f === 'pulsa') Object.assign(v, { n: d.n, it: d.it, texto: d.texto, puede: puedePulsar(p), lee: { de: d.lee.de, ini: d.lee.ini, dur: d.lee.dur } });
@@ -317,6 +317,8 @@ function charlar() {
 
 // Saca un chiste sin repetir hasta que salgan todos, también entre partidas.
 function chascarrillo() {
+  // Una vez por partida, seguro, se queja de cómo lo han dibujado
+  if (J.enJuego && !J.mono && ((J.nChiste = (J.nChiste || 0) + 1) > 2 || Math.random() < .3)) { J.mono = true; const l = delModo('MONIGOTE').filter(x => x !== J.monoUlt); return J.monoUlt = l[Math.floor(Math.random() * l.length)]; }
   let ya = []; try { ya = JSON.parse(localStorage.getItem('pya_chistes')) || []; } catch {}
   const todos = delModo('CHISTES'); let l = todos.filter(c => !ya.includes(claveVoz(c))); if (!l.length) { l = todos; ya = ya.filter(k => !todos.some(c => claveVoz(c) === k)); }
   const c = l[Math.floor(Math.random() * l.length)];
@@ -360,11 +362,13 @@ function preguntasMusica(n) {
 const ritmo = () => cfg.voz ? 1 : VEL;       // sin voz no hay que esperar a que se lea: la velocidad de las pruebas también acorta los textos
 const durVoz = t => ((typeof VOCES !== 'undefined' && VOCES[claveVoz(t)] * 10) || 900 + t.length * 62) / ritmo();
 const PAUSA = 1150;                          // silencio entre frase y frase, para que dé tiempo a entenderlas
-const duraEscena = f => 1000 + f.reduce((a, x) => a + durVoz(x) + PAUSA / ritmo(), 0) + 500;
+const rematar = (f, dicha = f) => { const x = typeof REMATE !== 'undefined' && REMATE[claveVoz(dicha)]; return x ? [x[0] + f.length - dicha.length, x[1] * 10 / ritmo()] : 0; };      // letra y milisegundo en que empieza el remate de un chiste
+const guasa = f => delModo('CHISTES').includes(f) || delModo('MONIGOTE').includes(f), callado = f => (PAUSA + (guasa(f) ? 1500 : 0)) / ritmo();      // tras un chiste se ríe
+const duraEscena = f => 1000 + f.reduce((a, x) => a + durVoz(x) + callado(x), 0) + 500;
 // escritas: lo que pone el bocadillo; dichas: lo que se oye (igual, pero sin nombres de jugadores)
 async function escena(titulo, escritas, dichas = escritas, resumen = null, telon = false) {
-  let t = 1000 + (telon ? TELON : 0); const tiempos = dichas.map(f => { const i = t, d = durVoz(f); t += d + PAUSA / ritmo(); return [i, i + d]; });
-  J.saltar = false; fase('intro', { titulo, frases: escritas, tiempos, resumen, telon }, (duraEscena(dichas) + (telon ? TELON : 0)) * VEL);
+  let t = 1000 + (telon ? TELON : 0); const tiempos = dichas.map(f => { const i = t, d = durVoz(f); t += d + callado(f); return [i, i + d]; });
+  J.saltar = false; fase('intro', { titulo, frases: escritas, tiempos, remates: escritas.map((f, i) => rematar(f, dichas[i])), resumen, telon, guasa: guasa(dichas[0]) ? 1 : titulo === '¿Cómo vais?' ? 9 : 0 }, (duraEscena(dichas) + (telon ? TELON : 0)) * VEL);
   ganchos.prepara(dichas);
   for (const [i, f] of dichas.entries()) {
     await espera(tiempos[i][0] * VEL - (T() - J.ini), () => J.saltar); if (J.saltar) break;
@@ -386,7 +390,7 @@ function broma(tipo) {
 async function burla(tipo, titulo) {
   if (!cfg.rondas.presentador) return;
   const x = broma(tipo), d = durVoz(x), ini = 350;
-  J.saltar = false; ganchos.voz(x); fase('intro', { titulo, frases: [x], tiempos: [[ini, ini + d]], risa: true }, (ini + d + 900) * VEL);
+  J.saltar = false; ganchos.voz(x); fase('intro', { titulo, frases: [x], tiempos: [[ini, ini + d]], remates: [rematar(x)], risa: true }, (ini + d + 2400) * VEL);
   await espera(J.fin - T(), () => J.saltar); await acabarVoz(); if (J.saltar) ganchos.voz('');
 }
 async function comentar(quedan) {
@@ -1062,7 +1066,7 @@ const quedanDescansos = i => J.plan.slice(i).filter(x => x.para).length;
 async function jugar() {
   if (J.enJuego || !jugadores().length) return;
   const R = J.reanuda; J.reanuda = null;
-  abortar = false; J.enJuego = true; J.plato = 'base';
+  abortar = false; J.enJuego = true; J.plato = 'base'; J.mono = !!R; J.nChiste = 0;
   if (pausaDesde) pausar();
   if (!R) {
     jugadores().forEach(p => { Object.assign(p, { pts: 0, aciertos: 0, dibujos: 0, tirado: false, congelado: false, doble: false, mazo: null, cambios: CAMBIOS }); });

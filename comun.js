@@ -33,16 +33,28 @@ function Lienzo() {
   };
 }
 
-/* --- presentador: dos capas de la imagen (cuerpo y cabeza) con párpados y boca dibujados encima --- */
-const presentador = (caja = '135 0 415 1000') => `<svg class="pres" viewBox="${caja}" role="img" aria-label="Presentador">
-<image href="img/cuerpo.webp" width="667" height="1000"/>
+/* --- presentador: tronco, brazos en dos piezas y cabeza de la imagen, con párpados, boca y manos dibujados encima. Lo mueve presentador.js --- */
+const MANO = (() => {
+  const d = (h, x = '') => `<g class="m ${h}" fill="url(#piel)" stroke="#7E3F17" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round">${x}</g>`;
+  const dedo = (x, y, l, g, w = 13) => `<rect x="${-w / 2}" y="0" width="${w}" height="${l}" rx="${w / 2}" transform="translate(${x} ${y}) rotate(${g})"/>`;
+  const palma = '<path d="M-19 0C-27 14 -27 36 -20 46C-10 54 12 54 21 45C28 34 26 12 19 0Z"/>', junta = '<path d="M-17 41C-6 48 10 48 19 40" fill="none" stroke="#F3A86B" stroke-width="7"/>';
+  const puno = '<path d="M-20 0C-30 12 -30 40 -18 50C-6 57 14 57 23 48C31 36 28 12 20 0Z"/><path d="M-8 53V36M4 55V37M15 52V37" fill="none"/>';
+  return d('abierta', dedo(-17, 38, 26, 20) + dedo(-6, 42, 31, 6) + dedo(6, 42, 31, -7) + dedo(17, 38, 25, -21) + dedo(18, 14, 30, -66, 15) + palma + junta)
+    + d('indice', dedo(-9, 36, 42, 3, 14) + puno + dedo(16, 18, 24, 58, 14)) + d('pulgar', dedo(-14, 16, 42, 88, 17) + puno) + d('cerrada', puno + dedo(17, 16, 26, 52, 14));
+})();
+const TINTE_PIEL = '<defs><radialGradient id="piel" cx=".35" cy=".3" r=".9"><stop offset="0" stop-color="#F8B57C"/><stop offset=".6" stop-color="#E08E50"/><stop offset="1" stop-color="#B8632C"/></radialGradient></defs>';
+const PUNO = '<path d="M-23 -10H23L21 5H-21Z" fill="#F4F0EE" stroke="#8d8583" stroke-width="2" stroke-linejoin="round"/>';
+const presentador = (caja = '135 0 415 1000', vivo = true) => `<svg class="pres${vivo ? ' vivo' : ''}" viewBox="${caja}" role="img" aria-label="Presentador">
+${vivo ? `${TINTE_PIEL}<g class="todo"><image href="img/tronco.webp" x="156" y="257" width="391" height="737"/>
+<g class="bol iz"><image href="img/izq0.webp" x="164" y="567" width="31" height="45"/></g><g class="bol de"><image href="img/der0.webp" x="409" y="562" width="69" height="69"/></g>` : '<image href="img/cuerpo.webp" width="667" height="1000"/>'}
 <g class="pcab"><image href="img/cabeza.webp" width="667" height="1000"/><g transform="scale(.651)">
 <g class="parpado"><path d="M338 230C345 200 372 190 392 192C418 195 436 220 436 245C436 262 432 272 426 272L374 272C356 268 345 252 338 230Z" fill="#EFA062"/><path d="M340 236C356 262 372 270 430 270" fill="none" stroke="#17130F" stroke-width="6" stroke-linecap="round"/>
 <path d="M519 266C525 238 550 222 575 223C605 224 630 248 638 274C634 290 622 302 606 303C575 303 540 298 519 284Z" fill="#EFA062"/><path d="M521 282C550 298 590 306 634 284" fill="none" stroke="#17130F" stroke-width="6" stroke-linecap="round"/></g>
-<g class="boca" transform="translate(464 340) scale(1 0)"><path d="M-48 -5C-20 4 20 7 48 3C38 26 16 36 -4 34C-28 31 -44 16 -48 -5Z" fill="#4A1512"/><path d="M-38 -1C-14 5 16 8 40 5L36 11C12 13 -14 11 -34 6Z" fill="#fff"/><path d="M-22 27C-10 18 14 19 24 27C12 35 -10 35 -22 27Z" fill="#D2605A"/></g></g></g></svg>`;
+<g class="boca" transform="translate(464 340) scale(1 0)"><path d="M-48 -5C-20 4 20 7 48 3C38 26 16 36 -4 34C-28 31 -44 16 -48 -5Z" fill="#4A1512"/><path d="M-38 -1C-14 5 16 8 40 5L36 11C12 13 -14 11 -34 6Z" fill="#fff"/><path d="M-22 27C-10 18 14 19 24 27C12 35 -10 35 -22 27Z" fill="#D2605A"/></g></g></g>${vivo ? `<g class="br iz"><circle cx="190" cy="345" r="24" fill="#191514"/><image href="img/der1.webp" width="103" height="200" transform="translate(235 305) scale(-1 1)"/><g class="ant"><circle cx="165" cy="474" r="30" fill="#191514"/><g class="man" transform="translate(180 588)">${MANO}${PUNO}</g><image href="img/izq2.webp" x="135" y="431" width="77" height="173"/></g></g>
+<g class="br de"><image href="img/der1.webp" x="440" y="310" width="103" height="200"/><g class="ant"><circle cx="508" cy="474" r="33" fill="#191514"/><g class="man" transform="translate(449 590)"><g transform="scale(-1 1)">${MANO}</g>${PUNO}</g><image href="img/der2.webp" x="417" y="429" width="126" height="182"/></g></g></g>` : ''}</svg>`;
 // Logo: la cara del presentador y «Buzz» con una V pintada a lo bruto encima de la B.
-const logo = () => `<span class="logo" role="img" aria-label="Vuzz"><span class="lcara">${presentador('172 0 300 300').replace(' role="img" aria-label="Presentador"', ' aria-hidden="true"')}</span><span class="lpal" aria-hidden="true"><span class="lb">B<svg viewBox="0 0 100 100"><path d="M5 12C20 38 33 66 45 95C60 60 78 28 101 -4" fill="none" stroke="#17130F" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 12C20 38 33 66 45 95C60 60 78 28 101 -4" fill="none" stroke="#FF3B2B" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/><path d="M9 17C20 38 30 58 38 78M59 60C70 40 80 22 95 3" fill="none" stroke="#FF8A7A" stroke-width="3" stroke-linecap="round"/><path d="M45 97V112M52 88V99" stroke="#FF3B2B" stroke-width="5" stroke-linecap="round"/></svg></span>uzz</span></span>`;
-const presentadorSala = () => `<div class="charla">${presentador('150 -14 350 410')}<div class="globito"><p></p></div></div>`;
+const logo = () => `<span class="logo" role="img" aria-label="Vuzz"><span class="lcara">${presentador('172 0 300 300', false).replace(' role="img" aria-label="Presentador"', ' aria-hidden="true"')}</span><span class="lpal" aria-hidden="true"><span class="lb">B<svg viewBox="0 0 100 100"><path d="M5 12C20 38 33 66 45 95C60 60 78 28 101 -4" fill="none" stroke="#17130F" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 12C20 38 33 66 45 95C60 60 78 28 101 -4" fill="none" stroke="#FF3B2B" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/><path d="M9 17C20 38 30 58 38 78M59 60C70 40 80 22 95 3" fill="none" stroke="#FF8A7A" stroke-width="3" stroke-linecap="round"/><path d="M45 97V112M52 88V99" stroke="#FF3B2B" stroke-width="5" stroke-linecap="round"/></svg></span>uzz</span></span>`;
+const presentadorSala = () => `<div class="charla">${presentador('95 -24 455 420')}<div class="globito"><p></p></div></div>`;
 // Llegada del presentador: de pie sobre un pulsador gigante que vuela, con foco y estrellas.
 const presentadorVuela = () => `<svg class="vuelo" viewBox="-60 -40 790 1330" role="img" aria-label="El presentador llega volando sobre un pulsador gigante">
 <path d="M335 -40L-60 1290H730Z" fill="#FFF3CF" opacity=".55"/>
@@ -52,19 +64,20 @@ const presentadorVuela = () => `<svg class="vuelo" viewBox="-60 -40 790 1330" ro
 <path d="M140 1040C140 930 535 930 535 1040C535 1085 140 1085 140 1040Z" fill="#E4312B" stroke="#17130F" stroke-width="10"/><path d="M185 1010C205 980 250 966 295 962" fill="none" stroke="#fff" stroke-width="15" stroke-linecap="round" opacity=".7"/>
 <svg x="0" y="-10" width="667" height="1000" overflow="visible">${presentador('0 0 667 1000')}</svg></g></svg>`;
 const rotulo = t => t === 'Vuzz' ? logo() : esc(t);      // el nombre del juego siempre es el logo
-const conPresentador = (n, saltar) => `<div class="escena${n.risa ? ' rie' : ''}"><div class="habla"><h1>${rotulo(n.titulo)}</h1><div class="globito"><p></p></div><div class="puntos">${n.frases.map(() => '<i></i>').join('')}</div>${n.resumen ? `<dl class="resumen">${n.resumen.map(([a, b]) => `<div><dt>${esc(a)}</dt><dd>${esc(b)}</dd></div>`).join('')}</dl>` : ''}${saltar || ''}</div>${presentador()}</div>`;
-let bocaSig = 0, bocaA = 0;
+const conPresentador = (n, saltar) => `<div class="escena${n.risa ? ' rie' : ''}" data-guasa="${n.risa ? 9 : n.guasa || 0}"><div class="habla"><h1>${rotulo(n.titulo)}</h1><div class="globito"><p></p></div><div class="puntos">${n.frases.map(() => '<i></i>').join('')}</div>${n.resumen ? `<dl class="resumen">${n.resumen.map(([a, b]) => `<div><dt>${esc(a)}</dt><dd>${esc(b)}</dd></div>`).join('')}</dl>` : ''}${saltar || ''}</div>${presentador()}</div>`;
 // ms: tiempo desde que empezó la escena. tiempos: [inicio, fin de la voz] de cada frase.
-function animaPresentador(ms, frases, tiempos, quieto) {
+function animaPresentador(ms, frases, tiempos, quieto, remates) {
   const g = document.querySelector('.globito'); if (!g || !tiempos) return;
   let i = 0; while (i < tiempos.length - 1 && ms >= tiempos[i + 1][0]) i++;
   if (g.dataset.i !== i + frases[i]) {
     g.dataset.i = i + frases[i]; g.firstChild.textContent = frases[i]; g.classList.remove('sale'); void g.offsetWidth; g.classList.add('sale');
     document.querySelectorAll('.puntos i').forEach((p, k) => p.classList.toggle('va', k <= i));
   }
-  const habla = !quieto && ms >= tiempos[i][0] && ms < tiempos[i][1], ya = performance.now();
-  [...document.querySelectorAll('.pres')].find(e => !e.closest('.logo'))?.classList.toggle('hablando', habla);
-  if (ya > bocaSig) { bocaSig = ya + 75 + Math.random() * 60; bocaA = habla ? (Math.random() < .2 ? 0 : .25 + Math.random() * .75) : 0; document.querySelector('.boca')?.setAttribute('transform', `translate(464 340) scale(${1 - bocaA * .12} ${bocaA})`); }
+  // El remate de un chiste no se lee hasta que lo dice; antes hay un silencio
+  const rem = remates?.[i], oculto = !!rem && ms < tiempos[i][0] + rem[1] - 60, p = g.firstChild;
+  if (g.dataset.o !== i + '' + oculto) { g.dataset.o = i + '' + oculto; if (oculto) { p.textContent = frases[i].slice(0, rem[0]); const s = document.createElement('span'); s.style.visibility = 'hidden'; s.textContent = frases[i].slice(rem[0]); p.append(s); } else p.textContent = frases[i]; }
+  const habla = !quieto && ms >= tiempos[i][0] && ms < tiempos[i][1] && !(rem && oculto && ms > tiempos[i][0] + rem[1] - 850);
+  Gestos.habla(habla, frases[i], quieto, i, ms >= tiempos[i][1]);
 }
 
 /* --- globo que se hincha (patata caliente) --- */

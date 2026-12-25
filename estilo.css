@@ -17,7 +17,7 @@ a{color:inherit}
 /* presentador */
 .pres{height:100%;width:auto;overflow:visible;transform-origin:50% 100%;animation:respira 3.4s ease-in-out infinite alternate}
 .pcab{transform-box:view-box;transform-origin:319px 285px;animation:cabecea 4.2s ease-in-out infinite alternate}
-.hablando .pcab{animation:asiente .85s ease-in-out infinite alternate}
+.vivo,.vivo .pcab{animation:none!important}.vivo .pcab{transform-origin:0 0}.vivo .cerrados{opacity:1!important;animation:none!important}
 .parpado{opacity:0;animation:parpadea 4.1s linear infinite}
 @keyframes respira{to{transform:scaleY(1.008)}}
 @keyframes cabecea{from{transform:rotate(-1deg)}to{transform:rotate(1.4deg)}}
@@ -42,7 +42,7 @@ a{color:inherit}
 @media (prefers-reduced-motion:reduce){.nave,.fuego,.chispa{animation:none}}
 .resumen{margin:0;width:100%;display:grid;gap:.35em;text-align:left}.resumen div{display:grid;grid-template-columns:8.2em 1fr;gap:.6em;align-items:baseline}.resumen dt{font-weight:800}.resumen dd{margin:0}
 .lee i{font-style:normal;visibility:hidden}.pct{display:inline-block;background:var(--tinta);color:var(--sol);border-radius:99px;padding:.2em .8em;font-weight:800}
-.rie .pres{animation:risa .34s ease-in-out infinite alternate}.rie .globito{animation:tiembla .17s linear 8 alternate}
+.rie .pres:not(.vivo){animation:risa .34s ease-in-out infinite alternate}.rie .globito{animation:tiembla .17s linear 8 alternate}
 @keyframes risa{from{transform:rotate(-2.5deg) translateY(0)}to{transform:rotate(2.5deg) translateY(-2.5%)}}@keyframes tiembla{from{transform:rotate(-.6deg)}to{transform:rotate(.6deg)}}
 @media (prefers-reduced-motion:reduce){.rie .pres,.rie .globito{animation:none}}
 .ronquido{display:block;overflow:visible;max-width:100%}

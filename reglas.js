@@ -114,6 +114,15 @@ const ESPERA = [
   'Quien haya entrado ya, que ayude al de al lado. Y luego, que le gane.',
   'Id pensando la excusa por si perdéis.'
 ];
+// De quien lo ha dibujado se queja una vez por partida.
+const MONIGOTE = [
+  'Si estoy mal dibujado, no es culpa mía. El inútil de mi creador no sabe hacer ni un monigote.',
+  '¿Me veis raro? Es que mi creador suspendió plástica. Dos veces.',
+  'Mi creador tardó horas en dibujarme. Se le nota en las manos. En las mías, digo.',
+  'Me dibujaron la cabeza así de grande porque al inútil de mi creador se le fue el lápiz.',
+  'Si me muevo raro, quejaos a mi creador. Yo le pedí un cuerpo, y mirad lo que me puso.',
+  'Mi creador quiso dibujar un presentador elegante. Le salió un muñeco con traje. Muy guapo, eso sí.'
+];
 // Chistes y chascarrillos: uno antes de cada prueba y alguno en la sala. No se repiten hasta que salen todos.
 const CHISTES = [
   'Me han pedido que sea imparcial. Me ha costado, pero voy con todos por igual de mal.',

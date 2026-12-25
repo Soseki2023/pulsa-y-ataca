@@ -30,7 +30,7 @@ El enlace del juego es siempre `https://soseki2023.github.io/pulsa-y-ataca/`, y 
 3. Cada jugador escanea el QR y pone su nombre.
 4. Cuando están todos, empieza solo a los 15 segundos. También puedes pulsar **Empezar** antes.
 
-Durante la partida, arriba están los botones **Pausa**, **Saltar** (las explicaciones) u **Otra prueba**, **Terminar** y **Pantalla completa**; saltar una prueba y terminar piden un segundo toque. Con teclado, **espacio** pausa y **Escape** termina. No recargues la página de la tele ni la dejes en segundo plano. Si un móvil se bloquea o se recarga, vuelve a entrar con sus puntos.
+Durante la partida, pincha o toca la pantalla y salen arriba unos segundos los botones **Pausa**, **Saltar** (las explicaciones) u **Otra prueba**, **Terminar** y **Pantalla completa**; saltar una prueba y terminar piden un segundo toque. Con teclado, **espacio** pausa y **Escape** termina. No recargues la página de la tele ni la dejes en segundo plano. Si un móvil se bloquea o se recarga, vuelve a entrar con sus puntos.
 
 ## Raspberry Pi como tele
 
@@ -162,3 +162,5 @@ En los ajustes, **Preguntas** permite elegir:
 
 Las preguntas están en `preguntas/peques.csv` y `preguntas/canalla.csv`; lo que dice el presentador, en `modos.js`. En la columna `Clip`, `gif:nombre` una animación de `clips.js`.
 
+
+- `presentador.js`: gestos, boca y risa del presentador. Los chistes llevan un silencio antes del remate (`REMATE` en `voces.js`) y el bocadillo no lo enseña hasta que lo dice.

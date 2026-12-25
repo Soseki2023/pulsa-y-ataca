@@ -14,7 +14,7 @@ button:active:not(:disabled){transform:translateY(3px);box-shadow:0 2px 0 rgba(0
 input:not([type=range]){color:var(--tinta)}
 .enun{background:var(--papel);color:var(--tinta);border:4px solid var(--tinta);box-shadow:0 0 26px rgba(91,140,255,.45)}
 .globito,.resumen,.seguir,dialog{color:var(--tinta)}
-.resumen{border:3px solid var(--tinta)}
+.resumen{border:3px solid var(--tinta);background:var(--papel);border-radius:.8em;padding:.55em .9em}
 .puntos i{border-color:#fff}.puntos .va{background:var(--sol);border-color:var(--sol)}
 .charla .pres{border-bottom-color:rgba(255,255,255,.5)}
 #barra{background:rgba(255,255,255,.2)}#barra i{background:var(--sol)}#barra.prisa i{background:#FF5A4D}
@@ -282,12 +282,12 @@ body:not(.movil) #sala.repleta #nombres>button,body:not(.movil) #sala.repleta #n
 .paso.bots{margin-top:.7em;gap:.6em;flex-wrap:nowrap;white-space:nowrap}.paso.bots .num{font-size:1.7em;min-width:1.5em;text-align:center}
 /* La cara del logo se mueve siempre, también con los efectos bajos. */
 .logo .lcara{animation:lcara 2.4s ease-in-out infinite alternate}.logo .lcara .pres{animation:lgira 3.2s ease-in-out infinite!important;transform-origin:50% 60%}
-.logo .parpado{animation:lojo 3.6s infinite!important}.logo .boca{animation:lboca 3.2s ease-in-out infinite!important;transform-box:fill-box;transform-origin:50% 0}
+.logo .parpado{animation:lojo 3.6s infinite!important}.logo .boca{animation:lboca 3.2s ease-in-out infinite!important;transform-origin:0 0}
 @keyframes lcara{from{rotate:-10deg}to{rotate:10deg}}
 @keyframes lgira{0%,100%{transform:translateY(0) scale(1)}30%{transform:translateY(-4%) scale(1.12)}60%,68%,76%{transform:translateY(3%) scale(1.02)}64%,72%,80%{transform:translateY(-5%) scale(1.1)}}
 #app .llega~h1 .lcara{margin-block:-.16em}
 @keyframes lojo{0%,92%,100%{opacity:0}94%,98%{opacity:1}}
-@keyframes lboca{0%,50%,100%{transform:scaleY(1)}60%,68%,76%{transform:scaleY(.72)}64%,72%,80%{transform:scaleY(1.18)}}
+@keyframes lboca{0%,54%,84%,100%{transform:translate(464px,340px) scale(1,0)}58%,66%,74%,80%{transform:translate(464px,340px) scale(.9,.9)}62%,70%,77%{transform:translate(464px,340px) scale(.95,.3)}}
 #t .habla h1 .logo{font-size:1.15em}#app .habla h1 .logo{font-size:1em}
 .logo .lcara .pres{position:static!important;min-height:0!important;flex:none!important;order:0!important;margin:0!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;filter:none!important;translate:none!important}
 /* Simón */
@@ -295,3 +295,5 @@ body:not(.movil) #sala.repleta #nombres>button,body:not(.movil) #sala.repleta #n
 .simon.mal .sim{filter:grayscale(.9) brightness(.4)}.simon button.sim{filter:brightness(.82)}.simon button.sim.luz{filter:brightness(1.4)}.simon.mal button.sim{filter:grayscale(.9) brightness(.4)}.simon.bien button.sim{filter:brightness(1.1)}
 #t .conSimon{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;gap:calc(var(--u)*5)}#t .conSimon .simon{height:min(76vh,calc(var(--u)*46));font-size:calc(var(--u)*9);flex:none}#t .conSimon>div:last-child{width:calc(var(--u)*38)}#t .simQuien{display:flex;flex-wrap:wrap;gap:.4em;margin-top:.8em}#t .simQuien span{background:#fff2;border-radius:.5em;padding:.2em .6em}#t .simQuien .bien{background:#118A4E}#t .simQuien .mal{background:#0006;opacity:.6}
 #app .simon,body:not(:has(#t)) .simon{width:min(100%,56dvh);margin:auto;font-size:64px}.simPie{text-align:center;font-weight:700}#m>h2+.simon{margin-block:auto}
+/* Si el presentador está en pantalla, el logo va sin su cara */
+body:has(.pres.vivo) .logo .lcara{display:none}

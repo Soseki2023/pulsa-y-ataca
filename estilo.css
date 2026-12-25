@@ -32,7 +32,7 @@ a{color:inherit}
 .hincha{overflow:visible}
 .pumba{animation:pumba .45s cubic-bezier(.1,.9,.3,1.6)}
 @keyframes pumba{from{transform:scale(.2) rotate(-25deg)}}
-.charla .pres{overflow:hidden!important;border-bottom:5px solid var(--tinta)}
+.charla .pres{overflow:visible!important;clip-path:inset(-40% -60% 0 -60%);border-bottom:5px solid var(--tinta)}
 .globito p{position:relative;z-index:1}
 
 .vuelo{height:100%;width:auto;overflow:visible}.vuelo .pres{overflow:visible!important;border:0!important;height:1000px!important;width:667px}

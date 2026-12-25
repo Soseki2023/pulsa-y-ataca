@@ -34,11 +34,11 @@ Durante la partida: **espacio** pausa y **Escape** la termina. En una pantalla t
 
 ## Raspberry Pi como tele
 
-Con Raspberry Pi OS de 64 bits con escritorio y la wifi puesta, abre una terminal y pega:
+Vale cualquier Raspberry Pi 4 o 5 con Raspberry Pi OS de 64 bits, con escritorio o Lite, aunque ya tenga Pi-hole. Con la red puesta, en una terminal o por SSH:
 
     curl -fsSL https://soseki2023.github.io/pulsa-y-ataca/pi.sh | bash
 
-Al reiniciar entra sola en el juego a pantalla completa, sin cursor y sin apagar la pantalla. Usa `tele.html?kiosko`, que empieza con los efectos bajos. El botón **Salir** de los ajustes deja volver al juego, apagar o ir al escritorio. Para quitarlo: el mismo comando terminado en `| bash -s quitar`.
+Al reiniciar entra sola en el juego a pantalla completa, sin cursor y sin apagar la pantalla. Usa `tele.html?kiosko`, que empieza con los efectos bajos. En la versión Lite no instala un escritorio: abre solo el juego como servicio (`sudo systemctl start pulsa-y-ataca` y `stop`) y no hace falta reiniciar. Si hay Pi-hole, no ofrece apagar. El botón **Salir** de los ajustes deja volver al juego, apagar o ir al escritorio. Para quitarlo: el mismo comando terminado en `| bash -s quitar`.
 
 ## Puntos
 

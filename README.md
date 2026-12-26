@@ -34,7 +34,7 @@ Durante la partida, pincha o toca la pantalla y salen arriba unos segundos los b
 
 ## Música y vídeos en el móvil
 
-Quien crea la partida en su móvil puede añadir una carpeta de vídeos y otra de canciones desde los ajustes. Se copian en el navegador de ese móvil y se quedan para otras partidas. Los vídeos se ven y suenan solo ahí; los demás móviles ven la animación. La carpeta necesita Chrome de Android o iOS 18.4; en otros, «Añadir vídeos sueltos» y «Añadir canciones».
+Quien crea la partida en su móvil puede añadir una carpeta de vídeos y otra de canciones desde los ajustes. En Chrome y Edge, de ordenador o de Android (132 o posterior), los archivos se leen de la carpeta sin copiarlos (`carpetas.js`): se elige una vez, y si el navegador no conserva el permiso hay que pulsar «Volver a usarla». En los demás navegadores se copian y se quedan para otras partidas. Los vídeos se ven y suenan solo ahí; los demás móviles ven la animación. La carpeta necesita Chrome de Android o iOS 18.4; en otros, «Añadir vídeos sueltos» y «Añadir canciones».
 
 ## Raspberry Pi como tele
 

@@ -43,7 +43,25 @@ const Canciones = (() => {
   });
   const clave = n => n.toLowerCase().normalize('NFD').replace(/[^a-z0-9]/g, '');
 
+  // Título de cada archivo de una carpeta: se mira una vez y se apunta, para no leerlos todos al abrir el juego.
+  const META = 'vuzz_canciones_meta', FUERA = 'vuzz_canciones_no', apuntes = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) || d; } catch { return d; } }, apunta = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
+  let suyas = [];
   return {
+    SIRVE: /\.(mp3|m4a|aac|ogg|oga|opus|wav|flac)$/i,
+    async deCarpeta(l, avance) {
+      const meta = apuntes(META, {}), fuera = new Set(apuntes(FUERA, [])), ya = new Set(), sale = [], nuevo = {};
+      for (const [i, f] of l.entries()) {
+        const k = `${f.name}|${f.size}|${f.lastModified}`; let nombre = meta[k];
+        if (nombre == null) { avance?.(i + 1, l.length); nombre = await seOye(f) ? limpiar((await etiqueta(f).catch(() => null)) || deArchivo(f.name)).slice(0, 80) : ''; }
+        nuevo[k] = nombre; const c = clave(nombre); if (!nombre || ya.has(c)) continue;
+        ya.add(c); if (!fuera.has(c)) sale.push({ id: 'c:' + c, nombre, audio: f });
+      }
+      apunta(META, nuevo); suyas = sale; return sale.length;
+    },
+    async juntas() { const ya = new Set(suyas.map(c => clave(c.nombre))); return [...suyas, ...(await this.todas()).filter(c => !ya.has(clave(c.nombre)))].sort((a, b) => a.nombre.localeCompare(b.nombre, 'es')); },
+    async repetidas() { const ya = new Set(suyas.map(c => clave(c.nombre))); return (await this.todas()).filter(c => ya.has(clave(c.nombre))); },
+    noPongas(id) { apunta(FUERA, [...new Set([...apuntes(FUERA, []), id.slice(2)])]); suyas = suyas.filter(c => c.id !== id); },
+    sueltaCarpeta() { suyas = []; apunta(FUERA, []); },
     todas: async () => (await orden('readonly', s => s.getAll())).map(c => ({ ...c, nombre: limpiar(c.nombre) })).sort((a, b) => a.nombre.localeCompare(b.nombre, 'es')),
     quitar: id => orden('readwrite', s => s.delete(id)),
     vaciar: () => orden('readwrite', s => s.clear()),

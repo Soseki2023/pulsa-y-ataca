@@ -300,3 +300,4 @@ body:has(.pres.vivo) .logo .lcara{display:none}
 @keyframes cAplastaK{from{scale:1 1}to{scale:.72 1.04}}
 #musica .mbot button:not(.claro){color:var(--tinta)}
 @media (max-height:740px){#app .clip{max-height:23vh;width:min(100%,40.9vh)}#app .clip~.ops{gap:8px}}
+#t .nota .usa{background:var(--sol,#FFC914);color:var(--tinta)}

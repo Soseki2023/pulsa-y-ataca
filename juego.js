@@ -1082,6 +1082,7 @@ async function jugar() {
   const R = J.reanuda; J.reanuda = null;
   abortar = false; J.enJuego = true; J.plato = 'base'; J.mono = !!R; J.nChiste = 0;
   if (pausaDesde) pausar();
+  if (J.cargando) await Promise.race([J.cargando, dormir(8000)]);      // por si se empieza antes de tener listos los vídeos y las canciones
   if (!R) {
     jugadores().forEach(p => { Object.assign(p, { pts: 0, aciertos: 0, dibujos: 0, tirado: false, congelado: false, doble: false, mazo: null, cambios: CAMBIOS }); });
     J.equipos.forEach(e => Object.assign(e, { pts: 0, congelado: false, doble: false }));

@@ -50,13 +50,13 @@ const Canciones = (() => {
     SIRVE: /\.(mp3|m4a|aac|ogg|oga|opus|wav|flac)$/i,
     async deCarpeta(l, avance) {
       const meta = apuntes(META, {}), fuera = new Set(apuntes(FUERA, [])), ya = new Set(), sale = [], nuevo = {};
-      for (const [i, f] of l.entries()) {
-        const k = `${f.name}|${f.size}|${f.lastModified}`; let nombre = meta[k];
-        if (nombre == null) { avance?.(i + 1, l.length); nombre = await seOye(f) ? limpiar((await etiqueta(f).catch(() => null)) || deArchivo(f.name)).slice(0, 80) : ''; }
-        nuevo[k] = nombre; const c = clave(nombre); if (!nombre || ya.has(c)) continue;
+      const k = f => `${f.name}|${f.size}|${f.lastModified}`, faltan = l.filter(f => meta[k(f)] == null); let hechas = 0;
+      await Promise.all([0, 1, 2, 3].map(async () => { for (let f; f = faltan.shift();) { nuevo[k(f)] = await seOye(f) ? limpiar((await etiqueta(f).catch(() => null)) || deArchivo(f.name)).slice(0, 80) : ''; avance?.(++hechas, hechas + faltan.length); } }));
+      for (const f of l) {
+        const nombre = nuevo[k(f)] ??= meta[k(f)], c = clave(nombre); if (!nombre || ya.has(c)) continue;
         ya.add(c); if (!fuera.has(c)) sale.push({ id: 'c:' + c, nombre, audio: f });
       }
-      apunta(META, nuevo); suyas = sale; return sale.length;
+      apunta(META, { ...meta, ...nuevo }); suyas = sale; return sale.length;
     },
     async juntas() { const ya = new Set(suyas.map(c => clave(c.nombre))); return [...suyas, ...(await this.todas()).filter(c => !ya.has(clave(c.nombre)))].sort((a, b) => a.nombre.localeCompare(b.nombre, 'es')); },
     async repetidas() { const ya = new Set(suyas.map(c => clave(c.nombre))); return (await this.todas()).filter(c => ya.has(clave(c.nombre))); },

@@ -48,24 +48,27 @@ const Drive = (() => {
         return l;
       } finally { corta = null; }
     },
-    // Baja los archivos de uno en uno y se los da a «guarda» según llegan. Lo ya guardado no se pierde si se corta.
+    // Baja tres archivos a la vez y se los da a «guarda», de uno en uno, según llegan. Lo ya guardado no se pierde si se corta. avisa(archivos terminados, bytes)
     async baja(l, clave, avisa, guarda) {
-      corta = new AbortController(); const senal = corta.signal, r = { bien: 0, mal: [], corte: '' };
-      try {
-        for (const [i, f] of l.entries()) {
-          avisa(i, 0);
-          try {
-            const res = await pide(`${API}/${f.id}?${new URLSearchParams({ alt: 'media', supportsAllDrives: 'true', key: clave })}`, f.llave && `${f.id}/${f.llave}`, senal), trozos = [], m = res.body.getReader(); let n = 0, ult = 0;
-            for (;;) { const { done, value } = await m.read(); if (done) break; trozos.push(value); n += value.length; if (performance.now() - ult > 250) { ult = performance.now(); avisa(i, n); } }
-            if (f.tam && n < f.tam) throw new Fallo('Se ha cortado la conexión.', true);
-            if (await guarda(new File(trozos, f.nombre), f) === 'lleno') { r.corte = 'No queda sitio en este navegador.'; break; }
-            r.bien++;
-          } catch (e) {
-            if (e.name === 'AbortError') { r.corte = 'Parada.'; break; }
-            r.mal.push(f.nombre); if (r.mal.length >= 3 && !r.bien || e instanceof Fallo && e.sigue && r.mal.length >= 3) { r.corte = e.message; break; }
-          }
+      const mio = corta = new AbortController(), senal = mio.signal, r = { bien: 0, mal: [], corte: '' }, bytes = l.map(() => 0); let sig = 0, hechos = 0, ult = 0, turno = Promise.resolve();
+      const cuenta = ya => { if (!r.corte && (ya || performance.now() - ult > 250)) { ult = performance.now(); avisa(hechos, bytes.reduce((a, b) => a + b, 0)); } }, para = m => { r.corte ||= m; mio.abort(); };
+      const uno = async (f, i) => {
+        try {
+          const res = await pide(`${API}/${f.id}?${new URLSearchParams({ alt: 'media', supportsAllDrives: 'true', key: clave })}`, f.llave && `${f.id}/${f.llave}`, senal), trozos = [], m = res.body.getReader();
+          for (;;) { const { done, value } = await m.read(); if (done) break; trozos.push(value); bytes[i] += value.length; cuenta(); }
+          if (f.tam && bytes[i] < f.tam) throw new Fallo('Se ha cortado la conexión.', true);
+          const g = turno.then(() => r.corte ? 'no' : guarda(new File(trozos, f.nombre), f)); turno = g.catch(() => {});
+          const x = await g; if (x === 'lleno') return para('No queda sitio en este navegador.'); if (x !== 'no') r.bien++;
+        } catch (e) {
+          if (r.corte) return; if (e.name === 'AbortError') return para('Parada.');
+          r.mal.push(f.nombre); if (r.mal.length >= 3 && (!r.bien || e instanceof Fallo && e.sigue)) para(e.message);
         }
-        return r;
+        hechos++; cuenta(true);
+      };
+      try {
+        cuenta(true);
+        await Promise.all([0, 1, 2].map(async () => { while (sig < l.length && !r.corte) { const i = sig++; await uno(l[i], i); } }));
+        await turno; return r;
       } finally { corta = null; }
     }
   };

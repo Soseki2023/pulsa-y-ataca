@@ -2,7 +2,7 @@
 <html lang="es"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>Vuzz: pantalla de la tele</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='14' fill='%23E4312B' stroke='%2317130F' stroke-width='3'/></svg>">
-<link rel="stylesheet" href="estilo.css?v=72">
+<link rel="stylesheet" href="estilo.css?v=73">
 <style>
 :root{--u:min(1vw,1.7778vh)}
 body{font-size:calc(var(--u)*1.7);overflow:hidden}
@@ -104,7 +104,7 @@ body.movil .temas{grid-template-columns:1fr 1fr}body.movil .temas button{padding
 .charla .pres{height:calc(var(--u)*13);flex:none}
 .charla .globito{width:auto;flex:1;min-height:calc(var(--u)*9.5);font-size:calc(var(--u)*2.2);padding:calc(var(--u)*1.2) calc(var(--u)*2)}
 body.movil .charla .pres{height:112px}body.movil .charla .globito{font-size:17px;min-height:92px;padding:12px 16px}
-</style><link rel="stylesheet" href="tema.css?v=72"></head><body>
+</style><link rel="stylesheet" href="tema.css?v=73"></head><body>
 <div id="t"><div id="sup"><div id="sup1"></div><div id="mandosTele" hidden></div><div id="sup2"></div></div><div id="barra"><i></i></div><main id="m"></main></div>
 <div id="pausa" hidden><h1>Pausa</h1><div id="mandosPausa"></div></div>
 <audio id="son"></audio><input type="file" id="mp3" accept="audio/*" multiple hidden><input type="file" id="carpeta" webkitdirectory multiple hidden><input type="file" id="cvid" webkitdirectory multiple hidden><input type="file" id="fvid" multiple hidden>
@@ -117,7 +117,7 @@ body.movil .charla .pres{height:112px}body.movil .charla .globito{font-size:17px
 <details><summary>Cómo preparar la carpeta y la clave</summary><ol><li>En Drive, comparte la carpeta: <b>Cualquier persona con el enlace</b>, Lector. Copia el enlace.</li><li>Entra en <a href="https://console.cloud.google.com/apis/library/drive.googleapis.com" target="_blank" rel="noopener">Google Drive API</a>, crea un proyecto si te lo pide y pulsa <b>Habilitar</b>.</li><li>En <a href="https://console.cloud.google.com/apis/credentials" target="_blank" rel="noopener">Credenciales</a>, pulsa <b>Crear credenciales</b> y <b>Clave de API</b>.</li><li>En restricciones de aplicación elige <b>Sitios web</b> y añade <b class="dori"></b>. En restricciones de API marca solo <b>Google Drive API</b>.</li><li>Copia la clave y pégala aquí. Se queda solo en este aparato.</li></ol></details>
 <progress id="dbar" max="1" value="0" hidden></progress><p id="dres" role="status"></p>
 <div class="mbot"><button id="dva">Buscar</button><button id="dfin" class="claro">Cerrar</button></div></dialog>
-<script src="lib/mqtt.min.js"></script><script src="lib/qrcode.js"></script><script src="lib/peerjs.min.js"></script><script src="red.js?v=72"></script><script src="comun.js?v=72"></script><script src="presentador.js?v=72"></script><script src="espectaculo.js?v=72"></script><script src="reglas.js?v=72"></script><script src="voces.js?v=72"></script><script src="carpetas.js?v=72"></script><script src="drive.js?v=72"></script><script src="canciones.js?v=72"></script><script src="garabatos.js?v=72"></script><script src="modos.js?v=72"></script><script src="decorados.js?v=72"></script><script src="videospi.js?v=72"></script><script src="clips.js?v=72"></script><script src="ruidos.js?v=72"></script><script src="simon.js?v=72"></script><script src="sonidosclip.js?v=72"></script><script src="kamasutra.js?v=72"></script><script src="tacos.js?v=72"></script><script src="juego.js?v=72"></script><script src="bots.js?v=72"></script>
+<script src="lib/mqtt.min.js"></script><script src="lib/qrcode.js"></script><script src="lib/peerjs.min.js"></script><script src="red.js?v=73"></script><script src="comun.js?v=73"></script><script src="presentador.js?v=73"></script><script src="espectaculo.js?v=73"></script><script src="reglas.js?v=73"></script><script src="voces.js?v=73"></script><script src="carpetas.js?v=73"></script><script src="drive.js?v=73"></script><script src="canciones.js?v=73"></script><script src="garabatos.js?v=73"></script><script src="modos.js?v=73"></script><script src="decorados.js?v=73"></script><script src="videospi.js?v=73"></script><script src="clips.js?v=73"></script><script src="ruidos.js?v=73"></script><script src="simon.js?v=73"></script><script src="sonidosclip.js?v=73"></script><script src="kamasutra.js?v=73"></script><script src="tacos.js?v=73"></script><script src="juego.js?v=73"></script><script src="bots.js?v=73"></script>
 <script>
 const $ = i => document.getElementById(i), m = $('m'), son = $('son');
 const KIOSKO = new URLSearchParams(location.search).has('kiosko'); document.documentElement.classList.toggle('kiosko', KIOSKO);     // Raspberry Pi: ver pi.sh
@@ -471,7 +471,7 @@ async function copiaVideos(l) {
 // Vídeos y canciones que hay. Si una carpeta espera permiso, vale lo que se contó la última vez.
 function medios() {
   const x = Medios.lee(), fv = Carpetas.falta('videos'), fc = Carpetas.falta('musica');
-  if (!J.contados) return x ? Medios.texto(x) : '';
+  if (!J.contados) return (x ? Medios.texto(x) + '. ' : '') + 'Preparándolos…';
   const y = { v: VideosPi.cuantos, c: J.canciones.length };      // en la portada, si falta abrir una carpeta, vale lo que se contó la última vez
   Medios.apunta(fv ? Math.max(x?.v || 0, y.v) : y.v, fc ? Math.max(x?.c || 0, y.c) : y.c);
   return Medios.texto(y) + (fv || fc ? `. Falta abrir ${[fv && 'los vídeos', fc && 'la música'].filter(Boolean).join(' y ')}` : '');
@@ -484,7 +484,7 @@ async function ponVideos(pedir) {
 }
 async function ponMusica(pedir) {
   let l; try { l = await Carpetas.recupera('musica', Canciones.SIRVE, pedir, leyendo('medios', 'canción')); } catch (e) { verMusica(); $('mcar2').hidden = false; return listaMusica(falloCarpeta(e) + ' Prueba con «Probar de otra forma».'); }
-  if (Carpetas.tengo('musica')) { await Canciones.deCarpeta(l, pedir && leyendo('medios', 'títulos:')); await leerMusica(); } if (pedir) enAjustes();
+  if (Carpetas.tengo('musica')) { await Canciones.deCarpeta(l, leyendo('medios', 'títulos:')); await leerMusica(); } if (pedir) enAjustes();
 }
 // Copia lo de las carpetas abiertas, para no tener que abrirlas cada vez.
 async function guardaVideos() {
@@ -512,7 +512,7 @@ $('dva').onclick = async () => {
     const l = await Drive.lista(enlace, clave, n => dice(`Mirando la carpeta… ${n} archivos`)); Drive.apunta({ enlace, clave });
     const tengo = VideosPi.copiados(), ya = new Set(Drive.lee().ya || []), ids = new Set(), v = l.filter(f => { const id = VideosPi.idDe(f.nombre); return id && !ids.has(id) && ids.add(id); }), c = l.filter(f => Canciones.SIRVE.test(f.nombre));
     const fv = v.filter(f => !tengo[VideosPi.idDe(f.nombre)]), fc = c.filter(f => !ya.has(f.id)), raros = l.filter(f => VideosPi.ARCHIVO.test(f.nombre) && !VideosPi.idDe(f.nombre)).length;
-    porBajar = [...fv, ...fc]; const peso = porBajar.reduce((a, f) => a + f.tam, 0), sitio = await navigator.storage?.estimate?.().then(e => e.quota - e.usage).catch(() => 0);
+    porBajar = [...fc, ...fv]; const peso = porBajar.reduce((a, f) => a + f.tam, 0), sitio = await navigator.storage?.estimate?.().then(e => e.quota - e.usage).catch(() => 0);
     if (!l.length) { porBajar = null; dice('La carpeta está vacía o no está compartida. Compártela como «Cualquier persona con el enlace».'); }
     else if (!porBajar.length) { porBajar = null; dice(v.length || c.length ? `Ya lo tienes todo: ${Medios.texto({ v: v.length, c: c.length })}.` : 'En esa carpeta no hay vídeos del juego ni canciones.'); }
     else dice(`Hay ${Medios.texto({ v: v.length, c: c.length })}. Faltan por bajar ${porBajar.length}, unos ${megas(peso)}.${raros ? ` ${raros} vídeos no llevan código conocido.` : ''}${sitio && peso > sitio ? ` Ojo: aquí solo caben ${megas(sitio)}.` : ''} Mejor con wifi.`);
@@ -520,8 +520,8 @@ $('dva').onclick = async () => {
   $('dva').textContent = porBajar ? 'Descargar' : 'Buscar';
 };
 async function bajaDrive(clave) {
-  const l = porBajar, total = l.reduce((a, f) => a + f.tam, 0) || 1; let antes = 0, ult = -1; porBajar = null; $('dva').textContent = 'Parar'; $('dbar').hidden = false; pantallaEncendida();
-  const r = await Drive.baja(l, clave, (i, n) => { if (i !== ult) { antes = l.slice(0, i).reduce((a, f) => a + f.tam, 0); ult = i; } $('dbar').value = (antes + n) / total; dice(`Bajando ${i + 1} de ${l.length}, ${megas(antes + n)} de ${megas(total)}. No cierres el juego.`); }, async (a, f) => {
+  const l = porBajar, total = l.reduce((a, f) => a + f.tam, 0) || 1; porBajar = null; $('dva').textContent = 'Parar'; $('dbar').hidden = false; pantallaEncendida();
+  const r = await Drive.baja(l, clave, (i, n) => { $('dbar').value = n / total; dice(`Bajados ${i} de ${l.length}, ${megas(n)} de ${megas(total)}. No cierres el juego.`); }, async (a, f) => {
     if (VideosPi.idDe(a.name)) { const x = await VideosPi.anadir([a], () => {}); if (x.lleno) return 'lleno'; if (!x.bien) throw new Error('no se ha guardado'); }
     else { const x = await Canciones.anadir([a], () => {}); if (x.lleno) return 'lleno'; Drive.apunta({ ya: [...new Set([...(Drive.lee().ya || []), f.id])] }); if (x.malas) throw new Error('no se oye'); }
   });
@@ -640,7 +640,11 @@ setInterval(() => {  // presencia y cuenta atrás de la sala
 (async () => {
   try { const g = JSON.parse(localStorage.getItem(CLAVE_CFG)); if (g) Object.assign(cfg, g, { rondas: { ...cfg.rondas, ...g.rondas } }); } catch {}
   pintar(); if (!MOVIL) ponerseAlDia();
-  await cargarTodo().catch(console.error); await leerMusica(); await VideosPi.lee(); if (!KIOSKO) { await ponVideos(); await ponMusica(); } J.contados = true; pintar(); if (KIOSKO) musicaPi();
+  // Los vídeos y las canciones se preparan aparte: la sala se puede abrir sin esperarlos.
+  J.cargando = Promise.all([VideosPi.lee().then(() => KIOSKO || ponVideos()), leerMusica().then(() => KIOSKO || ponMusica())]).catch(console.error).then(() => {
+    J.cargando = null; J.contados = true; medios(); enAjustes(); if (MOVIL && !['config', 'sala'].includes(J.fase)) parent.tomaVideos?.(); if (KIOSKO) musicaPi();
+  });
+  await cargarTodo().catch(console.error); pintar();
   // La sala es siempre la misma en este aparato, así el enlace y el QR no cambian.
   const claveSala = MOVIL ? 'pya_sala_movil' : 'pya_sala_tele';
   try { codigo = localStorage.getItem(claveSala) || ''; } catch {}

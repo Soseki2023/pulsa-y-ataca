@@ -19,7 +19,7 @@ const NOMBRE_VIDEO = { 'j9V78UbdzWI': 'Coffin Dance, los del ataúd', 'PfYnvDL0Q
 const VideosPi = (() => {
   const URL_PI = 'http://127.0.0.1:8123', ARCHIVO = /\.(mkv|mp4|webm|mov|m4v|avi|3gp)$/i, idDe = n => ARCHIVO.test(n) && VIDEOS_PI.find(([id]) => n.includes(id))?.[0] || '',      // vale con que el código esté en el nombre
      url = {}, malos = new Set();
-  let hay = {}, mios = {}, suyos = {}, bd = null;      // hay: los de la Raspberry; mios: copiados en el navegador; suyos: leídos de una carpeta
+  let hay = {}, mios = {}, suyos = {}, porAbrir = {}, bd = null;      // hay: los de la Raspberry; mios: copiados en el navegador; suyos: leídos de una carpeta; porAbrir: los de la carpeta que aún no se han abierto
   const de = id => suyos[id] || mios[id], suelta = () => { for (const k in url) { URL.revokeObjectURL(url[k]); delete url[k]; } }, tipo = n => /\.(mp4|m4v|mov)$/i.test(n) ? 'video/mp4' : 'video/webm';
   // En un ordenador o un móvil se guardan en su navegador, como las canciones.
   const abrir = () => bd ||= new Promise((ok, no) => {
@@ -29,27 +29,29 @@ const VideosPi = (() => {
   const orden = async (modo, fn) => { const t = (await abrir()).transaction('videos', modo), r = fn(t.objectStore('videos')); return new Promise((ok, no) => { t.oncomplete = () => ok(r?.result); t.onerror = t.onabort = () => no(t.error); }); };
   const fuente = id => de(id) ? url[id] ||= URL.createObjectURL(de(id)) : hay[id] ? `${URL_PI}/video?f=${encodeURIComponent(hay[id])}` : '';
   return {
-    get cuantos() { return VIDEOS_PI.filter(([id]) => de(id) || hay[id]).length; },
-    get faltan() { const l = VIDEOS_PI.filter(([id]) => !de(id) && !hay[id]).map(([id]) => `${NOMBRE_VIDEO[id]} [${id}]`); return l.length && l.length <= 5 ? ` ${l.length > 1 ? 'Faltan' : 'Falta'}: ${l.join('; ')}.` : ''; },
+    get cuantos() { return VIDEOS_PI.filter(([id]) => de(id) || porAbrir[id] || hay[id]).length; },
+    get faltan() { const l = VIDEOS_PI.filter(([id]) => !de(id) && !porAbrir[id] && !hay[id]).map(([id]) => `${NOMBRE_VIDEO[id]} [${id}]`); return l.length && l.length <= 5 ? ` ${l.length > 1 ? 'Faltan' : 'Falta'}: ${l.join('; ')}.` : ''; },
     async mira() { try { hay = await (await fetch(URL_PI + '/videos')).json(); } catch {} },
     async lee() { try { const [k, b] = [await orden('readonly', s => s.getAllKeys()), await orden('readonly', s => s.getAll())]; mios = Object.fromEntries(k.map((x, i) => [x, b[i]])); } catch { mios = {}; } },
     async anadir(archivos, avance) {
       const l = [...archivos].filter(f => idDe(f.name)), r = { bien: 0, lleno: false, total: l.length };
       navigator.storage?.persist?.().catch(() => {});
-      for (const [i, f] of l.entries()) {
-        avance(i + 1, l.length); const id = idDe(f.name);
-        try { const b = new Blob([await f.arrayBuffer()], { type: tipo(f.name) }); await orden('readwrite', s => s.put(b, id)); malos.delete(id); if (url[id]) { URL.revokeObjectURL(url[id]); delete url[id]; } r.bien++; }
+      for (const [i, x] of l.entries()) {
+        avance(i + 1, l.length); const id = idDe(x.name);
+        try { const f = await abreArchivo(x), b = new Blob([await f.arrayBuffer()], { type: tipo(f.name) }); await orden('readwrite', s => s.put(b, id)); malos.delete(id); if (url[id]) { URL.revokeObjectURL(url[id]); delete url[id]; } r.bien++; }
         catch (e) { if (e?.name === 'QuotaExceededError') { r.lleno = true; break; } }
       }
       await this.lee(); return r;
     },
     ARCHIVO, idDe,
     // Los de una carpeta, sin copiarlos: se leen de ella al ponerlos.
-    deCarpeta(l) { suyos = {}; suelta(); malos.clear(); for (const f of l) { const id = idDe(f.name); if (id) suyos[id] = f.slice(0, f.size, tipo(f.name)); } return Object.keys(suyos).length; },
-    get repetidos() { return Object.keys(mios).filter(id => suyos[id]).length; },
-    async quitaRepetidos() { const l = Object.keys(mios).filter(id => suyos[id]); await orden('readwrite', s => { l.forEach(id => s.delete(id)); }).catch(() => {}); await this.lee(); },
-    todos: () => ({ ...mios, ...suyos }), copiados: () => mios, usa(o) { suelta(); malos.clear(); mios = o; suyos = {}; },
-    async vaciar() { await orden('readwrite', s => s.clear()).catch(() => {}); mios = {}; suyos = {}; suelta(); },
+    deCarpeta(l) { suyos = {}; porAbrir = {}; suelta(); malos.clear(); for (const f of l) { const id = idDe(f.name); if (id) porAbrir[id] = f; } },
+    // Los va abriendo de fondo. «listo» avisa de cada uno.
+    prepara(listo) { const son = porAbrir; return abreVarios(barajar(Object.entries(son)).map(([id, ficha]) => ({ id, ficha })), 3, () => porAbrir === son, async (x, f) => { if (porAbrir !== son) return; delete son[x.id]; suyos[x.id] = f.slice(0, f.size, tipo(f.name)); listo?.(); }); },
+    get repetidos() { return Object.keys(mios).filter(id => suyos[id] || porAbrir[id]).length; },
+    async quitaRepetidos() { const l = Object.keys(mios).filter(id => suyos[id] || porAbrir[id]); await orden('readwrite', s => { l.forEach(id => s.delete(id)); }).catch(() => {}); await this.lee(); },
+    todos: () => ({ ...mios, ...suyos }), copiados: () => mios, usa(o) { for (const k in url) if (o[k] !== mios[k]) { URL.revokeObjectURL(url[k]); delete url[k]; } mios = o; suyos = {}; },
+    async vaciar() { await orden('readwrite', s => s.clear()).catch(() => {}); mios = {}; suyos = {}; porAbrir = {}; suelta(); },
     cual(texto) { const id = VIDEOS_PI.find(([, r]) => r.test(texto))?.[0]; return id && !malos.has(id) && (de(id) || hay[id]) ? id : ''; },
     html(texto) {
       const id = VIDEOS_PI.find(([, r]) => r.test(texto))?.[0], f = id && !malos.has(id) && fuente(id); if (!f) return '';

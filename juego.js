@@ -349,10 +349,11 @@ function sacar(n, conClip = false) {
     return { cat: q.cat, texto: q.p, ops, ok: ops.indexOf(q.ok), clip: q.clip };
   });
 }
-function preguntasMusica(n) {
+async function preguntasMusica(n) {
   // Primero las que aún no han sonado en este aparato.
   let ya = []; try { ya = JSON.parse(localStorage.getItem('pya_sonadas')) || []; } catch {}
-  const nuevas = barajar(J.canciones.filter(c => !ya.includes(c.id))), toca = [...nuevas, ...barajar(J.canciones.filter(c => ya.includes(c.id)))].slice(0, n);
+  const nuevas = barajar(J.canciones.filter(c => !ya.includes(c.id))), cola = [...nuevas, ...barajar(J.canciones.filter(c => ya.includes(c.id)))], toca = []; let mal = 0;
+  for (const c of cola) { if (toca.length === n || mal > 9) break; if (await Canciones.lista(c)) toca.push(c); else { mal++; J.canciones = J.canciones.filter(x => x !== c); } }      // las que no suenen se cambian por otra
   try { localStorage.setItem('pya_sonadas', JSON.stringify(nuevas.length <= n ? toca.filter(c => !nuevas.includes(c)).map(c => c.id) : [...ya, ...toca.map(c => c.id)])); } catch {}
   return toca.map(c => {
     const ops = barajar([c, ...barajar(J.canciones.filter(x => x.nombre !== c.nombre)).slice(0, 3)]).map(x => x.nombre);
@@ -1092,7 +1093,7 @@ async function jugar() {
   const r = cfg.rondas, solo = jugadores().length === 1;
   try {
     const hace = {
-      todos: n => rondaTest(sacar(n, true)), pulsador: n => rondaPulsador(sacar(n)), parejas: n => rondaParejas(n), mayoria: n => rondaMayoria(n), musica: n => rondaTest(preguntasMusica(n)),
+      todos: n => rondaTest(sacar(n, true)), pulsador: n => rondaPulsador(sacar(n)), parejas: n => rondaParejas(n), mayoria: n => rondaMayoria(n), musica: async n => { const l = await preguntasMusica(n); if (l.length) await rondaTest(l); },
       ronca: n => rondaRonca(n), ataque: n => (entidades().length < 2 ? rondaDuelo : rondaAtaque)(sacar(n, true)), dibujo: () => (activos().length < 2 ? rondaGarabatos : rondaDibujo)(), patata: n => rondaPatata(n), retos: () => rondaRetos(), simon: () => rondaSimon(), frases: n => rondaFrases(n, !J.queda.includes('frases')), final: () => rondaFinal()
     };
     // la misma prueba se presenta de otra forma si no hay rivales

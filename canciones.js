@@ -43,24 +43,32 @@ const Canciones = (() => {
   });
   const clave = n => n.toLowerCase().normalize('NFD').replace(/[^a-z0-9]/g, '');
 
-  // Título de cada archivo de una carpeta: se mira una vez y se apunta, para no leerlos todos al abrir el juego.
+  // Las de una carpeta se llaman como el archivo, para no abrirlos todos. Solo si el nombre no dice de quién es se mira la etiqueta, y se apunta.
   const META = 'vuzz_canciones_meta', FUERA = 'vuzz_canciones_no', apuntes = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) || d; } catch { return d; } }, apunta = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
   let suyas = [];
   return {
     SIRVE: /\.(mp3|m4a|aac|ogg|oga|opus|wav|flac)$/i,
-    async deCarpeta(l, avance) {
-      const meta = apuntes(META, {}), fuera = new Set(apuntes(FUERA, [])), ya = new Set(), sale = [], nuevo = {};
-      const k = f => `${f.name}|${f.size}|${f.lastModified}`, faltan = l.filter(f => meta[k(f)] == null); let hechas = 0;
-      await Promise.all([0, 1, 2, 3].map(async () => { for (let f; f = faltan.shift();) { nuevo[k(f)] = await seOye(f) ? limpiar((await etiqueta(f).catch(() => null)) || deArchivo(f.name)).slice(0, 80) : ''; avance?.(++hechas, hechas + faltan.length); } }));
+    deCarpeta(l) {
+      const meta = Object.fromEntries(Object.entries(apuntes(META, {})).map(([k, v]) => [k.split('|')[0], v])), fuera = new Set(apuntes(FUERA, [])), ya = new Set(), sale = [];
       for (const f of l) {
-        const nombre = nuevo[k(f)] ??= meta[k(f)], c = clave(nombre); if (!nombre || ya.has(c)) continue;
-        ya.add(c); if (!fuera.has(c)) sale.push({ id: 'c:' + c, nombre, audio: f });
+        const nombre = meta[f.name] || limpiar(deArchivo(f.name)).slice(0, 80), c = clave(nombre); if (!c || ya.has(c)) continue;
+        ya.add(c); if (!fuera.has(c)) sale.push({ id: 'c:' + c, nombre, ficha: f, sabida: !!meta[f.name] || / - /.test(nombre) });
       }
-      apunta(META, { ...meta, ...nuevo }); suyas = sale; return sale.length;
+      suyas = sale; return sale.length;
     },
+    // Va abriéndolas de fondo, para que al tocarles suenen al momento.
+    prepara() {
+      const son = suyas; return abreVarios(son, 3, () => suyas === son, async (c, f) => {
+        if (c.sabida) return void (c.audio = f);
+        const t = await etiqueta(f).catch(() => null); c.audio = f; c.sabida = true; if (t) { c.nombre = limpiar(t).slice(0, 80); apunta(META, { ...apuntes(META, {}), [c.ficha.name]: c.nombre }); }
+      });
+    },
+    // Lista para sonar, o false si no se puede.
+    async lista(c) { if (!c.ficha || c.oida) return true; try { c.audio ||= await abreArchivo(c.ficha); return c.oida = await seOye(c.audio); } catch { return false; } },
     async juntas() { const ya = new Set(suyas.map(c => clave(c.nombre))); return [...suyas, ...(await this.todas()).filter(c => !ya.has(clave(c.nombre)))].sort((a, b) => a.nombre.localeCompare(b.nombre, 'es')); },
     async repetidas() { const ya = new Set(suyas.map(c => clave(c.nombre))); return (await this.todas()).filter(c => ya.has(clave(c.nombre))); },
     noPongas(id) { apunta(FUERA, [...new Set([...apuntes(FUERA, []), id.slice(2)])]); suyas = suyas.filter(c => c.id !== id); },
+    get deLaCarpeta() { return suyas.length; },
     sueltaCarpeta() { suyas = []; apunta(FUERA, []); },
     todas: async () => (await orden('readonly', s => s.getAll())).map(c => ({ ...c, nombre: limpiar(c.nombre) })).sort((a, b) => a.nombre.localeCompare(b.nombre, 'es')),
     quitar: id => orden('readwrite', s => s.delete(id)),
@@ -68,8 +76,8 @@ const Canciones = (() => {
     async anadir(archivos, avance) {
       const l = [...archivos].filter(esAudio), ya = new Set((await this.todas()).map(c => clave(c.nombre))), r = { nuevas: 0, repetidas: 0, malas: 0, lleno: false };
       navigator.storage?.persist?.().catch(() => {});
-      for (const [i, f] of l.entries()) {
-        avance?.(i + 1, l.length);
+      for (const [i, x] of l.entries()) {
+        avance?.(i + 1, l.length); let f; try { f = await abreArchivo(x); } catch { r.malas++; continue; }
         const nombre = limpiar((await etiqueta(f).catch(() => null)) || deArchivo(f.name)).slice(0, 80);
         if (!nombre || ya.has(clave(nombre))) { r.repetidas++; continue; }
         if (!await seOye(f)) { r.malas++; continue; }

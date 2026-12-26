@@ -4,19 +4,23 @@ const Carpetas = (() => {
   let bd = null; const vale = 'showDirectoryPicker' in window, tengo = {}, falta = {};
   const abrir = () => bd ||= new Promise((ok, no) => { const r = indexedDB.open('vuzz-carpetas', 1); r.onupgradeneeded = () => r.result.createObjectStore('c'); r.onsuccess = () => ok(r.result); r.onerror = () => { bd = null; no(r.error); }; });
   const orden = async (modo, fn) => { const t = (await abrir()).transaction('c', modo), r = fn(t.objectStore('c')); return new Promise((ok, no) => { t.oncomplete = () => ok(r?.result); t.onerror = t.onabort = () => no(t.error); }); };
-  async function archivos(dir, sirve, hondo = 0) {
-    const l = [], dentro = [];
-    for await (const h of dir.values()) { if (h.kind === 'directory') { if (hondo < 4) dentro.push(h); } else if (sirve.test(h.name) && !h.name.startsWith('.')) l.push(h); }
-    const f = (await Promise.all(l.map(h => h.getFile().catch(() => null)))).filter(Boolean);
-    for (const d of dentro) f.push(...await archivos(d, sirve, hondo + 1).catch(() => []));
-    return f;
+  // De pocos en pocos y con otro intento: en Android, pedirlos todos a la vez puede fallar.
+  async function archivos(dir, sirve, avisa) {
+    const manos = [], l = []; let fallos = 0;
+    const mira = async (d, hondo) => { for await (const h of d.values()) { if (h.kind === 'directory') { if (hondo < 5) await mira(h, hondo + 1).catch(() => {}); } else if (sirve.test(h.name) && !h.name.startsWith('.')) manos.push(h); } };
+    await mira(dir, 0);
+    for (let i = 0; i < manos.length; i += 6) {
+      avisa?.(Math.min(i + 6, manos.length), manos.length);
+      l.push(...(await Promise.all(manos.slice(i, i + 6).map(async h => { for (const t of [0, 150, 600]) { if (t) await new Promise(r => setTimeout(r, t)); try { return await h.getFile(); } catch {} } fallos++; return null; }))).filter(Boolean));
+    }
+    l.fallos = fallos; return l;
   }
   return {
     vale, nombre: t => (tengo[t] || falta[t])?.name || '', falta: t => !!falta[t], tengo: t => !!tengo[t],
     // Abre el selector. Devuelve los archivos, o null si se cancela.
-    async elegir(t, sirve) {
+    async elegir(t, sirve, avisa) {
       let d; try { d = await showDirectoryPicker({ id: 'vuzz-' + t, mode: 'read' }); } catch (e) { if (e?.name === 'AbortError') return null; throw e; }
-      const l = await archivos(d, sirve); if (l.length) { tengo[t] = d; delete falta[t]; await orden('readwrite', s => s.put(d, t)).catch(() => {}); } return l;
+      const l = await archivos(d, sirve, avisa); if (l.length) { tengo[t] = d; delete falta[t]; await orden('readwrite', s => s.put(d, t)).catch(() => {}); } return l;
     },
     // La carpeta de la última vez. Sin «pedir», solo si el navegador conserva el permiso; pedirlo necesita un toque.
     async recupera(t, sirve, pedir) {

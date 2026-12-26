@@ -17,7 +17,8 @@ const VIDEOS_PI = [
 // Para decir en los ajustes cuáles faltan.
 const NOMBRE_VIDEO = { 'j9V78UbdzWI': 'Coffin Dance, los del ataúd', 'PfYnvDL0Qcw': 'We Are Number One', 'y8Kyi0WNg40': 'El bicho dramático', 'pHXDMe6QV-U': 'Epic Sax Guy, el del saxofón', 'ZZ5LpwO-An4': 'He-Man cantando', 'LDU_Txk06tM': 'Crab Rave, los cangrejos', 'mLyOj_QD4a4': 'Leeroy Jenkins', 'jNQXAC9IVRw': 'Me at the zoo', 'dQw4w9WgXcQ': 'Never Gonna Give You Up', 'J---aiyznGQ': 'Keyboard Cat', 'jofNR_WkoCE': 'The Fox, de Ylvis', 'Ct6BUPvE2sM': 'Pen Pineapple Apple Pen', 'dTAAsCNK7RA': 'Here It Goes Again, de OK Go', 'M7FIvfx5J10': 'The Epic Split, de Van Damme', 'owGykVbfgUE': 'El anuncio de Old Spice', 'IJNR2EpS0jw': 'Dumb Ways to Die', '0Bmhjf0rKe8': 'Surprised Kitty', 'FzG4uDgje3M': 'Dame tu cosita', 'arZZw8NyPq8': 'Aserejé, de Las Ketchup', 'zWaymcVmJ-A': 'Macarena, de Los del Río', 'XqZsoesa55w': 'Baby Shark', 'kJQP7kiw5Fk': 'Despacito, de Luis Fonsi', 'ZyhrYis509A': 'Barbie Girl, de Aqua', 'dMH0bHeiRNg': 'Evolution of Dance', 'EwTZ2xpQwpA': 'Chocolate Rain', 'OQSNhk5ICTI': 'Double Rainbow', 'qybUFnY7Y8w': 'This Too Shall Pass, de OK Go', 'y6120QOlsfU': 'Sandstorm, de Darude', 'djV11Xbc914': 'Take On Me, de a-ha', '9bZkp7q19f0': 'Gangnam Style, de PSY', 'wfeCIvOxXBo': 'Baila el Chiki Chiki', '5mKKc2F0GbQ': 'Opá', 'M8xfzsjB2jI': 'El Fary y el hombre blandengue', 'hRdVg_JATII': 'Amo a Laura, de Los Happiness', '0VIStKrCBHQ': 'Hola, soy Edu, feliz Navidad', 'UKSEBn6N0RQ': 'El Risitas y las paelleras', '93hq0YU3Gqk': 'El panda que estornuda', 'k85mRPqvMbE': 'Crazy Frog, la rana loca', 'YnopHCL1Jk8': 'Dragostea Din Tei, de O-Zone', 'oavMtUWDBTM': 'El señor Trololó', '3GRSbr0EYYU': 'Fenton', 'KQ6zr6kCPj8': 'Party Rock Anthem, de LMFAO', 'mDFBTdToRmw': 'Skibidi, de Little Big', 'wCDIYvFmgW8': 'Weapon of Choice, de Fatboy Slim', 'INscMGmhmX4': 'Grumpy Cat, la gata cabreada', 'sOnqjkJTMaA': 'Thriller, de Michael Jackson', 'astISOttCQ0': 'Gummibär, el osito verde', '8vJiSSAMNWw': 'Harlem Shake', 'ZXsQAXx_ao0': 'Just Do It, de Shia LaBeouf', '2yJgwwDcgV8': 'Nyan Cat', 'vQo_-ZquM7c': 'La vaquera: Hailey Kinsel en el rodeo', 'pga2Z5x1lw4': 'La carretilla: carrera de carretillas', 'XggxeuFDaDU': 'El puente: el de Tacoma bailando', 'TKg8GSsPSMg': 'El cangrejo: recopilación de cangrejos bailones', 'qVT8-Jgb8lo': 'La rana: la que grita como una sirena', 'xYIUFEQeh3g': 'La araña: bailando YMCA', 'hbj3HECw5k8': 'El caracol: Mundial de carreras de caracoles', 'lIhElsR9W3A': 'El elefante: persiguiendo pájaros', 'xJ87DJl_jbc': 'La tortuga: una ayuda a otra a darse la vuelta', 'As9HuMBXexk': 'La amazona: arquera a caballo', 'EFNNPZsO7-Q': 'El acordeón: Extreme Accordion Skills', 'KCTVkTu71Eg': 'El yunque: lanzado a 60 metros', 'KcEwvQi1u4s': 'El delfín: saltos a cámara lenta', 'O9xpiyDBlTs': 'El trapecio: Ringling', 'v3up8-FqfDs': 'La hamaca: recopilación de trompazos', 'JQLYHt-DM0Q': 'La catapulta: lanzando un coche y un piano', 'GLYKKBlDE68': 'El cisne: persiguiendo a un bañista', 'qDvFdj-pFMc': 'El pavo real: abriendo la cola', '2RfLw0ExfqQ': 'Valeria Ros y las posturas del Kamasutra en la mesa' };
 const VideosPi = (() => {
-  const URL_PI = 'http://127.0.0.1:8123', ARCHIVO = /\[([\w-]{11})\]\.(mkv|mp4|webm|mov|m4v)$/i, url = {}, malos = new Set();
+  const URL_PI = 'http://127.0.0.1:8123', ARCHIVO = /\.(mkv|mp4|webm|mov|m4v|avi|3gp)$/i, idDe = n => ARCHIVO.test(n) && VIDEOS_PI.find(([id]) => n.includes(id))?.[0] || '',      // vale con que el código esté en el nombre
+     url = {}, malos = new Set();
   let hay = {}, mios = {}, suyos = {}, bd = null;      // hay: los de la Raspberry; mios: copiados en el navegador; suyos: leídos de una carpeta
   const de = id => suyos[id] || mios[id], suelta = () => { for (const k in url) { URL.revokeObjectURL(url[k]); delete url[k]; } }, tipo = n => /\.(mp4|m4v|mov)$/i.test(n) ? 'video/mp4' : 'video/webm';
   // En un ordenador o un móvil se guardan en su navegador, como las canciones.
@@ -33,18 +34,18 @@ const VideosPi = (() => {
     async mira() { try { hay = await (await fetch(URL_PI + '/videos')).json(); } catch {} },
     async lee() { try { const [k, b] = [await orden('readonly', s => s.getAllKeys()), await orden('readonly', s => s.getAll())]; mios = Object.fromEntries(k.map((x, i) => [x, b[i]])); } catch { mios = {}; } },
     async anadir(archivos, avance) {
-      const l = [...archivos].filter(f => VIDEOS_PI.some(([id]) => id === f.name.match(ARCHIVO)?.[1])), r = { bien: 0, lleno: false, total: l.length };
+      const l = [...archivos].filter(f => idDe(f.name)), r = { bien: 0, lleno: false, total: l.length };
       navigator.storage?.persist?.().catch(() => {});
       for (const [i, f] of l.entries()) {
-        avance(i + 1, l.length); const id = f.name.match(ARCHIVO)[1];
+        avance(i + 1, l.length); const id = idDe(f.name);
         try { const b = new Blob([await f.arrayBuffer()], { type: tipo(f.name) }); await orden('readwrite', s => s.put(b, id)); malos.delete(id); if (url[id]) { URL.revokeObjectURL(url[id]); delete url[id]; } r.bien++; }
         catch (e) { if (e?.name === 'QuotaExceededError') { r.lleno = true; break; } }
       }
       await this.lee(); return r;
     },
-    ARCHIVO,
+    ARCHIVO, idDe,
     // Los de una carpeta, sin copiarlos: se leen de ella al ponerlos.
-    deCarpeta(l) { suyos = {}; suelta(); malos.clear(); for (const f of l) { const id = f.name.match(ARCHIVO)?.[1]; if (VIDEOS_PI.some(([x]) => x === id)) suyos[id] = f.slice(0, f.size, tipo(f.name)); } return Object.keys(suyos).length; },
+    deCarpeta(l) { suyos = {}; suelta(); malos.clear(); for (const f of l) { const id = idDe(f.name); if (id) suyos[id] = f.slice(0, f.size, tipo(f.name)); } return Object.keys(suyos).length; },
     get repetidos() { return Object.keys(mios).filter(id => suyos[id]).length; },
     async quitaRepetidos() { const l = Object.keys(mios).filter(id => suyos[id]); await orden('readwrite', s => { l.forEach(id => s.delete(id)); }).catch(() => {}); await this.lee(); },
     todos: () => ({ ...mios, ...suyos }), usa(o) { suelta(); malos.clear(); mios = o; suyos = {}; },

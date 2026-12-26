@@ -185,3 +185,10 @@ ${despierto ? '<path d="M196 226C230 212 290 212 324 226C320 262 200 262 196 226
 <path d="M24 372H496" fill="none"/></g>
 ${despierto ? '' : '<g class="zetas" fill="#17130F" font-family="Titulo,Impact,sans-serif"><text x="404" y="150" font-size="40">Z</text><text x="436" y="112" font-size="54">Z</text><text x="484" y="128" font-size="34">Z</text></g>'}</svg>`;
 };
+
+/* --- cuántos vídeos y canciones propios hay en este aparato: lo apunta tele.html y se enseña al entrar --- */
+const Medios = {
+  lee() { try { return JSON.parse(localStorage.getItem('vuzz_cuenta')); } catch { return null; } },
+  apunta(v, c) { try { localStorage.setItem('vuzz_cuenta', JSON.stringify({ v, c })); } catch {} },
+  texto: ({ v, c }) => `${v} ${v === 1 ? 'vídeo' : 'vídeos'} y ${c} ${c === 1 ? 'canción' : 'canciones'}`
+};

@@ -19,7 +19,7 @@ const NOMBRE_VIDEO = { 'j9V78UbdzWI': 'Coffin Dance, los del ataúd', 'PfYnvDL0Q
 const VideosPi = (() => {
   const URL_PI = 'http://127.0.0.1:8123', ARCHIVO = /\[([\w-]{11})\]\.(mkv|mp4|webm|mov|m4v)$/i, url = {}, malos = new Set();
   let hay = {}, mios = {}, bd = null;
-  // En un ordenador se guardan en su navegador, como las canciones.
+  // En un ordenador o un móvil se guardan en su navegador, como las canciones.
   const abrir = () => bd ||= new Promise((ok, no) => {
     const r = indexedDB.open('vuzz-videos', 1); r.onupgradeneeded = () => r.result.createObjectStore('videos');
     r.onsuccess = () => ok(r.result); r.onerror = () => { bd = null; no(r.error); };
@@ -52,8 +52,9 @@ const VideosPi = (() => {
     ritmo(callado, pausa) {
       const v = document.querySelector('.clip.video video'); if (!v) return;
       if (!v.dataset.ya && v.readyState >= 1) { v.dataset.ya = 1; if (v.duration > 90) v.currentTime = v.duration * .12; }
-      if (v.muted !== callado) v.muted = callado;
-      if (pausa !== v.paused) pausa ? v.pause() : v.play().catch(() => {});
+      const mudo = callado || !!v.dataset.mudo; if (v.muted !== mudo) v.muted = mudo;
+      // Si el navegador no deja que suene (pasa en algunos iPhone), al menos se ve.
+      if (pausa !== v.paused) pausa ? v.pause() : v.play().catch(e => { if (e?.name === 'NotAllowedError' && !v.muted) { v.dataset.mudo = 1; v.muted = true; v.play().catch(() => {}); } });
     }
   };
 })();

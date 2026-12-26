@@ -32,6 +32,10 @@ El enlace del juego es siempre `https://soseki2023.github.io/pulsa-y-ataca/`, y 
 
 Durante la partida, pincha o toca la pantalla y salen arriba unos segundos los botones **Pausa**, **Saltar** (las explicaciones) u **Otra prueba**, **Terminar** y **Pantalla completa**; saltar una prueba y terminar piden un segundo toque. Con teclado, **espacio** pausa y **Escape** termina. No recargues la página de la tele ni la dejes en segundo plano. Si un móvil se bloquea o se recarga, vuelve a entrar con sus puntos.
 
+## Música y vídeos en el móvil
+
+Quien crea la partida en su móvil puede añadir una carpeta de vídeos y otra de canciones desde los ajustes. Se copian en el navegador de ese móvil y se quedan para otras partidas. Los vídeos se ven y suenan solo ahí; los demás móviles ven la animación. La carpeta necesita Chrome de Android o iOS 18.4; en otros, «Añadir vídeos sueltos» y «Añadir canciones».
+
 ## Raspberry Pi como tele
 
 Vale cualquier Raspberry Pi 4 o 5 con Raspberry Pi OS de 64 bits, con escritorio o Lite, aunque ya tenga Pi-hole. Con la red puesta, en una terminal o por SSH:

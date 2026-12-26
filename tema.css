@@ -298,3 +298,5 @@ body:not(.movil) #sala.repleta #nombres>button,body:not(.movil) #sala.repleta #n
 /* Si el presentador está en pantalla, el logo va sin su cara */
 body:has(.pres.vivo) .logo .lcara{display:none}
 @keyframes cAplastaK{from{scale:1 1}to{scale:.72 1.04}}
+#musica .mbot button:not(.claro){color:var(--tinta)}
+@media (max-height:740px){#app .clip{max-height:23vh;width:min(100%,40.9vh)}#app .clip~.ops{gap:8px}}

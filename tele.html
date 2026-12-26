@@ -2,7 +2,7 @@
 <html lang="es"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>Vuzz: pantalla de la tele</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='14' fill='%23E4312B' stroke='%2317130F' stroke-width='3'/></svg>">
-<link rel="stylesheet" href="estilo.css?v=65">
+<link rel="stylesheet" href="estilo.css?v=66">
 <style>
 :root{--u:min(1vw,1.7778vh)}
 body{font-size:calc(var(--u)*1.7);overflow:hidden}
@@ -104,17 +104,17 @@ body.movil .temas{grid-template-columns:1fr 1fr}body.movil .temas button{padding
 .charla .pres{height:calc(var(--u)*13);flex:none}
 .charla .globito{width:auto;flex:1;min-height:calc(var(--u)*9.5);font-size:calc(var(--u)*2.2);padding:calc(var(--u)*1.2) calc(var(--u)*2)}
 body.movil .charla .pres{height:112px}body.movil .charla .globito{font-size:17px;min-height:92px;padding:12px 16px}
-</style><link rel="stylesheet" href="tema.css?v=65"></head><body>
+</style><link rel="stylesheet" href="tema.css?v=66"></head><body>
 <div id="t"><div id="sup"><div id="sup1"></div><div id="mandosTele" hidden></div><div id="sup2"></div></div><div id="barra"><i></i></div><main id="m"></main></div>
 <div id="pausa" hidden><h1>Pausa</h1><div id="mandosPausa"></div></div>
-<audio id="son"></audio><input type="file" id="mp3" accept="audio/*" multiple hidden><input type="file" id="carpeta" webkitdirectory multiple hidden><input type="file" id="cvid" webkitdirectory multiple hidden>
+<audio id="son"></audio><input type="file" id="mp3" accept="audio/*" multiple hidden><input type="file" id="carpeta" webkitdirectory multiple hidden><input type="file" id="cvid" webkitdirectory multiple hidden><input type="file" id="fvid" multiple hidden>
 <dialog id="musica" aria-labelledby="mt"><h2 id="mt">Canciones</h2><p id="mres" role="status"></p><ul id="mlista"></ul>
 <div class="mbot"><button id="mmas">Añadir canciones</button><button id="mcar">Añadir una carpeta</button><button id="mnada" class="claro">Quitar todas</button><button id="mfin" class="claro">Cerrar</button></div></dialog>
-<script src="lib/mqtt.min.js"></script><script src="lib/qrcode.js"></script><script src="lib/peerjs.min.js"></script><script src="red.js?v=65"></script><script src="comun.js?v=65"></script><script src="presentador.js?v=65"></script><script src="espectaculo.js?v=65"></script><script src="reglas.js?v=65"></script><script src="voces.js?v=65"></script><script src="canciones.js?v=65"></script><script src="garabatos.js?v=65"></script><script src="modos.js?v=65"></script><script src="decorados.js?v=65"></script><script src="videospi.js?v=65"></script><script src="clips.js?v=65"></script><script src="ruidos.js?v=65"></script><script src="simon.js?v=65"></script><script src="sonidosclip.js?v=65"></script><script src="kamasutra.js?v=65"></script><script src="tacos.js?v=65"></script><script src="juego.js?v=65"></script><script src="bots.js?v=65"></script>
+<script src="lib/mqtt.min.js"></script><script src="lib/qrcode.js"></script><script src="lib/peerjs.min.js"></script><script src="red.js?v=66"></script><script src="comun.js?v=66"></script><script src="presentador.js?v=66"></script><script src="espectaculo.js?v=66"></script><script src="reglas.js?v=66"></script><script src="voces.js?v=66"></script><script src="canciones.js?v=66"></script><script src="garabatos.js?v=66"></script><script src="modos.js?v=66"></script><script src="decorados.js?v=66"></script><script src="videospi.js?v=66"></script><script src="clips.js?v=66"></script><script src="ruidos.js?v=66"></script><script src="simon.js?v=66"></script><script src="sonidosclip.js?v=66"></script><script src="kamasutra.js?v=66"></script><script src="tacos.js?v=66"></script><script src="juego.js?v=66"></script><script src="bots.js?v=66"></script>
 <script>
 const $ = i => document.getElementById(i), m = $('m'), son = $('son');
 const KIOSKO = new URLSearchParams(location.search).has('kiosko'); document.documentElement.classList.toggle('kiosko', KIOSKO);     // Raspberry Pi: ver pi.sh
-const MOVIL = new URLSearchParams(location.search).has('movil') && parent !== window, aparato = MOVIL ? 'móvil' : 'ordenador';
+const MOVIL = new URLSearchParams(location.search).has('movil') && parent !== window, aparato = MOVIL ? 'móvil' : 'ordenador', CARPETAS = 'webkitdirectory' in document.createElement('input');
 if (MOVIL) { document.body.classList.add('movil'); J.sinTele = true; cfg.jugadores = 4; cfg.modo = 'individual'; cfg.equipos = 2; }
 const CLAVE_CFG = MOVIL ? 'pya_cfg_movil' : 'pya_cfg';
 let local = null;   // jugador que va en este mismo móvil
@@ -235,7 +235,7 @@ const P = {
     <fieldset><legend>Número de jugadores</legend><div class="paso"><button data-n="-1" aria-label="Menos">−</button><span class="num">${cfg.jugadores}</span><button data-n="1" aria-label="Más">+</button><input type="range" id="cuantos" min="1" max="40" value="${cfg.jugadores}" aria-label="Número de jugadores"></div>${Bots.hay && !DEBUG && cfg.jugadores > 1 ? `<div class="paso bots"><span>De ellos, bots</span><button data-bots="-1" aria-label="Menos bots">−</button><span class="num">${Bots.cuantos()}</span><button data-bots="1" aria-label="Más bots">+</button><button data-bots="todos" class="claro">Llenar</button></div>` : ''}${cfg.jugadores < 3 ? `<p class="nota">${cfg.jugadores === 1 ? 'En solitario salen todas las pruebas. En La mayoría, Ataque y Dibujo juegas con el presentador.' : 'Con dos jugadores, en La mayoría adivináis lo que diría el presentador.'}</p>` : ''}</fieldset>
     ${DEBUG ? `<fieldset class="debug"><legend>Modo debug: bots</legend><div class="paso"><button data-bots="-1" aria-label="Menos bots">−</button><span class="num">${Bots.cuantos()}</span><button data-bots="1" aria-label="Más bots">+</button><button data-bots="todos" class="claro">Llenar la sala</button></div><p class="nota">${cfg.jugadores < 2 && MOVIL ? 'Sube el número de jugadores para añadir bots.' : 'Juegan solos, pero no votan el tema.'}</p><div class="seg">${[1, 2, 4, 8].map(x => `<button data-vel="${x}" aria-pressed="${VEL === x}">×${x}</button>`).join('')}</div><p class="nota">Velocidad de los tiempos. Para ir rápido de verdad, elige también Sin voz.${MOVIL ? '' : ' La tecla N salta de prueba.'}</p></fieldset>` : ''}
     <fieldset ${cfg.jugadores === 1 ? 'hidden' : ''}><legend>Modo</legend>${seg('modo', [['equipos', 'Por equipos'], ['individual', 'Individual']], cfg.modo)}${cfg.modo === 'equipos' ? `<div style="margin-top:.8em">${seg('equipos', [2, 3, 4, 5, 6, 7, 8].filter(x => x <= cfg.jugadores).map(x => [x, x]), cfg.equipos)}</div><p class="nota">${cfg.equipos} equipos de ${Math.floor(cfg.jugadores / cfg.equipos)}${cfg.jugadores % cfg.equipos ? ' o ' + Math.ceil(cfg.jugadores / cfg.equipos) : ''}</p>` : ''}</fieldset>
-    <fieldset><legend>Preguntas</legend>${seg('nivel', [['peques', 'Peques'], ['normal', 'Normal']], cfg.nivel)}<p class="nota">${{ normal: 'Seis temas y el modo Canalla +18. Se votan en la sala.' + (KIOSKO && VideosPi.cuantos ? ` Con ${VideosPi.cuantos} vídeos de esta Raspberry.${VideosPi.faltan}` : '') + (MOVIL || KIOSKO ? '' : `<br><span id="vtxt">${J.notaVid || (VideosPi.cuantos ? `Canalla con ${VideosPi.cuantos} vídeos de este ordenador.${VideosPi.faltan}` : 'Canalla con vídeos propios:')}</span> <button id="vid" class="claro" style="padding:.3em .8em">${VideosPi.cuantos ? 'Añadir más' : 'Elegir carpeta de vídeos'}</button>${VideosPi.cuantos ? ' <button id="vidno" class="claro" style="padding:.3em .8em">Quitar</button>' : ''}`), peques: 'Para niños de 7 a 10 años: preguntas fáciles y más tiempo.', canalla: '' }[cfg.nivel]}</p></fieldset>
+    <fieldset><legend>Preguntas</legend>${seg('nivel', [['peques', 'Peques'], ['normal', 'Normal']], cfg.nivel)}<p class="nota">${{ normal: 'Seis temas y el modo Canalla +18. Se votan en la sala.' + (KIOSKO && VideosPi.cuantos ? ` Con ${VideosPi.cuantos} vídeos de esta Raspberry.${VideosPi.faltan}` : '') + (KIOSKO ? '' : `<br><span id="vtxt">${J.notaVid || (VideosPi.cuantos ? `Canalla con ${VideosPi.cuantos} vídeos de este ${aparato}.${VideosPi.faltan}` : 'Canalla con vídeos propios:')}</span> ${CARPETAS ? `<button id="vid" class="claro" style="padding:.3em .8em">${MOVIL ? 'Añadir carpeta' : VideosPi.cuantos ? 'Añadir más' : 'Elegir carpeta de vídeos'}</button>` : ''}${MOVIL ? ' <button id="vids" class="claro" style="padding:.3em .8em">Añadir vídeos sueltos</button>' : ''}${VideosPi.cuantos ? ' <button id="vidno" class="claro" style="padding:.3em .8em">Quitar</button>' : ''}`), peques: 'Para niños de 7 a 10 años: preguntas fáciles y más tiempo.', canalla: '' }[cfg.nivel]}</p></fieldset>
     <fieldset><legend>Rondas</legend><div class="seg">${sino('todos', 'Todos a una')}${sino('pulsador', 'Pulsador')}${sino('parejas', 'Parejas')}${sino('mayoria', 'La mayoría')}${sino('ataque', 'Ataque')}${sino('dibujo', 'Dibujo')}${sino('patata', 'Patata caliente')}${sino('ronca', 'Don Ronquido')}${sino('frases', 'Frases (solo canalla)')}${sino('retos', 'Retos')}${sino('simon', 'Simón')}${sino('final', 'Apuesta final')}${sino('musica', 'Musical')}${sino('ruleta', 'Ruleta')}${sino('presentador', 'Presentador')}</div>
       ${r.musica ? `<p class="nota">${J.notaPi ? J.notaPi + '. ' : ''}${J.canciones.length < 4 ? `Para la ronda musical añade al menos 4 canciones de este ${aparato}.${J.canciones.length ? ' Llevas ' + J.canciones.length + '.' : ''}` : J.canciones.length + ` canciones guardadas en este ${aparato}.`} <button id="can" class="claro" style="padding:.3em .8em">${J.canciones.length ? 'Ver canciones' : 'Elegir canciones'}</button></p>` : ''}</fieldset>
     <fieldset><legend>Duración</legend>${seg('duracion', [['corta', 'Corta'], ['normal', 'Normal'], ['larga', 'Larga']], cfg.duracion)}<p class="nota">Unos ${minutos()} minutos, ${DURACION[cfg.duracion]} preguntas de cada tipo, en tandas cortas y mezcladas</p>
@@ -351,7 +351,7 @@ function efectosTele(d) {
 }
 let sustoVisto = 0, pums = 0;
 permisoClip = () => J.pausa || hablando ? 0 : 1;
-ganchos.sinVideo = () => MOVIL;
+ganchos.sinVideo = () => MOVIL && !VideosPi.cuantos;      // en el móvil que lleva la partida, los que tenga guardados se ven en index.html
 let pullaDe = ''; ganchos.cambio = () => { ponCanalla(cfg.nivel === 'canalla'); pintar(); const x = J.d?.pulla || ''; if (x !== pullaDe) ponPulla(pullaDe = x); };
 let ultimoTic = 0;
 (function reloj() {
@@ -387,7 +387,8 @@ m.addEventListener('click', ev => {
   else if (b.id === 'compartir') return compartir(b);
   else if (b.id === 'can') return verMusica();
   else if (b.id === 'vid') return $('cvid').click();
-  else if (b.id === 'vidno') { if (confirm('¿Quitar los vídeos guardados en este ordenador? Tus archivos no se borran.')) VideosPi.vaciar().then(pintar); return; }
+  else if (b.id === 'vids') return $('fvid').click();
+  else if (b.id === 'vidno') { if (confirm('¿Quitar los vídeos guardados en este ' + aparato + '? Tus archivos no se borran.')) VideosPi.vaciar().then(pintar); return; }
   else if (b.id === 'seguir') { recuperarPartida(); pantallaEncendida(); return; }
   else if (b.id === 'abrir') { J.reanuda = null; J.vetados = null; J.sustituidos = null; crearEquipos(); while (jugadores().length > cfg.jugadores) J.jug.delete(jugadores().pop().id); pantallaEncendida(); son.play().catch(() => {}); if (cfg.voz) try { speechSynthesis.speak(new SpeechSynthesisUtterance('')); } catch {} return fase('sala'); }
   else if (b.id === 'ya') return jugar();
@@ -418,7 +419,8 @@ const mandos = {
   terminar() { if (J.enJuego) { if (J.pausa) pausar(); abortar = true; } },
   otra() { fase('config'); },
   enJuego: () => J.enJuego,
-  hablando: () => hablando
+  hablando: () => hablando,
+  falla: id => VideosPi.falla(id)
 };
 if (MOVIL) {
   window.mandos = mandos; let solo = false;
@@ -434,7 +436,7 @@ function listaMusica(aviso) {
   const n = J.canciones.length;
   $('mres').textContent = aviso || (n ? `${n} ${n === 1 ? 'canción guardada' : 'canciones guardadas'}. El nombre es la respuesta que verán los jugadores.` : 'No hay ninguna. Añade al menos 4. Se quedan guardadas aquí para otras partidas y no se suben a ningún sitio.');
   $('mlista').innerHTML = J.canciones.map(c => `<li><span>${esc(c.nombre)}</span><button data-q="${c.id}" class="claro" aria-label="Quitar ${esc(c.nombre)}">Quitar</button></li>`).join('');
-  $('mnada').hidden = !n; $('mcar').hidden = MOVIL;
+  $('mnada').hidden = !n; $('mcar').hidden = !CARPETAS;
 }
 function verMusica() { listaMusica(); $('musica').showModal(); }
 async function meterMusica(archivos) {
@@ -446,7 +448,7 @@ async function meterMusica(archivos) {
   } catch { aviso = 'Este navegador no deja guardar canciones. Si estás en modo incógnito, abre una ventana normal.'; }
   ocupado = false; await leerMusica(); listaMusica(aviso); pintar();
 }
-$('cvid').onchange = async ev => {
+$('cvid').onchange = $('fvid').onchange = async ev => {
   const l = [...ev.target.files]; ev.target.value = ''; if (!l.length) return; let r = { total: 0 };
   try { r = await VideosPi.anadir(l, (i, n) => { J.notaVid = `Guardando vídeo ${i} de ${n}…`; if ($('vtxt')) $('vtxt').textContent = J.notaVid; }); } catch {}
   J.notaVid = !r.total ? 'Ahí no hay vídeos del juego. El nombre tiene que acabar en el código, como [dQw4w9WgXcQ].mkv.' : r.lleno ? `No cabían todos: ${VideosPi.cuantos} guardados.` : '';
@@ -530,7 +532,7 @@ setInterval(() => {  // presencia y cuenta atrás de la sala
 (async () => {
   try { const g = JSON.parse(localStorage.getItem(CLAVE_CFG)); if (g) Object.assign(cfg, g, { rondas: { ...cfg.rondas, ...g.rondas } }); } catch {}
   pintar(); if (!MOVIL) ponerseAlDia();
-  await cargarTodo().catch(console.error); await leerMusica(); if (!MOVIL) await VideosPi.lee(); pintar(); if (KIOSKO) musicaPi();
+  await cargarTodo().catch(console.error); await leerMusica(); await VideosPi.lee(); pintar(); if (KIOSKO) musicaPi();
   // La sala es siempre la misma en este aparato, así el enlace y el QR no cambian.
   const claveSala = MOVIL ? 'pya_sala_movil' : 'pya_sala_tele';
   try { codigo = localStorage.getItem(claveSala) || ''; } catch {}

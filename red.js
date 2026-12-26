@@ -88,10 +88,10 @@ const Red = (() => {
       get silencio() { return Date.now() - Math.max(visto, inicio); }, get dentro() { return !!buena; }
     };
   }
-  return { sala, entrar, azar, propio, peerPropio };
+  return { sala, entrar, opcionesPeer, azar, propio, peerPropio };
 })();
 /* --- siempre la última versión, sin cambiar de enlace --- */
-const VERSION = 74;                       // al publicar cambios: subir aquí, en version.json y en los ?v= de las páginas
+const VERSION = 75;                       // al publicar cambios: subir aquí, en version.json y en los ?v= de las páginas
 async function ponerseAlDia() {
   try {
     const { v } = await (await fetch('version.json?t=' + Date.now(), { cache: 'no-store' })).json();

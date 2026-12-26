@@ -176,3 +176,7 @@ Las preguntas están en `preguntas/peques.csv` y `preguntas/canalla.csv`; lo que
 
 
 - `presentador.js`: gestos, boca y risa del presentador. Los brazos y las manos van dibujados y se calculan en cada momento. Los chistes llevan un silencio antes del remate (`REMATE` en `voces.js`), el bocadillo no lo enseña hasta que lo dice y la risa espera a que acabe la voz.
+
+## Vídeos en los demás móviles
+
+Sin tele, los vídeos se ven solo en el móvil que lleva la partida. Con **Enviar los vídeos a los demás móviles** en «Sí» (en los ajustes, o en plena partida con la pausa) les manda, directo de móvil a móvil, unos 30 segundos de cada vídeo que va a tocar. A quien no le llegue a tiempo le sale la animación.

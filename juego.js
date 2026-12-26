@@ -19,7 +19,7 @@ const cfg = { jugadores: 28, modo: 'equipos', equipos: 4, duracion: 'normal', vo
 let VEL = Number(new URLSearchParams(location.search).get('vel')) || 1; // solo para pruebas
 
 const J = { fase: 'config', d: {}, fin: 0, dur: 0, ronda: null, equipos: [], jug: new Map(), banco: [], todas: [], opiniones: [], palabras: [], usadas: new Set(), canciones: [], enJuego: false };
-const ganchos = { cambio() {}, sonido() {}, voz() {}, musica() {}, enviar() {}, trazo() {}, hablando: () => false, sonando: () => true, prepara() {} };
+const ganchos = { cambio() {}, sonido() {}, voz() {}, musica() {}, enviar() {}, trazo() {}, hablando: () => false, sonando: () => true, prepara() {}, ordenaVideos: l => l };
 // Nadie pisa al presentador: antes de pasar a otra cosa se espera a que acabe la frase, con un tope por si falla el audio.
 const acabarVoz = (tope = 9000) => espera(tope * VEL, () => J.saltar || !ganchos.hablando());
 
@@ -265,7 +265,7 @@ function vista(p) {
 }
 // Sin tele, cada móvil recibe también lo que saldría en la pantalla grande.
 function vistaSinTele(p) {
-  const d = J.d, f = J.fase, v = { st: true, solo: jugadores().length === 1 };
+  const d = J.d, f = J.fase, v = { st: true, env: cfg.enviar ? 1 : 0, solo: jugadores().length === 1 };
   const tabla = l => l.map(({ e, dif }) => ({ nombre: e.nombre, pts: e.pts, color: e.color, puesto: puesto(e), dif: dif || 0, yo: e === ent(p), b: bichosDe(e) }));
   if (d.total > 1) v.paso2 = `${d.n} de ${d.total}`;
   if (f === 'dibRes') v.podio = d.podio;
@@ -332,7 +332,7 @@ function conVideo(n) {
   if (ganchos.sinVideo?.() !== false) return [];
   const por = new Map(); J.banco.forEach(q => { const id = q.clip && VideosPi.cual(q.p); if (id) por.has(id) ? por.get(id).push(q) : por.set(id, [q]); });
   let ya = []; try { ya = JSON.parse(localStorage.getItem('vuzz_vistos')) || []; } catch {}
-  const toca = [...barajar([...por.keys()].filter(id => !ya.includes(id))), ...ya.filter(id => por.has(id))].slice(0, n);
+  const toca = ganchos.ordenaVideos([...barajar([...por.keys()].filter(id => !ya.includes(id))), ...ya.filter(id => por.has(id))], n).slice(0, n);
   try { localStorage.setItem('vuzz_vistos', JSON.stringify([...ya.filter(id => !toca.includes(id)), ...toca])); } catch {}
   return toca.map(id => { const l = por.get(id), libres = l.filter(q => !J.usadas.has(q.p)); return barajar(libres.length ? libres : l)[0]; });
 }

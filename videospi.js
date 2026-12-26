@@ -19,7 +19,7 @@ const NOMBRE_VIDEO = { 'j9V78UbdzWI': 'Coffin Dance, los del ataúd', 'PfYnvDL0Q
 const VideosPi = (() => {
   const URL_PI = 'http://127.0.0.1:8123', ARCHIVO = /\.(mkv|mp4|webm|mov|m4v|avi|3gp)$/i, idDe = n => ARCHIVO.test(n) && VIDEOS_PI.find(([id]) => n.includes(id))?.[0] || '',      // vale con que el código esté en el nombre
      url = {}, malos = new Set();
-  let hay = {}, mios = {}, suyos = {}, porAbrir = {}, bd = null;      // hay: los de la Raspberry; mios: copiados en el navegador; suyos: leídos de una carpeta; porAbrir: los de la carpeta que aún no se han abierto
+  let hay = {}, mios = {}, suyos = {}, porAbrir = {}, bd = null, ini = {}, llegados = [];      // hay: los de la Raspberry; mios: copiados en el navegador; suyos: leídos de una carpeta; porAbrir: los de la carpeta que aún no se han abierto
   const de = id => suyos[id] || mios[id], suelta = () => { for (const k in url) { URL.revokeObjectURL(url[k]); delete url[k]; } }, tipo = n => /\.(mp4|m4v|mov)$/i.test(n) ? 'video/mp4' : 'video/webm';
   // En un ordenador o un móvil se guardan en su navegador, como las canciones.
   const abrir = () => bd ||= new Promise((ok, no) => {
@@ -58,10 +58,13 @@ const VideosPi = (() => {
       return `<div class="clip video" data-id="${id}"><video muted loop playsinline autoplay src="${f}"></video></div>`;
     },
     falla(id) { malos.add(id); },
+    // Trozos que manda el móvil que lleva la partida (envio.js): se quedan los últimos, sin guardarlos.
+    recibe(id, b, t) { for (llegados.push(id); llegados.length > 12;) { const x = llegados.shift(); delete mios[x]; if (url[x]) { URL.revokeObjectURL(url[x]); delete url[x]; } } mios[id] = b; malos.delete(id); this.empieza(id, t); },
+    recibidos: () => [...llegados], empieza(id, t) { if (t != null) ini[id] = t; }, archivo: id => de(id), inicios: () => ini, limpia() { mios = {}; suyos = {}; porAbrir = {}; suelta(); llegados = []; },
     // Los largos empiezan un poco avanzados. El sonido entra cuando el presentador acaba de leer.
     ritmo(callado, pausa) {
       const v = document.querySelector('.clip.video video'); if (!v) return;
-      if (!v.dataset.ya && v.readyState >= 1) { v.dataset.ya = 1; if (v.duration > 90) v.currentTime = v.duration * .12; }
+      if (!v.dataset.ya && v.readyState >= 1) { v.dataset.ya = 1; const t = ini[v.parentNode.dataset.id]; if (t != null) { if (Math.abs(v.currentTime - t) > 3) v.currentTime = t; } else if (v.duration > 90) v.currentTime = v.duration * .12; }
       const mudo = callado || !!v.dataset.mudo; if (v.muted !== mudo) v.muted = mudo;
       // Si el navegador no deja que suene (pasa en algunos iPhone), al menos se ve.
       if (pausa !== v.paused) pausa ? v.pause() : v.play().catch(e => { if (e?.name === 'NotAllowedError' && !v.muted) { v.dataset.mudo = 1; v.muted = true; v.play().catch(() => {}); } });

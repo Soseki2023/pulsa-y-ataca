@@ -2,7 +2,7 @@
 <html lang="es"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>Vuzz: pantalla de la tele</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='14' fill='%23E4312B' stroke='%2317130F' stroke-width='3'/></svg>">
-<link rel="stylesheet" href="estilo.css?v=70">
+<link rel="stylesheet" href="estilo.css?v=71">
 <style>
 :root{--u:min(1vw,1.7778vh)}
 body{font-size:calc(var(--u)*1.7);overflow:hidden}
@@ -104,13 +104,13 @@ body.movil .temas{grid-template-columns:1fr 1fr}body.movil .temas button{padding
 .charla .pres{height:calc(var(--u)*13);flex:none}
 .charla .globito{width:auto;flex:1;min-height:calc(var(--u)*9.5);font-size:calc(var(--u)*2.2);padding:calc(var(--u)*1.2) calc(var(--u)*2)}
 body.movil .charla .pres{height:112px}body.movil .charla .globito{font-size:17px;min-height:92px;padding:12px 16px}
-</style><link rel="stylesheet" href="tema.css?v=70"></head><body>
+</style><link rel="stylesheet" href="tema.css?v=71"></head><body>
 <div id="t"><div id="sup"><div id="sup1"></div><div id="mandosTele" hidden></div><div id="sup2"></div></div><div id="barra"><i></i></div><main id="m"></main></div>
 <div id="pausa" hidden><h1>Pausa</h1><div id="mandosPausa"></div></div>
 <audio id="son"></audio><input type="file" id="mp3" accept="audio/*" multiple hidden><input type="file" id="carpeta" webkitdirectory multiple hidden><input type="file" id="cvid" webkitdirectory multiple hidden><input type="file" id="fvid" multiple hidden>
 <dialog id="musica" aria-labelledby="mt"><h2 id="mt">Canciones</h2><p id="mres" role="status"></p><ul id="mlista"></ul>
-<div class="mbot"><button id="mcar">Usar una carpeta</button><button id="mcar2" hidden>Probar de otra forma</button><button id="mmas" class="claro">Copiar canciones sueltas</button><button id="mnada" class="claro">Quitar todas</button><button id="mfin" class="claro">Cerrar</button></div></dialog>
-<script src="lib/mqtt.min.js"></script><script src="lib/qrcode.js"></script><script src="lib/peerjs.min.js"></script><script src="red.js?v=70"></script><script src="comun.js?v=70"></script><script src="presentador.js?v=70"></script><script src="espectaculo.js?v=70"></script><script src="reglas.js?v=70"></script><script src="voces.js?v=70"></script><script src="carpetas.js?v=70"></script><script src="canciones.js?v=70"></script><script src="garabatos.js?v=70"></script><script src="modos.js?v=70"></script><script src="decorados.js?v=70"></script><script src="videospi.js?v=70"></script><script src="clips.js?v=70"></script><script src="ruidos.js?v=70"></script><script src="simon.js?v=70"></script><script src="sonidosclip.js?v=70"></script><script src="kamasutra.js?v=70"></script><script src="tacos.js?v=70"></script><script src="juego.js?v=70"></script><script src="bots.js?v=70"></script>
+<div class="mbot"><button id="mcar">Usar una carpeta</button><button id="mcar2" hidden>Probar de otra forma</button><button id="mguarda" class="claro" hidden>Guardar en el móvil</button><button id="mmas" class="claro">Copiar canciones sueltas</button><button id="mnada" class="claro">Quitar todas</button><button id="mfin" class="claro">Cerrar</button></div></dialog>
+<script src="lib/mqtt.min.js"></script><script src="lib/qrcode.js"></script><script src="lib/peerjs.min.js"></script><script src="red.js?v=71"></script><script src="comun.js?v=71"></script><script src="presentador.js?v=71"></script><script src="espectaculo.js?v=71"></script><script src="reglas.js?v=71"></script><script src="voces.js?v=71"></script><script src="carpetas.js?v=71"></script><script src="canciones.js?v=71"></script><script src="garabatos.js?v=71"></script><script src="modos.js?v=71"></script><script src="decorados.js?v=71"></script><script src="videospi.js?v=71"></script><script src="clips.js?v=71"></script><script src="ruidos.js?v=71"></script><script src="simon.js?v=71"></script><script src="sonidosclip.js?v=71"></script><script src="kamasutra.js?v=71"></script><script src="tacos.js?v=71"></script><script src="juego.js?v=71"></script><script src="bots.js?v=71"></script>
 <script>
 const $ = i => document.getElementById(i), m = $('m'), son = $('son');
 const KIOSKO = new URLSearchParams(location.search).has('kiosko'); document.documentElement.classList.toggle('kiosko', KIOSKO);     // Raspberry Pi: ver pi.sh
@@ -235,9 +235,9 @@ const P = {
     <fieldset><legend>Número de jugadores</legend><div class="paso"><button data-n="-1" aria-label="Menos">−</button><span class="num">${cfg.jugadores}</span><button data-n="1" aria-label="Más">+</button><input type="range" id="cuantos" min="1" max="40" value="${cfg.jugadores}" aria-label="Número de jugadores"></div>${Bots.hay && !DEBUG && cfg.jugadores > 1 ? `<div class="paso bots"><span>De ellos, bots</span><button data-bots="-1" aria-label="Menos bots">−</button><span class="num">${Bots.cuantos()}</span><button data-bots="1" aria-label="Más bots">+</button><button data-bots="todos" class="claro">Llenar</button></div>` : ''}${cfg.jugadores < 3 ? `<p class="nota">${cfg.jugadores === 1 ? 'En solitario salen todas las pruebas. En La mayoría, Ataque y Dibujo juegas con el presentador.' : 'Con dos jugadores, en La mayoría adivináis lo que diría el presentador.'}</p>` : ''}</fieldset>
     ${DEBUG ? `<fieldset class="debug"><legend>Modo debug: bots</legend><div class="paso"><button data-bots="-1" aria-label="Menos bots">−</button><span class="num">${Bots.cuantos()}</span><button data-bots="1" aria-label="Más bots">+</button><button data-bots="todos" class="claro">Llenar la sala</button></div><p class="nota">${cfg.jugadores < 2 && MOVIL ? 'Sube el número de jugadores para añadir bots.' : 'Juegan solos, pero no votan el tema.'}</p><div class="seg">${[1, 2, 4, 8].map(x => `<button data-vel="${x}" aria-pressed="${VEL === x}">×${x}</button>`).join('')}</div><p class="nota">Velocidad de los tiempos. Para ir rápido de verdad, elige también Sin voz.${MOVIL ? '' : ' La tecla N salta de prueba.'}</p></fieldset>` : ''}
     <fieldset ${cfg.jugadores === 1 ? 'hidden' : ''}><legend>Modo</legend>${seg('modo', [['equipos', 'Por equipos'], ['individual', 'Individual']], cfg.modo)}${cfg.modo === 'equipos' ? `<div style="margin-top:.8em">${seg('equipos', [2, 3, 4, 5, 6, 7, 8].filter(x => x <= cfg.jugadores).map(x => [x, x]), cfg.equipos)}</div><p class="nota">${cfg.equipos} equipos de ${Math.floor(cfg.jugadores / cfg.equipos)}${cfg.jugadores % cfg.equipos ? ' o ' + Math.ceil(cfg.jugadores / cfg.equipos) : ''}</p>` : ''}</fieldset>
-    <fieldset><legend>Preguntas</legend>${seg('nivel', [['peques', 'Peques'], ['normal', 'Normal']], cfg.nivel)}<p class="nota">${{ normal: 'Seis temas y el modo Canalla +18. Se votan en la sala.' + (KIOSKO && VideosPi.cuantos ? ` Con ${VideosPi.cuantos} vídeos de esta Raspberry.${VideosPi.faltan}` : '') + (KIOSKO ? '' : `<br><span id="vtxt">${J.notaVid || (Carpetas.falta('videos') ? `Tus vídeos están en la carpeta «${esc(Carpetas.nombre('videos'))}».` : VideosPi.cuantos ? `Canalla con ${VideosPi.cuantos} vídeos ${Carpetas.tengo('videos') ? `de la carpeta «${esc(Carpetas.nombre('videos'))}»` : `de este ${aparato}`}.${VideosPi.faltan}` : 'Canalla con vídeos propios:')}</span> ${Carpetas.falta('videos') ? '<button id="revid" class="usa" style="padding:.3em .8em">Volver a usarla</button> ' : ''}${CARPETAS ? `<button id="vid" class="claro" style="padding:.3em .8em">${Carpetas.vale ? Carpetas.nombre('videos') ? 'Añadir otra carpeta' : 'Elegir carpeta de vídeos' : 'Elegir carpeta de vídeos'}</button>` : ''}${MOVIL ? ' <button id="vids" class="claro" style="padding:.3em .8em">Copiar vídeos sueltos</button>' : ''}${J.otraVid ? ' <button id="vid2" class="usa" style="padding:.3em .8em">Probar de otra forma</button>' : ''}${J.cuentaVid ? `<br><span role="status">${esc(J.cuentaVid)}</span>` : ''}${VideosPi.cuantos || Carpetas.falta('videos') ? ' <button id="vidno" class="claro" style="padding:.3em .8em">Quitar</button>' : ''}`), peques: 'Para niños de 7 a 10 años: preguntas fáciles y más tiempo.', canalla: '' }[cfg.nivel]}</p></fieldset>
+    <fieldset><legend>Preguntas</legend>${seg('nivel', [['peques', 'Peques'], ['normal', 'Normal']], cfg.nivel)}<p class="nota">${{ normal: 'Seis temas y el modo Canalla +18. Se votan en la sala.' + (KIOSKO && VideosPi.cuantos ? ` Con ${VideosPi.cuantos} vídeos de esta Raspberry.${VideosPi.faltan}` : '') + (KIOSKO ? '' : `<br><span id="vtxt">${J.notaVid || (VideosPi.cuantos ? `Canalla con ${VideosPi.cuantos} vídeos ${Carpetas.tengo('videos') ? `de «${esc(Carpetas.abiertas('videos'))}»` : `de este ${aparato}`}.${VideosPi.faltan}` : Carpetas.falta('videos') ? '' : 'Canalla con vídeos propios:')}</span>${Carpetas.falta('videos') ? ` Falta abrir «${esc(Carpetas.cerradas('videos'))}». <button id="revid" class="usa" style="padding:.3em .8em">Abrirla</button>` : ''} ${CARPETAS ? `<button id="vid" class="claro" style="padding:.3em .8em">${Carpetas.vale ? Carpetas.nombre('videos') ? 'Añadir otra carpeta' : 'Elegir carpeta de vídeos' : 'Elegir carpeta de vídeos'}</button>` : ''}${MOVIL ? ' <button id="vids" class="claro" style="padding:.3em .8em">Copiar vídeos sueltos</button>' : ''}${MOVIL && Carpetas.tengo('videos') ? ' <button id="gvid" class="claro" style="padding:.3em .8em">Guardar en el móvil</button>' : ''}${J.otraVid ? ' <button id="vid2" class="usa" style="padding:.3em .8em">Probar de otra forma</button>' : ''}${J.cuentaVid ? `<br><span role="status">${esc(J.cuentaVid)}</span>` : ''}${VideosPi.cuantos || Carpetas.falta('videos') ? ' <button id="vidno" class="claro" style="padding:.3em .8em">Quitar</button>' : ''}`), peques: 'Para niños de 7 a 10 años: preguntas fáciles y más tiempo.', canalla: '' }[cfg.nivel]}</p></fieldset>
     <fieldset><legend>Rondas</legend><div class="seg">${sino('todos', 'Todos a una')}${sino('pulsador', 'Pulsador')}${sino('parejas', 'Parejas')}${sino('mayoria', 'La mayoría')}${sino('ataque', 'Ataque')}${sino('dibujo', 'Dibujo')}${sino('patata', 'Patata caliente')}${sino('ronca', 'Don Ronquido')}${sino('frases', 'Frases (solo canalla)')}${sino('retos', 'Retos')}${sino('simon', 'Simón')}${sino('final', 'Apuesta final')}${sino('musica', 'Musical')}${sino('ruleta', 'Ruleta')}${sino('presentador', 'Presentador')}</div>
-      ${r.musica ? `<p class="nota">${J.notaPi ? J.notaPi + '. ' : ''}${J.canciones.length < 4 ? Carpetas.falta('musica') ? '' : `Para la ronda musical añade al menos 4 canciones de este ${aparato}.${J.canciones.length ? ' Llevas ' + J.canciones.length + '.' : ''}` : J.canciones.length + (Carpetas.tengo('musica') ? ` canciones, con las de la carpeta «${esc(Carpetas.nombre('musica'))}».` : ` canciones guardadas en este ${aparato}.`)}${Carpetas.falta('musica') ? ` Tu música está en la carpeta «${esc(Carpetas.nombre('musica'))}». <button id="remus" class="usa" style="padding:.3em .8em">Volver a usarla</button>` : ''} <button id="can" class="claro" style="padding:.3em .8em">${J.canciones.length ? 'Ver canciones' : 'Elegir canciones'}</button></p>` : ''}</fieldset>
+      ${r.musica ? `<p class="nota">${J.notaPi ? J.notaPi + '. ' : ''}${J.canciones.length < 4 ? Carpetas.falta('musica') ? '' : `Para la ronda musical añade al menos 4 canciones de este ${aparato}.${J.canciones.length ? ' Llevas ' + J.canciones.length + '.' : ''}` : J.canciones.length + (Carpetas.tengo('musica') ? ` canciones, con las de «${esc(Carpetas.abiertas('musica'))}».` : ` canciones guardadas en este ${aparato}.`)}${Carpetas.falta('musica') ? ` Falta abrir la música de «${esc(Carpetas.cerradas('musica'))}». <button id="remus" class="usa" style="padding:.3em .8em">Abrirla</button>` : ''} <button id="can" class="claro" style="padding:.3em .8em">${J.canciones.length ? 'Ver canciones' : 'Elegir canciones'}</button></p>` : ''}</fieldset>
     <fieldset><legend>Duración</legend>${seg('duracion', [['corta', 'Corta'], ['normal', 'Normal'], ['larga', 'Larga']], cfg.duracion)}<p class="nota">Unos ${minutos()} minutos, ${DURACION[cfg.duracion]} preguntas de cada tipo, en tandas cortas y mezcladas</p>
       <div class="junta">${seg('voz', [[true, 'Con voz'], [false, 'Sin voz']], cfg.voz)}${MOVIL ? '' : `<div class="seg"><button data-fx="0" aria-pressed="${!FX.bajos}">Efectos altos</button><button data-fx="1" aria-pressed="${FX.bajos}">Efectos bajos</button></div>`}</div></fieldset></div>
     <div class="pieb" style="display:flex;gap:1em;align-items:center"><button id="abrir" style="font-size:1.4em" ${estado === 'lista' && J.todas.length && Object.entries(r).some(([k, v]) => v && k !== 'ruleta' && k !== 'presentador') ? '' : 'disabled'}>${cfg.jugadores === 1 && MOVIL ? 'Jugar' : 'Abrir la sala'}</button>${MOVIL ? '<button id="salir" class="claro">Salir</button>' : KIOSKO ? '<button id="cierra" class="claro">Menú y wifi</button>' : ''}<span role="status">${estado === 'espera' ? 'Conectando…' : estado === 'error' ? 'No hay conexión con el servidor. Revisa internet y recarga la página.' : !J.todas.length ? 'No se han podido leer las preguntas.' : (J.modos?.[cfg.nivel]?.banco || J.todas).length.toLocaleString('es') + ' preguntas cargadas'}<br><b id="medios">${medios()}</b></span></div>`;
@@ -389,11 +389,12 @@ m.addEventListener('click', ev => {
   else if (b.id === 'revid') return ponVideos(true);
   else if (b.id === 'remus') return ponMusica(true);
   else if (b.id === 'vid') return Carpetas.vale ? eligeVideos() : $('cvid').click();
+  else if (b.id === 'gvid') return guardaVideos();
   else if (b.id === 'vid2') return $('cvid').click();
   else if (b.id === 'vids') return $('fvid').click();
   else if (b.id === 'vidno') { if (confirm('¿Dejar de usar estos vídeos? Tus archivos no se borran.')) J.cuentaVid = '', Carpetas.olvida('videos').then(() => VideosPi.vaciar()).then(pintar); return; }
   else if (b.id === 'seguir') { recuperarPartida(); pantallaEncendida(); return; }
-  else if (b.id === 'abrir') { if (Carpetas.falta('videos') || Carpetas.falta('musica')) ponVideos(true).then(() => ponMusica(true)); J.reanuda = null; J.vetados = null; J.sustituidos = null; crearEquipos(); while (jugadores().length > cfg.jugadores) J.jug.delete(jugadores().pop().id); pantallaEncendida(); son.play().catch(() => {}); if (cfg.voz) try { speechSynthesis.speak(new SpeechSynthesisUtterance('')); } catch {} return fase('sala'); }
+  else if (b.id === 'abrir') { const c = ['videos', 'musica'].filter(t => Carpetas.falta(t) && (t === 'videos' || cfg.rondas.musica)); if (c.length && !confirm(`Falta abrir ${c.map(t => `la carpeta de ${t === 'videos' ? 'vídeos' : 'música'} «${Carpetas.cerradas(t)}»`).join(' y ')}.\n\nAceptar: jugar sin ${c.length > 1 ? 'ellas' : 'ella'}.\nCancelar: volver para abrirla${c.length > 1 ? 's' : ''}.`)) return; J.reanuda = null; J.vetados = null; J.sustituidos = null; crearEquipos(); while (jugadores().length > cfg.jugadores) J.jug.delete(jugadores().pop().id); pantallaEncendida(); son.play().catch(() => {}); if (cfg.voz) try { speechSynthesis.speak(new SpeechSynthesisUtterance('')); } catch {} return fase('sala'); }
   else if (b.id === 'ya') return jugar();
   else if (b.id === 'saltar') return mandos.saltar();
   else if (b.id === 'atras' || b.id === 'otra') return fase('config');
@@ -439,7 +440,7 @@ function listaMusica(aviso) {
   const n = J.canciones.length;
   $('mres').textContent = aviso || (n ? `${n} ${n === 1 ? 'canción guardada' : 'canciones guardadas'}. El nombre es la respuesta que verán los jugadores.` : 'No hay ninguna. Añade al menos 4.' + ' Si usas una carpeta, se leen de ella sin copiarlas.' + ' No se suben a ningún sitio.');
   $('mlista').innerHTML = J.canciones.map(c => `<li><span>${esc(c.nombre)}</span><button data-q="${esc(String(c.id))}" class="claro" aria-label="Quitar ${esc(c.nombre)}">Quitar</button></li>`).join('');
-  $('mnada').hidden = !n; $('mcar').hidden = !CARPETAS && !Carpetas.vale; $('mcar').textContent = Carpetas.nombre('musica') ? 'Añadir otra carpeta' : 'Usar una carpeta';
+  $('mnada').hidden = !n; $('mguarda').hidden = !MOVIL || !Carpetas.tengo('musica'); $('mcar').hidden = !CARPETAS && !Carpetas.vale; $('mcar').textContent = Carpetas.nombre('musica') ? 'Añadir otra carpeta' : 'Usar una carpeta';
 }
 function verMusica() { listaMusica(); $('musica').showModal(); }
 async function meterMusica(archivos) {
@@ -463,31 +464,50 @@ async function copiaVideos(l) {
 function medios() {
   const x = Medios.lee(), fv = Carpetas.falta('videos'), fc = Carpetas.falta('musica');
   if (!J.contados) return x ? Medios.texto(x) : '';
-  const y = { v: fv ? Math.max(x?.v || 0, VideosPi.cuantos) : VideosPi.cuantos, c: fc ? Math.max(x?.c || 0, J.canciones.length) : J.canciones.length };
-  Medios.apunta(y.v, y.c); return Medios.texto(y) + (fv || fc ? ', falta tu permiso' : '');
+  const y = { v: VideosPi.cuantos, c: J.canciones.length };      // en la portada, si falta abrir una carpeta, vale lo que se contó la última vez
+  Medios.apunta(fv ? Math.max(x?.v || 0, y.v) : y.v, fc ? Math.max(x?.c || 0, y.c) : y.c);
+  return Medios.texto(y) + (fv || fc ? `. Falta abrir ${[fv && 'los vídeos', fc && 'la música'].filter(Boolean).join(' y ')}` : '');
 }
 const enAjustes = () => { if (J.fase === 'config') pintar(); };
-async function ponVideos(pedir) { const l = await Carpetas.recupera('videos', VideosPi.ARCHIVO, pedir); if (l.length) { VideosPi.deCarpeta(l); if (l.fallos || l.mal?.length) cuentaVideos(l); } if (pedir) enAjustes(); }
-async function ponMusica(pedir) { const l = await Carpetas.recupera('musica', Canciones.SIRVE, pedir); if (l.length) { await Canciones.deCarpeta(l); await leerMusica(); } if (pedir) enAjustes(); }
+const leyendo = (id, que) => (i, n) => { if ($(id)) $(id).textContent = `Leyendo ${que} ${i} de ${n}…`; };
+async function ponVideos(pedir) {
+  let l; try { l = await Carpetas.recupera('videos', VideosPi.ARCHIVO, pedir, leyendo('vtxt', 'vídeo')); } catch (e) { J.cuentaVid = falloCarpeta(e); J.otraVid = true; return enAjustes(); }
+  if (Carpetas.tengo('videos')) VideosPi.deCarpeta(l); if (pedir && (l.length || l.vacia) || l.fallos || l.mal?.length) cuentaVideos(l); if (pedir) enAjustes();
+}
+async function ponMusica(pedir) {
+  let l; try { l = await Carpetas.recupera('musica', Canciones.SIRVE, pedir, leyendo('medios', 'canción')); } catch (e) { verMusica(); $('mcar2').hidden = false; return listaMusica(falloCarpeta(e) + ' Prueba con «Probar de otra forma».'); }
+  if (Carpetas.tengo('musica')) { await Canciones.deCarpeta(l, pedir && leyendo('medios', 'títulos:')); await leerMusica(); } if (pedir) enAjustes();
+}
+// Copia lo de las carpetas abiertas, para no tener que abrirlas cada vez.
+async function guardaVideos() {
+  if (!confirm('Se copian los vídeos en este móvil y ya no hará falta abrir la carpeta cada vez. Ocupan espacio. ¿Seguimos?')) return;
+  const l = await Carpetas.recupera('videos', VideosPi.ARCHIVO), n = VideosPi.cuantos; await copiaVideos([...l]); if (Object.keys(VideosPi.copiados()).length >= n) { await Carpetas.olvida('videos'); VideosPi.deCarpeta([]); J.cuentaVid = `${VideosPi.cuantos} vídeos guardados en este móvil.`; } enAjustes();
+}
+async function guardaMusica() {
+  if (ocupado || !confirm('Se copian las canciones en este móvil y ya no hará falta abrir la carpeta cada vez. Ocupan espacio. ¿Seguimos?')) return;
+  const l = await Carpetas.recupera('musica', Canciones.SIRVE), n = J.canciones.length; await meterMusica([...l]);
+  if ((await Canciones.todas()).length >= n) { await Carpetas.olvida('musica'); Canciones.sueltaCarpeta(); await leerMusica(); listaMusica(`${J.canciones.length} canciones guardadas en este móvil.`); enAjustes(); }
+}
 // Subcarpetas en las que el navegador no deja entrar: se pueden elegir aparte.
 const cerradas = l => l.mal?.length ? ` No se ha podido entrar en ${l.mal.map(x => `«${x}»`).join(', ')}: pulsa «Añadir otra carpeta» y elígela.` : '';
 const falloCarpeta = e => `Este navegador no ha dejado leer la carpeta${e?.name ? ` (${e.name})` : ''}.`;
 // Qué ha encontrado en la carpeta y qué no le vale. Se queda escrito hasta que se cambie.
 function cuentaVideos(l) {
   const no = l.filter(f => !VideosPi.idDe(f.name)), n = new Set(l.map(f => VideosPi.idDe(f.name)).filter(Boolean)).size, dobles = l.length - no.length - n;
+  if (l.vacia) { J.cuentaVid = `En «${l.vacia}» no hay vídeos.`; return; }
   const subs = l.subs ? ` y ${l.subs} subcarpeta${l.subs > 1 ? 's' : ''}` : '';
-  J.cuentaVid = (!l.length ? `Ahí no hay vídeos${l.fallos ? ' que se puedan leer' : ''}${subs && `, tampoco en ${l.subs} subcarpeta${l.subs > 1 ? 's' : ''}`}.` : [`${l.length + (l.fallos || 0)} vídeos en la carpeta${subs}, ${n} del juego`, dobles && `repetidos: ${dobles}`, l.fallos && `sin poder leer: ${l.fallos}`, no.length && `sin código conocido: ${no.length} (${no.slice(0, 4).map(f => f.name.slice(0, 40)).join('; ')}${no.length > 4 ? "…" : ""})`].filter(Boolean).join(', ') + '.') + cerradas(l);
+  J.cuentaVid = (!l.length ? `Ahí no hay vídeos${l.fallos ? ' que se puedan leer' : ''}${subs && `, tampoco en ${l.subs} subcarpeta${l.subs > 1 ? 's' : ''}`}.` : [`${l.length + (l.fallos || 0)} vídeos en ${l.carpetas > 1 ? l.carpetas + ' carpetas' : 'la carpeta'}${subs}, ${n} del juego`, dobles && `repetidos: ${dobles}`, l.fallos && `sin poder leer: ${l.fallos}`, no.length && `sin código conocido: ${no.length} (${no.slice(0, 4).map(f => f.name.slice(0, 40)).join('; ')}${no.length > 4 ? "…" : ""})`].filter(Boolean).join(', ') + '.') + cerradas(l);
 }
 async function eligeVideos() {
   let l; const avisa = (i, n) => { if ($('vtxt')) $('vtxt').textContent = `Leyendo vídeo ${i} de ${n}…`; };
   try { l = await Carpetas.elegir('videos', VideosPi.ARCHIVO, avisa); } catch (e) { J.cuentaVid = falloCarpeta(e); J.otraVid = true; return enAjustes(); }
-  if (!l) return; J.otraVid = false; cuentaVideos(l); if (l.length) VideosPi.deCarpeta(l); enAjustes();
+  if (!l) return; J.otraVid = false; cuentaVideos(l); if (Carpetas.tengo('videos')) VideosPi.deCarpeta(l); enAjustes();
   const n = VideosPi.repetidos; if (n && confirm(`Listo: los vídeos se leen de tu carpeta, sin copiar nada. De antes quedan ${n} copias en el navegador que ya no hacen falta. ¿Las borro para liberar espacio?`)) { await VideosPi.quitaRepetidos(); enAjustes(); }
 }
 async function eligeMusica() {
   if (ocupado) return; let l; const avisa = (i, t) => { $('mres').textContent = `Leyendo ${i} de ${t}…`; };
   try { l = await Carpetas.elegir('musica', Canciones.SIRVE, avisa); } catch (e) { $('mcar2').hidden = false; return listaMusica(falloCarpeta(e) + ' Prueba con «Probar de otra forma».'); }
-  if (l) await musicaDe(l, `de la carpeta «${Carpetas.nombre('musica')}», sin copiarlas`);
+  if (l?.vacia) return listaMusica(`En «${l.vacia}» no hay música.`); if (l) await musicaDe(l, `de «${Carpetas.abiertas('musica')}», sin copiarlas`);
 }
 async function musicaDe(l, donde) {
   if (!l.length) return listaMusica('Ahí no hay archivos de música.' + cerradas(l));
@@ -499,6 +519,7 @@ async function musicaDe(l, donde) {
 const COPIAR = '¿Guardar una copia en el navegador para la próxima vez?\n\nAceptar: se copian y ocupan espacio.\nCancelar: se usan ahora sin copiarlos, y otro día vuelves a elegir la carpeta.';
 $('cvid').onchange = ev => { const l = [...ev.target.files].filter(f => VideosPi.ARCHIVO.test(f.name)); ev.target.value = ''; J.otraVid = false; cuentaVideos(l); if (!l.some(f => VideosPi.idDe(f.name))) return enAjustes(); if (confirm(COPIAR)) return copiaVideos(l); VideosPi.deCarpeta(l); enAjustes(); };
 $('carpeta').onchange = async ev => { const l = [...ev.target.files].filter(f => Canciones.SIRVE.test(f.name)); ev.target.value = ''; if (ocupado) return; $('mcar2').hidden = true; if (l.length && confirm(COPIAR)) return meterMusica(l); await musicaDe(l, 'sin copiarlas, hasta que cierres el juego'); };
+$('mguarda').onclick = guardaMusica;
 $('mcar2').onclick = () => $('carpeta').click();
 // En la Raspberry, las canciones de ~/musica entran solas (ver pi/servidor.py).
 async function musicaPi() {

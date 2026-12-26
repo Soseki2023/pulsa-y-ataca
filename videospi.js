@@ -48,7 +48,7 @@ const VideosPi = (() => {
     deCarpeta(l) { suyos = {}; suelta(); malos.clear(); for (const f of l) { const id = idDe(f.name); if (id) suyos[id] = f.slice(0, f.size, tipo(f.name)); } return Object.keys(suyos).length; },
     get repetidos() { return Object.keys(mios).filter(id => suyos[id]).length; },
     async quitaRepetidos() { const l = Object.keys(mios).filter(id => suyos[id]); await orden('readwrite', s => { l.forEach(id => s.delete(id)); }).catch(() => {}); await this.lee(); },
-    todos: () => ({ ...mios, ...suyos }), usa(o) { suelta(); malos.clear(); mios = o; suyos = {}; },
+    todos: () => ({ ...mios, ...suyos }), copiados: () => mios, usa(o) { suelta(); malos.clear(); mios = o; suyos = {}; },
     async vaciar() { await orden('readwrite', s => s.clear()).catch(() => {}); mios = {}; suyos = {}; suelta(); },
     cual(texto) { const id = VIDEOS_PI.find(([, r]) => r.test(texto))?.[0]; return id && !malos.has(id) && (de(id) || hay[id]) ? id : ''; },
     html(texto) {

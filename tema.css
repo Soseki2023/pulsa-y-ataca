@@ -302,3 +302,5 @@ body:has(.pres.vivo) .logo .lcara{display:none}
 @media (max-height:740px){#app .clip{max-height:23vh;width:min(100%,40.9vh)}#app .clip~.ops{gap:8px}}
 #t .nota .usa{background:var(--sol,#FFC914);color:var(--tinta)}
 body.movil .paso.bots{gap:7px;font-size:15px}body.movil .paso.bots button{padding-inline:0;min-width:42px;width:42px}body.movil .paso.bots .num{min-width:1.1em}body.movil .paso.bots .claro,body.movil .paso.bots [data-bots=todos]{width:auto;padding-inline:12px}
+#drive label{display:grid;gap:4px;font-weight:700}#drive input{font:inherit;font-weight:400;padding:.6em .7em;border:3px solid var(--tinta);border-radius:12px;background:#fff;color:var(--tinta);width:100%;box-sizing:border-box}
+#drive{overflow:auto}#drive ol{margin:.6em 0 0;padding-left:1.3em;display:grid;gap:.5em}#drive summary{cursor:pointer;font-weight:700}#drive a{color:#1F4FBF}#drive progress{width:100%;height:18px;accent-color:#1F8F4A}#drive .mbot{display:flex;gap:10px;flex-wrap:wrap}#drive .mbot button:not(.claro){color:var(--tinta)}#drive p{margin:0;overflow-wrap:anywhere}

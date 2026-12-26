@@ -36,6 +36,10 @@ Durante la partida, pincha o toca la pantalla y salen arriba unos segundos los b
 
 Quien crea la partida en su móvil puede añadir una carpeta de vídeos y otra de canciones desde los ajustes. En Chrome y Edge, de ordenador o de Android (132 o posterior), los archivos se leen de la carpeta sin copiarlos (`carpetas.js`): se eligen una vez (se pueden sumar varias, con sus subcarpetas), y si el navegador no conserva el permiso hay que pulsar «Abrirla». En los demás se usan hasta cerrar el juego, o se copian al navegador si se pide. Los vídeos se ven y suenan solo ahí; los demás móviles ven la animación. La carpeta necesita Chrome de Android o iOS 18.4; en otros, «Copiar vídeos sueltos» y «Copiar canciones sueltas».
 
+### Traer de Drive
+
+En los ajustes, «Traer de Drive» baja una carpeta compartida con enlace (con subcarpetas) y la guarda en el navegador (`drive.js`). Necesita una clave de API de Google con «Google Drive API», limitada a `https://soseki2023.github.io/*`. La clave se escribe en el juego y se queda en ese aparato: no la pongas en el repositorio.
+
 ## Raspberry Pi como tele
 
 Vale cualquier Raspberry Pi 4 o 5 con Raspberry Pi OS de 64 bits, con escritorio o Lite, aunque ya tenga Pi-hole. Con la red puesta, en una terminal o por SSH:

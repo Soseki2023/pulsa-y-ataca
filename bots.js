@@ -1,9 +1,9 @@
 /* Bots: jugadores automáticos que juegan solos a todas las pruebas mandando los mismos mensajes que un móvil.
-   En la tele se eligen en los ajustes y empiezan siempre en 0. Con ?debug en la dirección hay además velocidad y salto de prueba, también en el móvil. */
+   En la tele y en el móvil que crea la partida se eligen en los ajustes y empiezan siempre en 0. Con ?debug en la dirección hay además velocidad y salto de prueba, también en el móvil. */
 const DEBUG = new URLSearchParams(location.search).has('debug');
 const esBot = id => /^BOTBOTBOTB[A-Z]{2}$/.test(id);
 const Bots = (() => {
-  if (!DEBUG && (!/tele\.html$/.test(location.pathname) || new URLSearchParams(location.search).has('movil'))) return { hay: false, max: () => 0, cuantos: () => 0 };
+  if (!DEBUG && !/tele\.html$/.test(location.pathname)) return { hay: false, max: () => 0, cuantos: () => 0 };
   const NOMBRES = 'Paco,Lola,Manolo,Pepi,Curro,Chelo,Fermín,Puri,Nacho,Maruja,Benito,Conchi,Ramón,Loli,Tomás,Encarna,Quique,Toñi,Chema,Rosario,Emilio,Pili,Germán,Nati,Rufino,Mari,Julián,Charo,Ovidio,Merche,Isidro,Trini,Blas,Amparo,Gregorio,Reme,Fulgencio,Vicenta,Casimiro,Eulalia'.split(',');
   const ID = i => 'BOTBOTBOTB' + String.fromCharCode(65 + Math.floor(i / 26), 65 + i % 26), azar = (a, b) => a + Math.random() * (b - a), uno = l => l[Math.floor(Math.random() * l.length)];
   const max = () => cfg.jugadores - (MOVIL || !DEBUG ? 1 : 0), cuantos = () => Math.max(0, Math.min(DEBUG ? cfg.bots ?? max() : J.bots || 0, max()));

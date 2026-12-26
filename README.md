@@ -74,7 +74,7 @@ Las preguntas de «Vídeos míticos» y de memes llevan animaciones propias (`cl
 
 ## Modo debug
 
-Abre `https://soseki2023.github.io/pulsa-y-ataca/?debug` (o `tele.html?debug`). En los ajustes salen jugadores automáticos, velocidad ×1 a ×8 y, durante la partida, el botón **Siguiente** (tecla N en la tele) para saltar de prueba. Sin `?debug`, en la tele se pueden añadir bots desde los ajustes (empiezan en 0 y dejan su sitio a las personas que entren). El código está en `bots.js`.
+Abre `https://soseki2023.github.io/pulsa-y-ataca/?debug` (o `tele.html?debug`). En los ajustes salen jugadores automáticos, velocidad ×1 a ×8 y, durante la partida, el botón **Siguiente** (tecla N en la tele) para saltar de prueba. Sin `?debug`, en la tele y en el móvil que crea la partida se pueden añadir bots desde los ajustes (empiezan en 0 y dejan su sitio a las personas que entren). El código está en `bots.js`.
 
 ## El orden de las pruebas
 

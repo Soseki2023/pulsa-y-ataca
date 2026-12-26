@@ -301,3 +301,4 @@ body:has(.pres.vivo) .logo .lcara{display:none}
 #musica .mbot button:not(.claro){color:var(--tinta)}
 @media (max-height:740px){#app .clip{max-height:23vh;width:min(100%,40.9vh)}#app .clip~.ops{gap:8px}}
 #t .nota .usa{background:var(--sol,#FFC914);color:var(--tinta)}
+body.movil .paso.bots{gap:7px;font-size:15px}body.movil .paso.bots button{padding-inline:0;min-width:42px;width:42px}body.movil .paso.bots .num{min-width:1.1em}body.movil .paso.bots .claro,body.movil .paso.bots [data-bots=todos]{width:auto;padding-inline:12px}

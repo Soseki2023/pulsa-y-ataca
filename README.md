@@ -70,7 +70,7 @@ Solo en el modo canalla. 47 preguntas de la categoría «Kamasutra» en `pregunt
 
 ## Acaba el refrán
 
-Solo en el modo normal, con cualquier tema. Sale un refrán a medias y cuatro finales: uno bueno y tres inventados. No hay juez: responden todos a la vez y puntúan según el orden, de 200 a 50. Al resolverlo, el presentador lee el refrán entero. Están en `refranes.csv` (principio, final bueno y tres falsos). Mientras esta prueba está encendida, los refranes no salen en las demás. Se quita con el mismo botón que «Acaba la frase»: **Frases y refranes**.
+En el modo normal, con cualquier tema, y en Peques. Sale un refrán a medias y cuatro finales: uno bueno y tres inventados. No hay juez: responden todos a la vez y puntúan según el orden, de 200 a 50. Al resolverlo, el presentador lee el refrán entero. Están en `refranes.csv` y, los de Peques, más fáciles, en `refranes-peques.csv` (principio, final bueno y tres falsos). Mientras esta prueba está encendida, los refranes no salen en las demás. Se quita con el mismo botón que «Acaba la frase»: **Frases y refranes**.
 
 ## Acaba la frase
 

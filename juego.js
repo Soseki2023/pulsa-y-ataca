@@ -83,7 +83,7 @@ const temaDe = id => [...TEMAS, ...NIVELES].find(t => t[0] === id) || TEMAS.at(-
 const hayVoto = () => cfg.nivel === 'normal';
 const valeSi = () => ({ equipos: porEquipos(), individual: !porEquipos(), ruleta: cfg.rondas.ruleta, esPeques: cfg.nivel === 'peques', noPeques: cfg.nivel !== 'peques' });
 const reglasDe = (id, solo) => { const p = id === 'bienvenida' && PRESENTA[cfg.nivel]?.bienvenida || reglasModo(id) || REGLAS[id], v = valeSi(); return (solo && p.s || p.g).filter(f => !f.si || v[f.si]).map(f => f.f || f); };
-const hayRefranes = () => cfg.nivel === 'normal' && cfg.rondas.frases !== false && !!J.refranes?.length;
+const refranes = () => J.refranes?.[cfg.nivel] || [], hayRefranes = () => cfg.rondas.frases !== false && !!refranes().length;
 function elegirTema(id) {                    // sin id, gana el más votado; si hay empate, a suertes; sin votos, el remix
   if (!hayVoto()) id = cfg.nivel; else if (id && id !== 'canalla' && NIVELES.some(n => n[0] === id)) id = null;
   if (!id) { const v = votosTema(), max = Math.max(...v); id = max ? barajar(temasVoto().filter((_, i) => v[i] === max))[0][0] : 'remix'; }
@@ -832,9 +832,9 @@ function distancia(a, b) {               // letras de diferencia entre dos palab
   for (let i = 1; i <= a.length; i++) { const g = [i]; for (let j = 1; j <= b.length; j++) g[j] = Math.min(f[j] + 1, g[j - 1] + 1, f[j - 1] + (a[i - 1] !== b[j - 1])); f = g; }
   return f[b.length];
 }
-/* --- acaba el refrán (solo en normal): cuatro finales y uno bueno. Sin juez: responden todos y puntúan por orden --- */
+/* --- acaba el refrán (en normal y en peques, cada uno con su lista): cuatro finales y uno bueno. Sin juez: responden todos y puntúan por orden --- */
 async function rondaRefranes(n) {
-  let libres = J.refranes.filter(q => !J.usadas.has(q.p)); if (libres.length < n) { J.refranes.forEach(q => J.usadas.delete(q.p)); libres = J.refranes; }
+  const todos = refranes(); let libres = todos.filter(q => !J.usadas.has(q.p)); if (libres.length < n) { todos.forEach(q => J.usadas.delete(q.p)); libres = todos; }
   const l = barajar(libres).slice(0, n); ganchos.prepara(l.flatMap(q => [q.p, q.entero]));
   await rondaTest(l.map(q => { J.usadas.add(q.p); const ops = barajar([q.ok, ...q.mal]); return { cat: 'Refranes', texto: q.p, ops, ok: ops.indexOf(q.ok), entero: q.entero }; }));
 }

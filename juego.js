@@ -83,6 +83,7 @@ const temaDe = id => [...TEMAS, ...NIVELES].find(t => t[0] === id) || TEMAS.at(-
 const hayVoto = () => cfg.nivel === 'normal';
 const valeSi = () => ({ equipos: porEquipos(), individual: !porEquipos(), ruleta: cfg.rondas.ruleta, esPeques: cfg.nivel === 'peques', noPeques: cfg.nivel !== 'peques' });
 const reglasDe = (id, solo) => { const p = id === 'bienvenida' && PRESENTA[cfg.nivel]?.bienvenida || reglasModo(id) || REGLAS[id], v = valeSi(); return (solo && p.s || p.g).filter(f => !f.si || v[f.si]).map(f => f.f || f); };
+const hayRefranes = () => cfg.nivel === 'normal' && cfg.rondas.frases !== false && !!J.refranes?.length;
 function elegirTema(id) {                    // sin id, gana el más votado; si hay empate, a suertes; sin votos, el remix
   if (!hayVoto()) id = cfg.nivel; else if (id && id !== 'canalla' && NIVELES.some(n => n[0] === id)) id = null;
   if (!id) { const v = votosTema(), max = Math.max(...v); id = max ? barajar(temasVoto().filter((_, i) => v[i] === max))[0][0] : 'remix'; }
@@ -91,6 +92,7 @@ function elegirTema(id) {                    // sin id, gana el más votado; si 
   J.banco = J.tema === 'remix' ? J.todas : J.modos[J.tema]?.banco || J.todas.filter(q => q.tema === J.tema);
   J.opiniones = J.modos[J.tema]?.opiniones || J.opinionesDe; J.palabras = J.modos[J.tema]?.palabras || J.palabrasDe;
   if (!J.banco.length) J.banco = J.todas;
+  if (hayRefranes()) { const l = J.banco.filter(q => q.cat !== 'Refranes'); if (l.length) J.banco = l; }      // los refranes tienen su propia prueba
 }
 
 /* --- volver a la partida desde otra pestaña, otro navegador u otro aparato --- */
@@ -558,7 +560,7 @@ async function solucion(q, n, total, extra = {}) {
   fase('solucion', { ...q, n, total, cuenta, tension, ...extra }, TIEMPO.solucion + tension);
   if (tension) { ganchos.sonido('tension'); await espera(tension); }
   if (toca) ganchos.sonido(toca);
-  ganchos.voz(q.yo ? `Yo diría: ${q.ops[q.buenas[0]]}.` : q.mayoria ? (q.buenas.length ? `La mayoría dice: ${q.buenas.map(i => q.ops[i]).join(' y ')}.` : jerga('Nadie ha respondido.')) : `La respuesta es ${q.ops[q.ok]}.`);
+  ganchos.voz(q.yo ? `Yo diría: ${q.ops[q.buenas[0]]}.` : q.mayoria ? (q.buenas.length ? `La mayoría dice: ${q.buenas.map(i => q.ops[i]).join(' y ')}.` : jerga('Nadie ha respondido.')) : q.entero || `La respuesta es ${q.ops[q.ok]}.`);
   const pulla = !q.mayoria && Math.random() < .8 && cfg.rondas.presentador && (extra.pulsador == null ? remate(cuenta[q.ok], activos().length) : remate(extra.podio?.length ? 1 : 0, Math.min(2, activos().length)));
   if (pulla) {
     ganchos.prepara([pulla]); await espera(1300 * VEL); await acabarVoz(); if (!J.saltar) { J.d.pulla = pulla; difundir(); ganchos.voz(pulla); }
@@ -830,6 +832,12 @@ function distancia(a, b) {               // letras de diferencia entre dos palab
   for (let i = 1; i <= a.length; i++) { const g = [i]; for (let j = 1; j <= b.length; j++) g[j] = Math.min(f[j] + 1, g[j - 1] + 1, f[j - 1] + (a[i - 1] !== b[j - 1])); f = g; }
   return f[b.length];
 }
+/* --- acaba el refrán (solo en normal): cuatro finales y uno bueno. Sin juez: responden todos y puntúan por orden --- */
+async function rondaRefranes(n) {
+  let libres = J.refranes.filter(q => !J.usadas.has(q.p)); if (libres.length < n) { J.refranes.forEach(q => J.usadas.delete(q.p)); libres = J.refranes; }
+  const l = barajar(libres).slice(0, n); ganchos.prepara(l.flatMap(q => [q.p, q.entero]));
+  await rondaTest(l.map(q => { J.usadas.add(q.p); const ops = barajar([q.ok, ...q.mal]); return { cat: 'Refranes', texto: q.p, ops, ok: ops.indexOf(q.ok), entero: q.entero }; }));
+}
 /* --- acaba la frase (solo en canalla): cada uno pone un final y otro jugador, sin saber de quién es cada uno, elige el mejor --- */
 // Con mucha gente se juega en varios grupos a la vez, cada uno con su juez, para que todos juzguen una vez sin eternizarse.
 const PREMIO_FRASE = 200, gruposFrase = n => n < 8 ? 1 : Math.ceil(n / 7), vueltasFrase = n => n < 3 ? 3 : Math.ceil(n / gruposFrase(n));
@@ -1052,13 +1060,14 @@ function recuperarPartida() {
 /* --- orden de la partida: tandas cortas, mezcladas al azar --- */
 // Parte n en tandas de unas 3: 5 son 3 y 2; 8 son 3, 3 y 2.
 const tandas = n => { const k = Math.max(1, Math.round(n / 3)); return Array.from({ length: k }, (_, i) => Math.floor(n / k) + (i < n % k ? 1 : 0)); };
-const CON_TEST = ['todos', 'mayoria', 'musica', 'ataque', 'final'];      // responden todos a la vez: ahí se gastan el doble y el hielo de la ruleta
+const CON_TEST = ['todos', 'refranes', 'mayoria', 'musica', 'ataque', 'final'];      // responden todos a la vez: ahí se gastan el doble y el hielo de la ruleta
 function hacerPlan(gente = jugadores().length) {
   const n = DURACION[cfg.duracion], r = cfg.rondas, unos = k => Array(k).fill(1);
   const grupos = Object.entries({
     todos: r.todos && tandas(n), pulsador: r.pulsador && tandas(n), mayoria: r.mayoria && J.opinionesDe?.length && tandas(Math.ceil(n * .7)),
     musica: r.musica && J.canciones?.length >= 4 && tandas(n), ataque: r.ataque && tandas(n), ronca: r.ronca && unos(RONQUIDOS[cfg.duracion]), patata: r.patata && unos(PATATAS[cfg.duracion]),
     frases: r.frases !== false && cfg.nivel === 'canalla' && J.modos?.canalla?.frases?.length && tandas(vueltasFrase(gente)),
+    refranes: hayRefranes() && tandas(Math.ceil(n * .7)),
     parejas: r.parejas && [PAREJAS[cfg.duracion]], dibujo: r.dibujo && J.palabrasDe?.length && [1], retos: r.retos && [1], simon: r.simon && [1]      // estas van enteras y una sola vez
   }).filter(([, t]) => t);
   // Cada prueba reparte sus tandas a lo largo de toda la partida. Entre varios sorteos se queda uno sin repeticiones seguidas.
@@ -1094,7 +1103,7 @@ async function jugar() {
   try {
     const hace = {
       todos: n => rondaTest(sacar(n, true)), pulsador: n => rondaPulsador(sacar(n)), parejas: n => rondaParejas(n), mayoria: n => rondaMayoria(n), musica: async n => { const l = await preguntasMusica(n); if (l.length) await rondaTest(l); },
-      ronca: n => rondaRonca(n), ataque: n => (entidades().length < 2 ? rondaDuelo : rondaAtaque)(sacar(n, true)), dibujo: () => (activos().length < 2 ? rondaGarabatos : rondaDibujo)(), patata: n => rondaPatata(n), retos: () => rondaRetos(), simon: () => rondaSimon(), frases: n => rondaFrases(n, !J.queda.includes('frases')), final: () => rondaFinal()
+      ronca: n => rondaRonca(n), ataque: n => (entidades().length < 2 ? rondaDuelo : rondaAtaque)(sacar(n, true)), dibujo: () => (activos().length < 2 ? rondaGarabatos : rondaDibujo)(), patata: n => rondaPatata(n), retos: () => rondaRetos(), simon: () => rondaSimon(), refranes: n => rondaRefranes(n), frases: n => rondaFrases(n, !J.queda.includes('frases')), final: () => rondaFinal()
     };
     // la misma prueba se presenta de otra forma si no hay rivales
     const cual = id => id === 'mayoria' && pocos() ? 'opino' : id === 'ataque' && entidades().length < 2 ? 'duelo' : id === 'dibujo' && activos().length < 2 ? 'garabatos' : id === 'frases' && pocos() ? 'frasesyo' : id;

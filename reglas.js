@@ -67,6 +67,9 @@ const REGLAS = {
     g: ['Último reto: reflejos. La pantalla de vuestro móvil estará en rojo.', 'No toquéis nada todavía. En algún momento se pondrá verde.', 'Cuando se ponga verde, tocad lo más rápido que podáis. Gana el más rápido.', 'Quien toque en rojo, queda fuera del reto.'],
     s: ['Último reto: reflejos. La pantalla estará en rojo.', 'No toques nada todavía. Cuando se ponga verde, toca lo más rápido que puedas.', 'Si tocas en rojo, quedas fuera del reto.'],
     c: [['Haz', 'Espera al verde y toca rápido'], ['Ganas', 'Hasta 300 puntos'], ['Si tocas en rojo', 'Quedas fuera']] },
+  refranes: { t: 'Acaba el refrán', g: ['Sale un refrán a medias y cuatro finales.', 'Tocad el bueno. Los otros tres me los he inventado yo, y no estoy nada arrepentido.', 'Quien antes acierta, más puntos gana. Si falláis, no perdéis nada.'],
+    s: ['Sale un refrán a medias y cuatro finales.', 'Toca el bueno. Los otros tres me los he inventado yo, y no estoy nada arrepentido.', 'Cuanto antes aciertes, más puntos ganas. Si fallas, no pierdes nada.'],
+    c: [['Haz', 'Toca el final del refrán'], ['Ganas', 'Hasta 200 puntos, según lo rápido que seas'], ['Si fallas', 'No pierdes nada']] },
   frases: { t: 'Acaba la frase', g: ['Sale una frase a medias y cada uno elige un final.', 'Tres veces en toda la partida puedes pedir otros cuatro finales.', 'Un jugador hace de juez y se queda con el mejor, sin saber de quién es. Todos seréis jueces.', 'El dueño del final elegido gana 200 puntos. El resto, nada.'],
     c: [['Juegas', 'Elige el final más bruto de los cuatro'], ['Si eres juez', 'Quédate con el mejor, sin saber de quién es'], ['Cambiar', 'Tres veces en toda la partida'], ['Ganas', '200 si eligen el tuyo. El resto, nada']] },
   frasesyo: { t: 'Acaba la frase', g: ['Sale una frase a medias y cuatro finales.', 'Elegid el que creáis que más gracia me hace a mí. Si acertáis, 200 puntos.'], s: ['Sale una frase a medias y cuatro finales.', 'Elige el que creas que más gracia me hace a mí. Si aciertas, 200 puntos.'],
@@ -189,6 +192,7 @@ function claveVoz(t) { let h = 2166136261; for (const c of t.normalize('NFC')) {
 
 // Las reglas completas se cuentan la primera vez; cuando una prueba vuelve, solo una de estas frases.
 const VUELVE = {
+  refranes: ['Más refranes. Hoy vuestra abuela estaría orgullosa.', 'Vuelven los refranes. Y mis finales inventados, que son mejores.'],
   todos: ['Otra vez preguntas. Cuatro respuestas, y gana más quien antes acierte.', 'Volvemos a las preguntas. Rapidez y buena letra.'],
   pulsador: ['¡Vuelve el pulsador! Ya sabéis: el botón rojo, y sin precipitarse.', 'Otra vez el pulsador. Dedo preparado.'],
   mayoria: ['Vuelve la mayoría. No vale lo que piensas tú, sino lo que votará la gente.', 'Otra de opiniones. A pensar como los demás.'],

@@ -68,6 +68,10 @@ En todos los modos. Se encienden cuatro colores en un orden, cada uno con su son
 
 Solo en el modo canalla. 47 preguntas de la categoría «Kamasutra» en `preguntas/canalla.csv`. Cada postura sale como un jeroglífico cómico con su nombre dibujado al pie de la letra; las escenas están en `kamasutra.js`.
 
+## Acaba el refrán
+
+Solo en el modo normal, con cualquier tema. Sale un refrán a medias y cuatro finales: uno bueno y tres inventados. No hay juez: responden todos a la vez y puntúan según el orden, de 200 a 50. Al resolverlo, el presentador lee el refrán entero. Están en `refranes.csv` (principio, final bueno y tres falsos). Mientras esta prueba está encendida, los refranes no salen en las demás. Se quita con el mismo botón que «Acaba la frase»: **Frases y refranes**.
+
 ## Acaba la frase
 
 Solo en el modo canalla. Sale una frase a medias; cada jugador elige uno de sus cuatro finales y otro jugador, el juez, se queda con el mejor sin saber de quién es. El dueño gana 200 puntos y el resto nada. Todos hacen de juez una vez. Cada jugador tiene su propio mazo de 24 finales para toda la partida: en cada ronda ve 4 al azar, el que pone se descarta, y tres veces en total puede pedir otros 4. A partir de 8 jugadores se juega en varios grupos a la vez, cada uno con su juez. Con 1 o 2 jugadores decide el presentador. Cuando han elegido todos los jueces, el presentador lee en voz alta cada frase ganadora entera, y el final no se ve hasta que lo dice. Las frases (`F`) y los finales (`R`) están en `frases-canalla.csv`: hay 684 finales, así que con 28 jugadores no se repite ninguno.

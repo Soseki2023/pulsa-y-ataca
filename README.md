@@ -34,11 +34,13 @@ Durante la partida, pincha o toca la pantalla y salen arriba unos segundos los b
 
 ## Música y vídeos en el móvil
 
-Quien crea la partida en su móvil puede añadir una carpeta de vídeos y otra de canciones desde los ajustes. En Chrome y Edge, de ordenador o de Android (132 o posterior), los archivos se leen de la carpeta sin copiarlos (`carpetas.js`): se eligen una vez (se pueden sumar varias, con sus subcarpetas), y si el navegador no conserva el permiso hay que pulsar «Abrirla». En los demás se usan hasta cerrar el juego, o se copian al navegador si se pide. Los vídeos se ven y suenan solo ahí; los demás móviles ven la animación. La carpeta necesita Chrome de Android o iOS 18.4; en otros, «Copiar vídeos sueltos» y «Copiar canciones sueltas».
+En los ajustes, la zona **Música, vídeos y voz** tiene los botones **Canciones** y **Vídeos**: cada uno abre una ventana con la lista y todo lo necesario para añadir y quitar. En la de vídeos salen también los que faltan, con su código.
+
+Quien crea la partida en su móvil puede añadir una carpeta de vídeos y otra de canciones desde los ajustes. En Chrome y Edge, de ordenador o de Android (132 o posterior), los archivos se leen de la carpeta sin copiarlos (`carpetas.js`): se eligen una vez (se pueden sumar varias, con sus subcarpetas), y si el navegador no conserva el permiso hay que pulsar «Abrir música» o «Abrir vídeos». En los demás se usan hasta cerrar el juego, o se copian al navegador si se pide. Los vídeos se ven y suenan solo ahí; los demás móviles ven la animación. La carpeta necesita Chrome de Android o iOS 18.4; en otros, «Archivos sueltos».
 
 ### Traer de Drive
 
-En los ajustes, «Traer de Drive» baja una carpeta compartida con enlace (con subcarpetas) y la guarda en el navegador (`drive.js`). Necesita una clave de API de Google con «Google Drive API», limitada a `https://soseki2023.github.io/*`. La clave se escribe en el juego y se queda en ese aparato: no la pongas en el repositorio.
+En las ventanas de canciones y de vídeos, «Traer de Drive» baja una carpeta compartida con enlace (con subcarpetas) y la guarda en el navegador (`drive.js`). Necesita una clave de API de Google con «Google Drive API», limitada a `https://soseki2023.github.io/*`. La clave se escribe en el juego y se queda en ese aparato: no la pongas en el repositorio.
 
 ## Raspberry Pi como tele
 
@@ -148,7 +150,7 @@ Las preguntas de La mayoría están en `mayoria.csv`, con entre 2 y 4 opciones: 
 
 ## Ronda musical
 
-Cada canción suena al menos 20 segundos, aunque ya hayan respondido todos. En los ajustes, pulsa **Elegir canciones** y añade al menos 4 archivos de música, sueltos o una carpeta entera. Se quedan guardados en ese navegador para las siguientes partidas y no se suben a ningún sitio. Hay que añadirlos en cada aparato que lleve partidas.
+Cada canción suena al menos 20 segundos, aunque ya hayan respondido todos. En los ajustes, pulsa **Canciones** y añade al menos 4 archivos de música, sueltos o una carpeta entera. Se quedan guardados en ese navegador para las siguientes partidas y no se suben a ningún sitio. Hay que añadirlos en cada aparato que lleve partidas.
 
 La respuesta sale del título y el artista que llevan dentro los MP3. Si no los llevan, sale del nombre del archivo: ponles nombres como `Artista - Canción.mp3`.
 
@@ -183,4 +185,4 @@ Las preguntas están en `preguntas/peques.csv` y `preguntas/canalla.csv`; lo que
 
 ## Vídeos en los demás móviles
 
-Sin tele, los vídeos se ven solo en el móvil que lleva la partida. Con **Enviar los vídeos a los demás móviles** en «Sí» (en los ajustes, o en plena partida con la pausa) les manda, directo de móvil a móvil, unos 30 segundos de cada vídeo que va a tocar. A quien no le llegue a tiempo le sale la animación.
+Sin tele, los vídeos se ven solo en el móvil que lleva la partida. Con **Enviar los vídeos a los demás móviles** en «Sí» (en la ventana **Vídeos** de los ajustes, o en plena partida con la pausa) les manda, directo de móvil a móvil, unos 30 segundos de cada vídeo que va a tocar. A quien no le llegue a tiempo le sale la animación.

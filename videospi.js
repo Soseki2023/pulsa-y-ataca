@@ -57,6 +57,8 @@ const VideosPi = (() => {
       const id = VIDEOS_PI.find(([, r]) => r.test(texto))?.[0], f = id && !malos.has(id) && fuente(id); if (!f) return '';
       return `<div class="clip video" data-id="${id}"><video muted loop playsinline autoplay src="${f}"></video></div>`;
     },
+    tiene: id => !!(de(id) || porAbrir[id] || hay[id]), copiado: id => !!mios[id] && !suyos[id] && !porAbrir[id],
+    async quitar(id) { await orden('readwrite', s => s.delete(id)).catch(() => {}); if (url[id]) { URL.revokeObjectURL(url[id]); delete url[id]; } await this.lee(); },
     falla(id) { malos.add(id); },
     // Trozos que manda el móvil que lleva la partida (envio.js): se quedan los últimos, sin guardarlos.
     recibe(id, b, t) { for (llegados.push(id); llegados.length > 12;) { const x = llegados.shift(); delete mios[x]; if (url[x]) { URL.revokeObjectURL(url[x]); delete url[x]; } } mios[id] = b; malos.delete(id); this.empieza(id, t); },

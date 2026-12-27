@@ -181,7 +181,7 @@ body.movil #t .temas button[aria-pressed=true]{outline-color:#fff}
 #votos.modo{align-items:center;justify-content:center;text-align:center}#t #votos.modo h3{display:inline-block!important;font:400 1.5em/1.1 Titulo,Impact,sans-serif;padding:.5em .8em;border:3px solid var(--tinta);border-radius:16px;margin:0}
 #t #m:has(>.clip){display:grid!important;grid-template:auto minmax(0,1fr) auto auto/54fr 46fr;gap:calc(var(--u)*1.6) calc(var(--u)*2.4)!important}#t #m:has(>.clip)>.enun,#t #m:has(>.clip)>.pie,#t #m:has(>.clip)>.fila{grid-column:1/-1}
 #t #m>.clip{width:100%;height:auto;max-height:100%;align-self:center}#t #m:has(>.clip)>.ops{grid-template-columns:1fr;align-self:stretch;margin:0}#t #m:has(>.clip)>.enun{font-size:calc(var(--u)*3.2)}#t #m:has(>.clip)>.fila{margin-top:0}
-body:not(.movil) #cfg{align-content:start!important}body:not(.movil) #cfg fieldset:nth-child(4){grid-column:2;grid-row:2/span 2}
+body:not(.movil) #cfg{align-content:start!important}body:not(.movil) #cfg .f-rondas{grid-column:2;grid-row:2}body:not(.movil) #cfg .f-medios{grid-column:2;grid-row:3}
 .cartel{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4cqh;padding:5cqh;text-align:center;color:#fff}.cartel span{font-size:34cqh;line-height:1;animation:cPosa .6s infinite alternate}.cartel b{font:400 11cqh/1.15 Titulo,Impact,sans-serif;text-shadow:0 .08em 0 var(--tinta)}
 
 /* === modo canalla === */
@@ -298,9 +298,15 @@ body:not(.movil) #sala.repleta #nombres>button,body:not(.movil) #sala.repleta #n
 /* Si el presentador está en pantalla, el logo va sin su cara */
 body:has(.pres.vivo) .logo .lcara{display:none}
 @keyframes cAplastaK{from{scale:1 1}to{scale:.72 1.04}}
-#musica .mbot button:not(.claro){color:var(--tinta)}
+dialog .mbot button:not(.claro){color:var(--tinta)}
 @media (max-height:740px){#app .clip{max-height:23vh;width:min(100%,40.9vh)}#app .clip~.ops{gap:8px}}
-#t .nota .usa{background:var(--sol,#FFC914);color:var(--tinta)}
+#t .usa{background:var(--sol,#FFC914);color:var(--tinta)}
 body.movil .paso.bots{gap:7px;font-size:15px}body.movil .paso.bots button{padding-inline:0;min-width:42px;width:42px}body.movil .paso.bots .num{min-width:1.1em}body.movil .paso.bots .claro,body.movil .paso.bots [data-bots=todos]{width:auto;padding-inline:12px}
 #drive label{display:grid;gap:4px;font-weight:700}#drive input{font:inherit;font-weight:400;padding:.6em .7em;border:3px solid var(--tinta);border-radius:12px;background:#fff;color:var(--tinta);width:100%;box-sizing:border-box}
 #drive{overflow:auto}#drive ol{margin:.6em 0 0;padding-left:1.3em;display:grid;gap:.5em}#drive summary{cursor:pointer;font-weight:700}#drive a{color:#1F4FBF}#drive progress{width:100%;height:18px;accent-color:#1F8F4A}#drive .mbot{display:flex;gap:10px;flex-wrap:wrap}#drive .mbot button:not(.claro){color:var(--tinta)}#drive p{margin:0;overflow-wrap:anywhere}
+/* Música, vídeos y voz */
+#t .fichas{display:flex;gap:.6em;margin-bottom:.7em}#t .fichas button{flex:1;display:flex;justify-content:space-between;align-items:center;gap:.6em;text-align:left;background:rgba(255,255,255,.13);color:#fff;border-color:rgba(255,255,255,.55);box-shadow:none}#t .fichas .num{color:var(--sol);font-size:1.2em}
+#t .abrelas{margin-bottom:.7em}#t .abrelas button{overflow-wrap:anywhere}#t .f-medios .nota{margin:0 0 .7em}
+.gestor{overflow:auto}.gestor .cab{display:flex;align-items:center;justify-content:space-between;gap:12px}.gestor .cab button{padding:9px 16px;border-radius:12px}.gestor p{margin:0;overflow-wrap:anywhere}.gestor h3{font-size:18px;margin:0 0 6px}.gestor .no{opacity:.62}.gestor .mbot:not(:has(>:not([hidden]))){display:none}.gestor .pie-m{border-top:3px solid #17130f2b;padding-top:12px}.gestor small{font-size:14px}
+.gestor .seg button{padding:9px 18px;border-radius:12px;color:var(--tinta)}.gestor .seg button[aria-pressed=false]{background:transparent;color:var(--tinta)}.gestor [hidden]{display:none!important}
+body.movil .gestor{padding:16px;gap:10px}body.movil .gestor h2{font-size:25px}body.movil .gestor .mbot button{padding:9px 12px;font-size:15px}body.movil .gestor .cab button{padding:7px 13px}

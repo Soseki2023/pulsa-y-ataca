@@ -107,6 +107,22 @@ const Drive = (() => {
         await Promise.all([0, 1, 2].map(async () => { while (sig < l.length && !r.corte) { const i = sig++; await uno(l[i], i); } }));
         await turno; return r;
       } finally { corta = null; }
+    },
+    // De la lista, se apuntan los vídeos del juego y las canciones: con eso basta para usarlos sin bajarlos.
+    guardaLista(l, enlace, clave) {
+      const dato = f => ({ id: f.id, llave: f.llave, tam: f.tam, nombre: f.nombre }), vids = {}; for (const f of l) { const id = VideosPi.idDe(f.nombre); if (id && f.tam) vids[id] ||= dato(f); }
+      const cans = l.filter(f => f.tam && Canciones.SIRVE.test(f.nombre)).map(dato); apunta({ enlace, clave, vids: Object.keys(vids).length ? vids : null, cans: cans.length ? cans : null }); return { vids, cans };
+    },
+    // Enlace privado para otro aparato. Todo va detrás de la almohadilla: esa parte no se manda a ningún servidor.
+    paraOtro() { const d = lee(); return d.enlace && d.clave ? new URL('./', location.href).href + '#drive=' + btoa(JSON.stringify([idDe(d.enlace), llaveDe(d.enlace), d.clave])).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '') : ''; },
+    async deOtro() {
+      const t = location.hash.match(/^#drive=([\w-]+)/)?.[1]; if (!t) return; history.replaceState(null, '', location.pathname + location.search);      // que no se quede a la vista ni en el historial
+      let id, llave, clave; try { [id, llave, clave] = JSON.parse(atob(t.replace(/-/g, '+').replace(/_/g, '/'))); if (!idDe(id) || !/^[\w-]{4,100}$/.test(clave)) throw 0; } catch { return alert('Ese enlace está incompleto. Cópialo otra vez entero.'); }
+      if (!confirm('¿Usar en este aparato la carpeta de Drive de este enlace?\n\nAcéptalo solo si el enlace es tuyo.')) return;
+      const enlace = `https://drive.google.com/drive/folders/${id}${llave ? '?resourcekey=' + encodeURIComponent(llave) : ''}`; apunta({ enlace, clave });
+      try { const { vids, cans } = this.guardaLista(await this.lista(enlace, clave), enlace, clave), x = { v: Object.keys(vids).length, c: cans.length }, y = Medios.lee() || { v: 0, c: 0 }; Medios.apunta(Math.max(x.v, y.v), Math.max(x.c, y.c)); alert(`Listo. En Drive hay ${Medios.texto(x)}, y ya se pueden usar aquí.`); location.reload(); }
+      catch (e) { alert(`La clave ha quedado guardada, pero no se ha podido leer la carpeta: ${e.message}`); }
     }
   };
 })();
+addEventListener('load', () => Drive.deOtro()); addEventListener('hashchange', () => Drive.deOtro());

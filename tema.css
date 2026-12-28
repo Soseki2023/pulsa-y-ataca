@@ -312,3 +312,4 @@ body.movil .paso.bots{gap:7px;font-size:15px}body.movil .paso.bots button{paddin
 body.movil .gestor{padding:16px;gap:10px}body.movil .gestor h2{font-size:25px}body.movil .gestor .mbot button{padding:9px 12px;font-size:15px}body.movil .gestor .cab button{padding:7px 13px}
 #vcaja video{display:block;width:100%;max-height:32vh;border-radius:10px;background:#000}
 #vcaja p{margin:.5em 0}
+#dotro{border-top:3px solid #d9d2c0;margin-top:1em;padding-top:.6em}#dotro h3{margin:0 0 .3em}#dqr{width:min(230px,70%);margin:.8em auto;background:#fff}#dqr svg{display:block;width:100%;height:auto}

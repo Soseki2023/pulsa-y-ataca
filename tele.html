@@ -2,7 +2,7 @@
 <html lang="es"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>Vuzz: pantalla de la tele</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='14' fill='%23E4312B' stroke='%2317130F' stroke-width='3'/></svg>">
-<link rel="stylesheet" href="estilo.css?v=86">
+<link rel="stylesheet" href="estilo.css?v=87">
 <style>
 :root{--u:min(1vw,1.7778vh)}
 body{font-size:calc(var(--u)*1.7);overflow:hidden}
@@ -104,7 +104,7 @@ body.movil .temas{grid-template-columns:1fr 1fr}body.movil .temas button{padding
 .charla .pres{height:calc(var(--u)*13);flex:none}
 .charla .globito{width:auto;flex:1;min-height:calc(var(--u)*9.5);font-size:calc(var(--u)*2.2);padding:calc(var(--u)*1.2) calc(var(--u)*2)}
 body.movil .charla .pres{height:112px}body.movil .charla .globito{font-size:17px;min-height:92px;padding:12px 16px}
-</style><link rel="stylesheet" href="tema.css?v=86"></head><body>
+</style><link rel="stylesheet" href="tema.css?v=87"></head><body>
 <div id="t"><div id="sup"><div id="sup1"></div><div id="mandosTele" hidden></div><div id="sup2"></div></div><div id="barra"><i></i></div><main id="m"></main></div>
 <div id="pausa" hidden><h1>Pausa</h1><div id="mandosPausa"></div></div>
 <audio id="son"></audio><input type="file" id="mp3" accept="audio/*" multiple hidden><input type="file" id="carpeta" webkitdirectory multiple hidden><input type="file" id="cvid" webkitdirectory multiple hidden><input type="file" id="fvid" multiple hidden>
@@ -121,8 +121,9 @@ body.movil .charla .pres{height:112px}body.movil .charla .globito{font-size:17px
 <label>Clave de Google<input id="dcla" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="AIza…"></label>
 <details><summary>Cómo preparar la carpeta y la clave</summary><ol><li>En Drive, comparte la carpeta: <b>Cualquier persona con el enlace</b>, Lector. Copia el enlace.</li><li>Entra en <a href="https://console.cloud.google.com/apis/library/drive.googleapis.com" target="_blank" rel="noopener">Google Drive API</a>, crea un proyecto si te lo pide y pulsa <b>Habilitar</b>.</li><li>En <a href="https://console.cloud.google.com/apis/credentials" target="_blank" rel="noopener">Credenciales</a>, pulsa <b>Crear credenciales</b> y <b>Clave de API</b>.</li><li>En restricciones de aplicación elige <b>Sitios web</b> y añade <b class="dori"></b>. En restricciones de API marca solo <b>Google Drive API</b>.</li><li>Copia la clave y pégala aquí. Se guarda en este aparato. Si envías los vídeos o las canciones, los jugadores de esa partida también la reciben: por eso conviene ponerle las restricciones del paso anterior.</li></ol></details>
 <progress id="dbar" max="1" value="0" hidden></progress><p id="dres" role="status"></p>
-<div class="mbot"><button id="dva">Buscar</button><button id="dfin" class="claro">Cerrar</button></div></dialog>
-<script src="lib/mqtt.min.js"></script><script src="lib/qrcode.js"></script><script src="lib/peerjs.min.js"></script><script src="red.js?v=86"></script><script src="comun.js?v=86"></script><script src="presentador.js?v=86"></script><script src="espectaculo.js?v=86"></script><script src="reglas.js?v=86"></script><script src="voces.js?v=86"></script><script src="carpetas.js?v=86"></script><script src="drive.js?v=86"></script><script src="canciones.js?v=86"></script><script src="envio.js?v=86"></script><script src="garabatos.js?v=86"></script><script src="modos.js?v=86"></script><script src="decorados.js?v=86"></script><script src="videospi.js?v=86"></script><script src="clips.js?v=86"></script><script src="ruidos.js?v=86"></script><script src="simon.js?v=86"></script><script src="sonidosclip.js?v=86"></script><script src="kamasutra.js?v=86"></script><script src="tacos.js?v=86"></script><script src="juego.js?v=86"></script><script src="bots.js?v=86"></script>
+<div id="dotro" hidden><h3>Enlace para tus otros aparatos</h3><p>Ábrelo una vez en cada uno, o escanéalo con su cámara. <b>Lleva tu clave dentro: no lo mandes a los jugadores.</b></p><div id="dqr"></div><button id="dcop">Copiar el enlace</button></div>
+<div class="mbot"><button id="dva">Buscar</button><button id="dpas" class="claro" hidden>Pasar a otro aparato</button><button id="dfin" class="claro">Cerrar</button></div></dialog>
+<script src="lib/mqtt.min.js"></script><script src="lib/qrcode.js"></script><script src="lib/peerjs.min.js"></script><script src="red.js?v=87"></script><script src="comun.js?v=87"></script><script src="presentador.js?v=87"></script><script src="espectaculo.js?v=87"></script><script src="reglas.js?v=87"></script><script src="voces.js?v=87"></script><script src="carpetas.js?v=87"></script><script src="drive.js?v=87"></script><script src="canciones.js?v=87"></script><script src="envio.js?v=87"></script><script src="garabatos.js?v=87"></script><script src="modos.js?v=87"></script><script src="decorados.js?v=87"></script><script src="videospi.js?v=87"></script><script src="clips.js?v=87"></script><script src="ruidos.js?v=87"></script><script src="simon.js?v=87"></script><script src="sonidosclip.js?v=87"></script><script src="kamasutra.js?v=87"></script><script src="tacos.js?v=87"></script><script src="juego.js?v=87"></script><script src="bots.js?v=87"></script>
 <script>
 const $ = i => document.getElementById(i), m = $('m'), son = $('son');
 const KIOSKO = new URLSearchParams(location.search).has('kiosko'); document.documentElement.classList.toggle('kiosko', KIOSKO);     // Raspberry Pi: ver pi.sh
@@ -639,7 +640,10 @@ async function guardaMusica() {
 let porBajar = null;
 const megas = n => n > 1e9 ? (n / 1e9).toFixed(1).replace('.', ',') + ' GB' : Math.max(1, Math.round(n / 1e6)) + ' MB', dice = t => { $('dres').textContent = t; };
 let desdeDrive = '';      // al cerrar Drive se vuelve a la ventana de la que se venía
-function verDrive() { desdeDrive = ['musica', 'videos'].find(id => $(id).open) || ''; if (desdeDrive) $(desdeDrive).close(); const d = Drive.lee(); $('denl').value ||= d.enlace || ''; $('dcla').value ||= d.clave || ''; document.querySelector('.dori').textContent = location.origin + '/*'; $('drive').showModal(); }
+function verDrive() { desdeDrive = ['musica', 'videos'].find(id => $(id).open) || ''; if (desdeDrive) $(desdeDrive).close(); const d = Drive.lee(); $('denl').value ||= d.enlace || ''; $('dcla').value ||= d.clave || ''; document.querySelector('.dori').textContent = location.origin + '/*'; verPasar(); $('drive').showModal(); }
+const verPasar = () => { $('dpas').hidden = !Drive.paraOtro(); $('dotro').hidden = true; };
+$('dpas').onclick = () => { const u = Drive.paraOtro(), q = qrcode(0, 'M'); if (!u) return; if (!$('dotro').hidden) return void ($('dotro').hidden = true); q.addData(u); q.make(); $('dqr').innerHTML = q.createSvgTag({ scalable: true, margin: 2 }); $('dcop').textContent = 'Copiar el enlace'; $('dotro').hidden = false; $('dotro').scrollIntoView({ block: 'nearest' }); };
+$('dcop').onclick = async () => { try { await navigator.clipboard.writeText(Drive.paraOtro()); $('dcop').textContent = 'Copiado'; } catch { prompt('Copia el enlace:', Drive.paraOtro()); } };
 $('mdri').onclick = verDrive; $('dfin').onclick = () => { if (Drive.va) { if (!confirm('¿Parar la descarga? Lo que ya ha bajado se queda.')) return; Drive.para(); } $('drive').close(); };
 $('drive').addEventListener('cancel', ev => { if (Drive.va) ev.preventDefault(); });
 $('drive').addEventListener('close', () => { if (J.fase === 'config') desdeDrive === 'musica' ? verMusica() : desdeDrive === 'videos' && verVideos(); desdeDrive = ''; });
@@ -650,7 +654,7 @@ $('dva').onclick = async () => {
   if (porBajar) return bajaDrive(clave);
   try {
     dice('Mirando la carpeta…'); $('dva').textContent = 'Parar';
-    const l = await Drive.lista(enlace, clave, n => dice(`Mirando la carpeta… ${n} archivos`)); const vids = {}; for (const f of l) { const id = VideosPi.idDe(f.nombre); if (id && f.tam) vids[id] ||= { id: f.id, llave: f.llave, tam: f.tam, nombre: f.nombre }; } const cans = l.filter(f => f.tam && Canciones.SIRVE.test(f.nombre)).map(f => ({ id: f.id, llave: f.llave, tam: f.tam, nombre: f.nombre })); Drive.apunta({ enlace, clave, vids: Object.keys(vids).length ? vids : null, cans: cans.length ? cans : null }); if (MOVIL) VideosPi.conDrive(vids, clave); Canciones.conDrive(cans, clave); await leerMusica();
+    const l = await Drive.lista(enlace, clave, n => dice(`Mirando la carpeta… ${n} archivos`)); const { vids, cans } = Drive.guardaLista(l, enlace, clave); verPasar(); if (MOVIL) VideosPi.conDrive(vids, clave); Canciones.conDrive(cans, clave); await leerMusica();
     const tengo = VideosPi.copiados(), ya = new Set(Drive.lee().ya || []), ids = new Set(), v = l.filter(f => { const id = VideosPi.idDe(f.nombre); return id && !ids.has(id) && ids.add(id); }), c = l.filter(f => Canciones.SIRVE.test(f.nombre));
     const fv = v.filter(f => !tengo[VideosPi.idDe(f.nombre)]), fc = c.filter(f => !ya.has(f.id)), raros = l.filter(f => VideosPi.ARCHIVO.test(f.nombre) && !VideosPi.idDe(f.nombre)).length;
     porBajar = [...fc, ...fv]; const peso = porBajar.reduce((a, f) => a + f.tam, 0), sitio = await navigator.storage?.estimate?.().then(e => e.quota - e.usage).catch(() => 0);

@@ -186,3 +186,5 @@ Las preguntas están en `preguntas/peques.csv` y `preguntas/canalla.csv`; lo que
 ## Vídeos y canciones en los demás móviles
 
 Los vídeos se ven en la tele o, sin tele, en el móvil que lleva la partida. Con **Enviar los vídeos a los móviles** en «Sí» (en la ventana **Vídeos** de los ajustes, o en plena partida con la pausa) los demás móviles ven unos 30 segundos de cada vídeo que va a tocar. Con todos en la misma wifi van directos de aparato a aparato. Con datos eso no se puede, y cada móvil baja su trozo de la carpeta de Drive: hay que pulsar antes **Traer de Drive** y **Buscar**. En ese caso los jugadores reciben la clave de Google, así que ponle restricciones (solo esta web y solo Google Drive API). A quien no le llegue le sale la animación. Con las canciones es igual, pero solo se mandan a los móviles que tengan el altavoz encendido.
+
+La clave no está en el repositorio, que es público. En **Traer de Drive**, el botón **Pasar a otro aparato** da un enlace y un QR privados con la clave y la carpeta: se abren una vez en cada aparato propio y queda configurado.

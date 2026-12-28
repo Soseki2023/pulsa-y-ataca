@@ -77,9 +77,10 @@ const Canciones = (() => {
     },
     // Lista para sonar, o false si no se puede.
     async lista(c) { if (!c.ficha || c.oida) return true; try { await conTope(this.carga(c, true), 15000); return c.oida = await seOye(c.audio); } catch { return false; } },
+    driveAntes: false,      // en el móvil, para no leer la carpeta si no hace falta
     async juntas() {
       const l = [], por = new Map(), de = new Map(deDrive.flatMap(c => [[c.drive.nombre, c], [clave(c.nombre), c]]));
-      for (const c of [...suyas, ...await this.todas(), ...deDrive]) { const k = clave(c.nombre); if (por.has(k)) continue; por.set(k, c); c.drive ||= (de.get(c.ficha?.name) || de.get(k))?.drive; if (c.drive) por.set(clave(limpiar(deArchivo(c.drive.nombre))), c); l.push(c); }
+      for (const c of this.driveAntes && deDrive.length ? [...await this.todas(), ...deDrive, ...suyas.filter(c => !de.has(c.ficha?.name))] : [...suyas, ...await this.todas(), ...deDrive]) { const k = clave(c.nombre); if (por.has(k)) continue; por.set(k, c); c.drive ||= (de.get(c.ficha?.name) || de.get(k))?.drive; if (c.drive) por.set(clave(limpiar(deArchivo(c.drive.nombre))), c); l.push(c); }
       return l.sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'));
     },
     async repetidas() { const ya = new Set(suyas.map(c => clave(c.nombre))); return (await this.todas()).filter(c => ya.has(clave(c.nombre))); },

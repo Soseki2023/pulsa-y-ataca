@@ -60,13 +60,20 @@ const VideosPi = (() => {
       const id = VIDEOS_PI.find(([, r]) => r.test(texto))?.[0], f = id && !malos.has(id) && fuente(id); if (!f) return '';
       return `<div class="clip video" data-id="${id}"><video muted loop playsinline autoplay src="${f}"></video></div>`;
     },
+    // Drive va antes que una carpeta del móvil: leerla puede atascar el móvil entero, y entonces no se ve nada. Lo guardado en el navegador sí va primero.
     // Los de la carpeta de Drive que no estén ya aquí: se baja solo el trozo de cada uno cuando va a tocar.
     conDrive(vids, clave) {
       deDrive = {}; for (const [id, f] of Object.entries(vids || {})) if (VIDEOS_PI.some(([x]) => x === id)) {
         deDrive[id] = { name: f.nombre, drive: true, abre: async () => { const x = await Drive.trozo(f, clave); this.empieza(id, x.ini); return new File([x.blob], f.nombre); } };
-        if (!de(id) && !porAbrir[id] && !hay[id]) fichas[id] = porAbrir[id] = deDrive[id];
+        if (!mios[id] && !hay[id] && !(suyos[id] && fichas[id]?.drive)) { if (suyos[id]) { delete suyos[id]; if (url[id]) { URL.revokeObjectURL(url[id]); delete url[id]; } } fichas[id] = porAbrir[id] = deDrive[id]; }
       }
     },
+    // Si el que hay aquí no arranca, se deja y se coge el de Drive. Dice si había otro que probar.
+    aDrive(id) {
+      if (!deDrive[id] || fichas[id]?.drive && suyos[id]) return false; delete mios[id]; delete suyos[id]; delete motivos[id]; delete leyendo[id]; malos.delete(id); if (url[id]) { URL.revokeObjectURL(url[id]); delete url[id]; }
+      fichas[id] = porAbrir[id] = deDrive[id]; return true;
+    },
+    olvidaFallo(id) { malos.delete(id); }, deQue: texto => VIDEOS_PI.find(([, r]) => r.test(texto))?.[0] || '',
     esDrive: id => !!fichas[id]?.drive,
     tiene: id => !!(de(id) || porAbrir[id] || hay[id]), copiado: id => !!mios[id] && !suyos[id] && !porAbrir[id],
     async quitar(id) { await orden('readwrite', s => s.delete(id)).catch(() => {}); if (url[id]) { URL.revokeObjectURL(url[id]); delete url[id]; } await this.lee(); },

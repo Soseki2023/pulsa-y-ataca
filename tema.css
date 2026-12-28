@@ -313,3 +313,4 @@ body.movil .gestor{padding:16px;gap:10px}body.movil .gestor h2{font-size:25px}bo
 #vcaja video{display:block;width:100%;max-height:32vh;border-radius:10px;background:#000}
 #vcaja p{margin:.5em 0}
 #dotro{border-top:3px solid #d9d2c0;margin-top:1em;padding-top:.6em}#dotro h3{margin:0 0 .3em}#dqr{width:min(230px,70%);margin:.8em auto;background:#fff}#dqr svg{display:block;width:100%;height:auto}
+#notam{position:fixed;left:12px;right:12px;bottom:14px;z-index:60;margin:0;padding:.7em .9em;border-radius:12px;border:3px solid var(--tinta);background:#FFF7E0;color:var(--tinta);font-size:.95rem;text-align:center;overflow-wrap:anywhere}#notam[hidden]{display:none}

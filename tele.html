@@ -2,7 +2,7 @@
 <html lang="es"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>Vuzz: pantalla de la tele</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='14' fill='%23E4312B' stroke='%2317130F' stroke-width='3'/></svg>">
-<link rel="stylesheet" href="estilo.css?v=87">
+<link rel="stylesheet" href="estilo.css?v=88">
 <style>
 :root{--u:min(1vw,1.7778vh)}
 body{font-size:calc(var(--u)*1.7);overflow:hidden}
@@ -104,7 +104,7 @@ body.movil .temas{grid-template-columns:1fr 1fr}body.movil .temas button{padding
 .charla .pres{height:calc(var(--u)*13);flex:none}
 .charla .globito{width:auto;flex:1;min-height:calc(var(--u)*9.5);font-size:calc(var(--u)*2.2);padding:calc(var(--u)*1.2) calc(var(--u)*2)}
 body.movil .charla .pres{height:112px}body.movil .charla .globito{font-size:17px;min-height:92px;padding:12px 16px}
-</style><link rel="stylesheet" href="tema.css?v=87"></head><body>
+</style><link rel="stylesheet" href="tema.css?v=88"></head><body>
 <div id="t"><div id="sup"><div id="sup1"></div><div id="mandosTele" hidden></div><div id="sup2"></div></div><div id="barra"><i></i></div><main id="m"></main></div>
 <div id="pausa" hidden><h1>Pausa</h1><div id="mandosPausa"></div></div>
 <audio id="son"></audio><input type="file" id="mp3" accept="audio/*" multiple hidden><input type="file" id="carpeta" webkitdirectory multiple hidden><input type="file" id="cvid" webkitdirectory multiple hidden><input type="file" id="fvid" multiple hidden>
@@ -123,7 +123,7 @@ body.movil .charla .pres{height:112px}body.movil .charla .globito{font-size:17px
 <progress id="dbar" max="1" value="0" hidden></progress><p id="dres" role="status"></p>
 <div id="dotro" hidden><h3>Enlace para tus otros aparatos</h3><p>Ábrelo una vez en cada uno, o escanéalo con su cámara. <b>Lleva tu clave dentro: no lo mandes a los jugadores.</b></p><div id="dqr"></div><button id="dcop">Copiar el enlace</button></div>
 <div class="mbot"><button id="dva">Buscar</button><button id="dpas" class="claro" hidden>Pasar a otro aparato</button><button id="dfin" class="claro">Cerrar</button></div></dialog>
-<script src="lib/mqtt.min.js"></script><script src="lib/qrcode.js"></script><script src="lib/peerjs.min.js"></script><script src="red.js?v=87"></script><script src="comun.js?v=87"></script><script src="presentador.js?v=87"></script><script src="espectaculo.js?v=87"></script><script src="reglas.js?v=87"></script><script src="voces.js?v=87"></script><script src="carpetas.js?v=87"></script><script src="drive.js?v=87"></script><script src="canciones.js?v=87"></script><script src="envio.js?v=87"></script><script src="garabatos.js?v=87"></script><script src="modos.js?v=87"></script><script src="decorados.js?v=87"></script><script src="videospi.js?v=87"></script><script src="clips.js?v=87"></script><script src="ruidos.js?v=87"></script><script src="simon.js?v=87"></script><script src="sonidosclip.js?v=87"></script><script src="kamasutra.js?v=87"></script><script src="tacos.js?v=87"></script><script src="juego.js?v=87"></script><script src="bots.js?v=87"></script>
+<script src="lib/mqtt.min.js"></script><script src="lib/qrcode.js"></script><script src="lib/peerjs.min.js"></script><script src="red.js?v=88"></script><script src="comun.js?v=88"></script><script src="presentador.js?v=88"></script><script src="espectaculo.js?v=88"></script><script src="reglas.js?v=88"></script><script src="voces.js?v=88"></script><script src="carpetas.js?v=88"></script><script src="drive.js?v=88"></script><script src="canciones.js?v=88"></script><script src="envio.js?v=88"></script><script src="garabatos.js?v=88"></script><script src="modos.js?v=88"></script><script src="decorados.js?v=88"></script><script src="videospi.js?v=88"></script><script src="clips.js?v=88"></script><script src="ruidos.js?v=88"></script><script src="simon.js?v=88"></script><script src="sonidosclip.js?v=88"></script><script src="kamasutra.js?v=88"></script><script src="tacos.js?v=88"></script><script src="juego.js?v=88"></script><script src="bots.js?v=88"></script>
 <script>
 const $ = i => document.getElementById(i), m = $('m'), son = $('son');
 const KIOSKO = new URLSearchParams(location.search).has('kiosko'); document.documentElement.classList.toggle('kiosko', KIOSKO);     // Raspberry Pi: ver pi.sh
@@ -153,9 +153,17 @@ function finMusica() { callaMovil(); clearInterval(bajando); bajando = 0; son.pa
 ganchos.voz = (t, desde = 0) => { alMovil({ f: 'voz', v: t, d: desde }); return decir(cfg.voz ? t : '', cortarMusica, desde); };
 ganchos.hablando = () => hablando; ganchos.sonando = () => sonando;
 ganchos.prepara = l => { if (cfg.voz) prepararVoz(l); alMovil({ f: 'prep', l }); };
-let urlSon = '';
+let urlSon = '', guardiaSon = 0;
+// Si a los 3 segundos la canción no ha empezado aquí, se trae el trozo de Drive; y si no, se dice.
+function vigilaSon(c, no) {
+  clearTimeout(guardiaSon); const esta = urlSon; guardiaSon = setTimeout(async () => {
+    const sigue = () => urlSon === esta && J.fase === 'pregunta' && !J.pausa && !bajando; if (!sigue() || son.currentTime > 0 && !son.paused) return; let por = no();
+    if (c.drive && !c.deDrive && conDrive() && por !== 'NotAllowedError') try { const b = await Drive.son(c.drive, conDrive().clave); if (!sigue()) return; c.corte = c.audio = b; c.oida = true; URL.revokeObjectURL(urlSon); son.onloadedmetadata = null; son.src = urlSon = URL.createObjectURL(b); return void await son.play(); } catch (e) { por = e?.message || e?.name; }
+    if (MOVIL) parent.notaMedios?.(`La canción no suena en este móvil: ${por || 'no arranca'}.`);
+  }, 3000);
+}
 ganchos.musica = (q, c) => {
-  if (q === 'suena') { ganchos.voz(''); if (bajando) finMusica(); if (urlSon) URL.revokeObjectURL(urlSon); son.src = urlSon = URL.createObjectURL(cfg.enviar && c.corte || c.audio); if (cfg.enviar) alMovil({ f: 'son', v: Canciones.codigo(c) }); son.onloadedmetadata = () => { if (son.duration > 60) son.currentTime = 20 + Math.random() * 20; }; son.play().catch(() => {}); }
+  if (q === 'suena') { ganchos.voz(''); if (bajando) finMusica(); if (urlSon) URL.revokeObjectURL(urlSon); son.src = urlSon = URL.createObjectURL(cfg.enviar && c.corte || c.audio); if (cfg.enviar) alMovil({ f: 'son', v: Canciones.codigo(c) }); son.onloadedmetadata = () => { if (son.duration > 60) son.currentTime = 20 + Math.random() * 20; }; let no = ''; son.play().catch(e => { no = e?.name || ''; }); vigilaSon(c, () => no); }
   if (q !== 'suena' && cfg.enviar) alMovil({ f: 'son', v: q });
   if (q === 'pausa') { ac?.suspend(); window.speechSynthesis?.pause(); }
   if (q === 'sigue') { ac?.resume(); window.speechSynthesis?.resume(); }
@@ -447,7 +455,13 @@ const mandos = {
   otra() { fase('config'); },
   enJuego: () => J.enJuego,
   hablando: () => hablando,
-  falla: (id, por) => VideosPi.falla(id, por), videos: () => VideosPi.todos(), inicios: () => VideosPi.inicios(),
+  falla: (id, por) => VideosPi.falla(id, por),
+  // El vídeo de la pregunta no se ve aquí: se trae el de Drive y, si no hay o tampoco, se dice por qué.
+  async rescata(id, por) {
+    if (!VideosPi.tiene(id) && !conDrive()?.vids?.[id]) return; const otro = VideosPi.aDrive(id) || !VideosPi.listo(id);
+    if (otro) { await VideosPi.asegura([id], true); if (VideosPi.listo(id)) { parent.VideosPiOtra?.(id); return parent.tomaVideos?.(); } por = VideosPi.fallos[id] || por; }
+    parent.notaMedios?.(`El vídeo no se ve en este móvil: ${por || 'no ha llegado a tiempo'}.`);
+  }, videos: () => VideosPi.todos(), inicios: () => VideosPi.inicios(),
   envio() { cfg.enviar = !cfg.enviar; guardarCfg(); difundir(); }
 };
 if (MOVIL) {
@@ -782,7 +796,8 @@ setInterval(() => {  // presencia y cuenta atrás de la sala
   try { const g = JSON.parse(localStorage.getItem(CLAVE_CFG)); if (g) Object.assign(cfg, g, { rondas: { ...cfg.rondas, ...g.rondas } }); } catch {}
   pintar(); if (!MOVIL) ponerseAlDia();
   // Los vídeos y las canciones se preparan aparte: la sala se puede abrir sin esperarlos.
-  J.cargando = Promise.all([VideosPi.lee().then(async () => { if (!KIOSKO) { await ponVideos(); await ponMusica(); } }), leerMusica()]).then(() => KIOSKO || tomaCarpetas()).catch(console.error).then(() => {
+  J.cargando = Promise.all([VideosPi.lee().then(async () => { Canciones.driveAntes = MOVIL; if (!KIOSKO && !(MOVIL && conDrive())) { await ponVideos(); await ponMusica(); } })      // con Drive no se toca la carpeta del móvil
+   , leerMusica()]).then(() => KIOSKO || tomaCarpetas()).catch(console.error).then(() => {
     J.cargando = null; J.contados = true; medios(); enAjustes(); if (KIOSKO) musicaPi();
   });
   await cargarTodo().catch(console.error); pintar();

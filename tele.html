@@ -2,7 +2,7 @@
 <html lang="es"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>Vuzz: pantalla de la tele</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='14' fill='%23E4312B' stroke='%2317130F' stroke-width='3'/></svg>">
-<link rel="stylesheet" href="estilo.css?v=78">
+<link rel="stylesheet" href="estilo.css?v=79">
 <style>
 :root{--u:min(1vw,1.7778vh)}
 body{font-size:calc(var(--u)*1.7);overflow:hidden}
@@ -104,7 +104,7 @@ body.movil .temas{grid-template-columns:1fr 1fr}body.movil .temas button{padding
 .charla .pres{height:calc(var(--u)*13);flex:none}
 .charla .globito{width:auto;flex:1;min-height:calc(var(--u)*9.5);font-size:calc(var(--u)*2.2);padding:calc(var(--u)*1.2) calc(var(--u)*2)}
 body.movil .charla .pres{height:112px}body.movil .charla .globito{font-size:17px;min-height:92px;padding:12px 16px}
-</style><link rel="stylesheet" href="tema.css?v=78"></head><body>
+</style><link rel="stylesheet" href="tema.css?v=79"></head><body>
 <div id="t"><div id="sup"><div id="sup1"></div><div id="mandosTele" hidden></div><div id="sup2"></div></div><div id="barra"><i></i></div><main id="m"></main></div>
 <div id="pausa" hidden><h1>Pausa</h1><div id="mandosPausa"></div></div>
 <audio id="son"></audio><input type="file" id="mp3" accept="audio/*" multiple hidden><input type="file" id="carpeta" webkitdirectory multiple hidden><input type="file" id="cvid" webkitdirectory multiple hidden><input type="file" id="fvid" multiple hidden>
@@ -122,7 +122,7 @@ body.movil .charla .pres{height:112px}body.movil .charla .globito{font-size:17px
 <details><summary>Cómo preparar la carpeta y la clave</summary><ol><li>En Drive, comparte la carpeta: <b>Cualquier persona con el enlace</b>, Lector. Copia el enlace.</li><li>Entra en <a href="https://console.cloud.google.com/apis/library/drive.googleapis.com" target="_blank" rel="noopener">Google Drive API</a>, crea un proyecto si te lo pide y pulsa <b>Habilitar</b>.</li><li>En <a href="https://console.cloud.google.com/apis/credentials" target="_blank" rel="noopener">Credenciales</a>, pulsa <b>Crear credenciales</b> y <b>Clave de API</b>.</li><li>En restricciones de aplicación elige <b>Sitios web</b> y añade <b class="dori"></b>. En restricciones de API marca solo <b>Google Drive API</b>.</li><li>Copia la clave y pégala aquí. Se queda solo en este aparato.</li></ol></details>
 <progress id="dbar" max="1" value="0" hidden></progress><p id="dres" role="status"></p>
 <div class="mbot"><button id="dva">Buscar</button><button id="dfin" class="claro">Cerrar</button></div></dialog>
-<script src="lib/mqtt.min.js"></script><script src="lib/qrcode.js"></script><script src="lib/peerjs.min.js"></script><script src="red.js?v=78"></script><script src="comun.js?v=78"></script><script src="presentador.js?v=78"></script><script src="espectaculo.js?v=78"></script><script src="reglas.js?v=78"></script><script src="voces.js?v=78"></script><script src="carpetas.js?v=78"></script><script src="drive.js?v=78"></script><script src="canciones.js?v=78"></script><script src="envio.js?v=78"></script><script src="garabatos.js?v=78"></script><script src="modos.js?v=78"></script><script src="decorados.js?v=78"></script><script src="videospi.js?v=78"></script><script src="clips.js?v=78"></script><script src="ruidos.js?v=78"></script><script src="simon.js?v=78"></script><script src="sonidosclip.js?v=78"></script><script src="kamasutra.js?v=78"></script><script src="tacos.js?v=78"></script><script src="juego.js?v=78"></script><script src="bots.js?v=78"></script>
+<script src="lib/mqtt.min.js"></script><script src="lib/qrcode.js"></script><script src="lib/peerjs.min.js"></script><script src="red.js?v=79"></script><script src="comun.js?v=79"></script><script src="presentador.js?v=79"></script><script src="espectaculo.js?v=79"></script><script src="reglas.js?v=79"></script><script src="voces.js?v=79"></script><script src="carpetas.js?v=79"></script><script src="drive.js?v=79"></script><script src="canciones.js?v=79"></script><script src="envio.js?v=79"></script><script src="garabatos.js?v=79"></script><script src="modos.js?v=79"></script><script src="decorados.js?v=79"></script><script src="videospi.js?v=79"></script><script src="clips.js?v=79"></script><script src="ruidos.js?v=79"></script><script src="simon.js?v=79"></script><script src="sonidosclip.js?v=79"></script><script src="kamasutra.js?v=79"></script><script src="tacos.js?v=79"></script><script src="juego.js?v=79"></script><script src="bots.js?v=79"></script>
 <script>
 const $ = i => document.getElementById(i), m = $('m'), son = $('son');
 const KIOSKO = new URLSearchParams(location.search).has('kiosko'); document.documentElement.classList.toggle('kiosko', KIOSKO);     // Raspberry Pi: ver pi.sh

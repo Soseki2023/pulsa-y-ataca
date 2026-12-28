@@ -45,7 +45,7 @@ const Canciones = (() => {
 
   // Las de una carpeta se llaman como el archivo, para no abrirlos todos. Solo si el nombre no dice de quién es se mira la etiqueta, y se apunta.
   const META = 'vuzz_canciones_meta', FUERA = 'vuzz_canciones_no', apuntes = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) || d; } catch { return d; } }, apunta = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
-  let suyas = [];
+  let suyas = [], deDrive = [];
   return {
     SIRVE: /\.(mp3|m4a|aac|ogg|oga|opus|wav|flac)$/i,
     deCarpeta(l) {
@@ -56,6 +56,12 @@ const Canciones = (() => {
       }
       suyas = sale; return sale.length;
     },
+    // Las de la carpeta de Drive que no estén ya aquí: de cada una se baja solo un trozo cuando va a sonar.
+    conDrive(l, clv) {
+      const fuera = new Set(apuntes(FUERA, [])), ya = new Set(); deDrive = [];
+      for (const f of l || []) { const nombre = limpiar(deArchivo(f.nombre)).slice(0, 80), c = clave(nombre); if (!c || ya.has(c) || fuera.has(c)) continue; ya.add(c); deDrive.push({ id: 'c:' + c, nombre, sabida: true, deDrive: true, drive: f, ficha: { name: f.nombre, abre: async () => new File([await Drive.son(f, clv)], f.nombre, { type: 'audio/mpeg' }) } }); }
+    },
+    codigo: c => { let h = 5381; for (const x of clave(c.nombre)) h = (h * 33 ^ x.charCodeAt(0)) >>> 0; return 's:' + h.toString(36); },
     // Va abriéndolas de fondo, para que al tocarles suenen al momento.
     prepara() {
       const son = suyas; return abreVarios(son, 3, () => suyas === son, async (c, f) => {
@@ -71,9 +77,13 @@ const Canciones = (() => {
     },
     // Lista para sonar, o false si no se puede.
     async lista(c) { if (!c.ficha || c.oida) return true; try { await conTope(this.carga(c, true), 15000); return c.oida = await seOye(c.audio); } catch { return false; } },
-    async juntas() { const ya = new Set(suyas.map(c => clave(c.nombre))); return [...suyas, ...(await this.todas()).filter(c => !ya.has(clave(c.nombre)))].sort((a, b) => a.nombre.localeCompare(b.nombre, 'es')); },
+    async juntas() {
+      const l = [], por = new Map(), de = new Map(deDrive.flatMap(c => [[c.drive.nombre, c], [clave(c.nombre), c]]));
+      for (const c of [...suyas, ...await this.todas(), ...deDrive]) { const k = clave(c.nombre); if (por.has(k)) continue; por.set(k, c); c.drive ||= (de.get(c.ficha?.name) || de.get(k))?.drive; if (c.drive) por.set(clave(limpiar(deArchivo(c.drive.nombre))), c); l.push(c); }
+      return l.sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'));
+    },
     async repetidas() { const ya = new Set(suyas.map(c => clave(c.nombre))); return (await this.todas()).filter(c => ya.has(clave(c.nombre))); },
-    noPongas(id) { apunta(FUERA, [...new Set([...apuntes(FUERA, []), id.slice(2)])]); suyas = suyas.filter(c => c.id !== id); },
+    noPongas(id) { apunta(FUERA, [...new Set([...apuntes(FUERA, []), id.slice(2)])]); suyas = suyas.filter(c => c.id !== id); deDrive = deDrive.filter(c => c.id !== id); },
     get deLaCarpeta() { return suyas.length; },
     sueltaCarpeta() { suyas = []; apunta(FUERA, []); },
     todas: async () => (await orden('readonly', s => s.getAll())).map(c => ({ ...c, nombre: limpiar(c.nombre) })).sort((a, b) => a.nombre.localeCompare(b.nombre, 'es')),

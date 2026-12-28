@@ -73,6 +73,18 @@ const Drive = (() => {
       }
       return { blob: new Blob(partes, { type: 'video/webm' }), ini };
     },
+    // Un trozo de una canción, sin bajarla entera (ver cortaSon en envio.js: sale el mismo).
+    async son(f, clave) {
+      const senal = new AbortController().signal, tam = f.tam, pideTrozo = async (a, z) => {
+        const r = await pide(`${API}/${f.id}?${new URLSearchParams({ alt: 'media', supportsAllDrives: 'true', key: clave })}`, f.llave && `${f.id}/${f.llave}`, senal, a == null ? {} : { Range: `bytes=${a}-${Math.min(tam, z) - 1}` }), b = new Uint8Array(await r.arrayBuffer());
+        return a != null && r.status === 200 ? b.slice(a, z) : b;
+      };
+      if (/\.mp3$/i.test(f.nombre)) {
+        const p = Envio.dondeMp3(Envio.etiquetaMp3(await pideTrozo(0, 10)), tam), a = await pideTrozo(p, p + 3e5), m = Envio.mp3(a);
+        if (m) { const falta = m.i + Math.ceil(m.ritmo * Envio.SONAR); return new Blob([a.slice(m.i, falta), ...(falta > a.length && p + a.length < tam ? [await pideTrozo(p + a.length, p + falta)] : [])], { type: 'audio/mpeg' }); }
+      }
+      if (tam > 12e6) throw new Fallo('Esa canción es muy grande para mandarla.'); return new Blob([await pideTrozo()], { type: 'audio/mpeg' });
+    },
     // Baja tres archivos a la vez y se los da a «guarda», de uno en uno, según llegan. Lo ya guardado no se pierde si se corta. avisa(archivos terminados, bytes)
     async baja(l, clave, avisa, guarda) {
       const mio = corta = new AbortController(), senal = mio.signal, r = { bien: 0, mal: [], corte: '' }, bytes = l.map(() => 0); let sig = 0, hechos = 0, ult = 0, turno = Promise.resolve();

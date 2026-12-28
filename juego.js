@@ -19,7 +19,7 @@ const cfg = { jugadores: 28, modo: 'equipos', equipos: 4, duracion: 'normal', vo
 let VEL = Number(new URLSearchParams(location.search).get('vel')) || 1; // solo para pruebas
 
 const J = { fase: 'config', d: {}, fin: 0, dur: 0, ronda: null, equipos: [], jug: new Map(), banco: [], todas: [], opiniones: [], palabras: [], usadas: new Set(), canciones: [], enJuego: false };
-const ganchos = { cambio() {}, sonido() {}, voz() {}, musica() {}, enviar() {}, trazo() {}, hablando: () => false, sonando: () => true, prepara() {}, ordenaVideos: l => l, ordenaTanda: l => l };
+const ganchos = { cambio() {}, sonido() {}, voz() {}, musica() {}, enviar() {}, trazo() {}, hablando: () => false, sonando: () => true, prepara() {}, ordenaVideos: l => l, ordenaTanda: l => l, ordenaMusica: l => l };
 // Nadie pisa al presentador: antes de pasar a otra cosa se espera a que acabe la frase, con un tope por si falla el audio.
 const acabarVoz = (tope = 9000) => espera(tope * VEL, () => J.saltar || !ganchos.hablando());
 
@@ -151,7 +151,7 @@ function recibir(m) {
     }
     if (J.fase === 'sala' && !J.enJuego && Number.isInteger(m.b) && m.b !== p.pide) { ponerBicho(p, m.b); difundir(); }
     p.audio = !!m.a; const antes = p.on; p.on = true; p.visto = Date.now();
-    if (!antes) { p.clave = p.dvPide = ''; difundir(); } else if (m.k !== p.k) enviarA(p, true); else ganchos.enviar(p.id, { f: 'eco' });
+    if (antes !== true) { p.clave = p.dvPide = ''; difundir(); } else if (m.k !== p.k) enviarA(p, true); else ganchos.enviar(p.id, { f: 'eco' });
     return;
   }
   if (!p) return ganchos.enviar(m.id, { f: J.sustituidos?.has(m.id) ? 'otro' : 'fuera' });
@@ -229,7 +229,7 @@ function vista(p) {
   if (f === 'sala' && !J.reanuda && hayVoto()) { const n = votosTema(); v.temas = temasVoto().map(([id, nombre, color], i) => ({ id, nombre, color, n: n[i], mio: p.voto === id })); }
   if (f === 'tema') Object.assign(v, { nombre: d.nombre, color: d.color, votos: d.votos });
   if (f === 'intro') Object.assign(v, { titulo: d.titulo, texto: d.texto, frases: d.frases, tiempos: d.tiempos, remates: d.remates, resumen: d.resumen, risa: d.risa, guasa: d.guasa, telon: d.telon });
-  if (f === 'pregunta') Object.assign(v, { n: d.n, texto: d.texto, ops: d.ops, mayoria: !!d.mayoria, yo: !!d.yo, r: p.r ? p.r.v : null, hielo: p.hielo && !p.r ? Math.max(0, (p.hielo - J.ini) / VEL) : 0, doble: !!p.doble, clip: d.clip });
+  if (f === 'pregunta') Object.assign(v, { n: d.n, texto: d.texto, ops: d.ops, mayoria: !!d.mayoria, yo: !!d.yo, r: p.r ? p.r.v : null, hielo: p.hielo && !p.r ? Math.max(0, (p.hielo - J.ini) / VEL) : 0, doble: !!p.doble, clip: d.clip, ...(d.audio && cfg.enviar && { mus: 1 }) });
   if (f === 'solucion') Object.assign(v, { n: d.n, pos: p.pos || 0, mayoria: !!d.mayoria, presen: !!d.yo, bien: p.r ? buena(d, p.r.v) : null, buena: textoBuena(d), gana: p.gana || 0, texto: d.texto, ops: d.ops, oks: d.mayoria ? d.buenas : [d.ok], r: p.r ? p.r.v : null, tension: d.tension / VEL });
   if (f === 'pulsa') Object.assign(v, { n: d.n, it: d.it, texto: d.texto, puede: puedePulsar(p), lee: { de: d.lee.de, ini: d.lee.ini, dur: d.lee.dur } });
   if (f === 'frase') Object.assign(v, { n: d.n, texto: d.texto, juez: p.juez, mano: p.mano, cambios: p.cambios, r: p.fin, sinjuez: !d.grupos[0].juez });
@@ -357,6 +357,7 @@ async function preguntasMusica(n) {
   let ya = []; try { ya = JSON.parse(localStorage.getItem('pya_sonadas')) || []; } catch {}
   const nuevas = barajar(J.canciones.filter(c => !ya.includes(c.id))), cola = [...nuevas, ...barajar(J.canciones.filter(c => ya.includes(c.id)))], toca = []; let mal = 0;
   cola.splice(0, nuevas.length, ...nuevas.filter(c => !c.ficha || c.oida), ...nuevas.filter(c => c.ficha && !c.oida));      // antes, las que ya están cargadas
+  cola.splice(0, cola.length, ...ganchos.ordenaMusica(cola));
   for (const c of cola) { if (toca.length === n || mal > 3) break; if (await Canciones.lista(c)) toca.push(c); else { mal++; J.canciones = J.canciones.filter(x => x !== c); } }      // las que no suenen se cambian por otra
   try { localStorage.setItem('pya_sonadas', JSON.stringify(nuevas.length <= n ? toca.filter(c => !nuevas.includes(c)).map(c => c.id) : [...ya, ...toca.map(c => c.id)])); } catch {}
   return toca.map(c => {

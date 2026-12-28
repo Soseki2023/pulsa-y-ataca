@@ -2,7 +2,7 @@
 <html lang="es"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>Vuzz: pantalla de la tele</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='14' fill='%23E4312B' stroke='%2317130F' stroke-width='3'/></svg>">
-<link rel="stylesheet" href="estilo.css?v=85">
+<link rel="stylesheet" href="estilo.css?v=86">
 <style>
 :root{--u:min(1vw,1.7778vh)}
 body{font-size:calc(var(--u)*1.7);overflow:hidden}
@@ -104,25 +104,25 @@ body.movil .temas{grid-template-columns:1fr 1fr}body.movil .temas button{padding
 .charla .pres{height:calc(var(--u)*13);flex:none}
 .charla .globito{width:auto;flex:1;min-height:calc(var(--u)*9.5);font-size:calc(var(--u)*2.2);padding:calc(var(--u)*1.2) calc(var(--u)*2)}
 body.movil .charla .pres{height:112px}body.movil .charla .globito{font-size:17px;min-height:92px;padding:12px 16px}
-</style><link rel="stylesheet" href="tema.css?v=85"></head><body>
+</style><link rel="stylesheet" href="tema.css?v=86"></head><body>
 <div id="t"><div id="sup"><div id="sup1"></div><div id="mandosTele" hidden></div><div id="sup2"></div></div><div id="barra"><i></i></div><main id="m"></main></div>
 <div id="pausa" hidden><h1>Pausa</h1><div id="mandosPausa"></div></div>
 <audio id="son"></audio><input type="file" id="mp3" accept="audio/*" multiple hidden><input type="file" id="carpeta" webkitdirectory multiple hidden><input type="file" id="cvid" webkitdirectory multiple hidden><input type="file" id="fvid" multiple hidden>
 <dialog id="musica" class="gestor" aria-labelledby="mt"><div class="cab"><h2 id="mt">Canciones</h2><button id="mfin" class="claro">Cerrar</button></div><p id="mres" role="status"></p><ul id="mlista" class="lista-m"></ul>
 <h3>Añadir</h3><div class="mbot"><button id="mcar">Usar una carpeta</button><button id="mcar2" hidden>Probar de otra forma</button><button id="mdri" class="claro">Traer de Drive</button><button id="mmas" class="claro">Archivos sueltos</button></div>
-<div class="mbot pie-m"><button id="mguarda" class="claro" hidden>Guardar en el móvil</button><button id="mnada" class="claro">Quitar todas</button></div></dialog>
+<div id="menvia"></div><div class="mbot pie-m"><button id="mguarda" class="claro" hidden>Guardar en el móvil</button><button id="mnada" class="claro">Quitar todas</button></div></dialog>
 <dialog id="videos" class="gestor" aria-labelledby="vt"><div class="cab"><h2 id="vt">Vídeos</h2><button id="vfin" class="claro">Cerrar</button></div><p id="vres" role="status"></p><ul id="vlista" class="lista-m"></ul>
 <div id="vmas"><h3>Añadir</h3><div class="mbot"><button id="vid">Usar una carpeta</button><button id="vid2" hidden>Probar de otra forma</button><button id="vdri" class="claro">Traer de Drive</button><button id="vids" class="claro">Archivos sueltos</button></div></div>
 <div id="venvia"></div>
 <div id="vcaja" hidden><p id="vprob" role="status"></p><div></div></div><div class="mbot pie-m"><button id="vpru">Probar los vídeos</button><button id="gvid" class="claro" hidden>Guardar en el móvil</button><button id="vidno" class="claro">Quitar todos</button></div></dialog>
 <dialog id="drive" aria-labelledby="dt"><h2 id="dt">Traer de Drive</h2>
-<p>Con <b>Buscar</b>, los vídeos ya se pueden usar y enviar sin bajarlos: cada móvil baja de Drive solo el trozo que toca. Con <b>Descargar</b> se guardan aquí, con las canciones, para jugar sin depender de Drive.</p>
+<p>Con <b>Buscar</b>, los vídeos y las canciones ya se pueden usar y enviar sin bajarlos: cada móvil baja de Drive solo el trozo que toca. Con <b>Descargar</b> se guardan aquí, para jugar sin depender de Drive.</p>
 <label>Enlace de la carpeta<input id="denl" inputmode="url" autocomplete="off" placeholder="https://drive.google.com/drive/folders/…"></label>
 <label>Clave de Google<input id="dcla" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="AIza…"></label>
-<details><summary>Cómo preparar la carpeta y la clave</summary><ol><li>En Drive, comparte la carpeta: <b>Cualquier persona con el enlace</b>, Lector. Copia el enlace.</li><li>Entra en <a href="https://console.cloud.google.com/apis/library/drive.googleapis.com" target="_blank" rel="noopener">Google Drive API</a>, crea un proyecto si te lo pide y pulsa <b>Habilitar</b>.</li><li>En <a href="https://console.cloud.google.com/apis/credentials" target="_blank" rel="noopener">Credenciales</a>, pulsa <b>Crear credenciales</b> y <b>Clave de API</b>.</li><li>En restricciones de aplicación elige <b>Sitios web</b> y añade <b class="dori"></b>. En restricciones de API marca solo <b>Google Drive API</b>.</li><li>Copia la clave y pégala aquí. Se guarda en este aparato. Si envías los vídeos a los móviles, los jugadores de esa partida también la reciben: por eso conviene ponerle las restricciones del paso anterior.</li></ol></details>
+<details><summary>Cómo preparar la carpeta y la clave</summary><ol><li>En Drive, comparte la carpeta: <b>Cualquier persona con el enlace</b>, Lector. Copia el enlace.</li><li>Entra en <a href="https://console.cloud.google.com/apis/library/drive.googleapis.com" target="_blank" rel="noopener">Google Drive API</a>, crea un proyecto si te lo pide y pulsa <b>Habilitar</b>.</li><li>En <a href="https://console.cloud.google.com/apis/credentials" target="_blank" rel="noopener">Credenciales</a>, pulsa <b>Crear credenciales</b> y <b>Clave de API</b>.</li><li>En restricciones de aplicación elige <b>Sitios web</b> y añade <b class="dori"></b>. En restricciones de API marca solo <b>Google Drive API</b>.</li><li>Copia la clave y pégala aquí. Se guarda en este aparato. Si envías los vídeos o las canciones, los jugadores de esa partida también la reciben: por eso conviene ponerle las restricciones del paso anterior.</li></ol></details>
 <progress id="dbar" max="1" value="0" hidden></progress><p id="dres" role="status"></p>
 <div class="mbot"><button id="dva">Buscar</button><button id="dfin" class="claro">Cerrar</button></div></dialog>
-<script src="lib/mqtt.min.js"></script><script src="lib/qrcode.js"></script><script src="lib/peerjs.min.js"></script><script src="red.js?v=85"></script><script src="comun.js?v=85"></script><script src="presentador.js?v=85"></script><script src="espectaculo.js?v=85"></script><script src="reglas.js?v=85"></script><script src="voces.js?v=85"></script><script src="carpetas.js?v=85"></script><script src="drive.js?v=85"></script><script src="canciones.js?v=85"></script><script src="envio.js?v=85"></script><script src="garabatos.js?v=85"></script><script src="modos.js?v=85"></script><script src="decorados.js?v=85"></script><script src="videospi.js?v=85"></script><script src="clips.js?v=85"></script><script src="ruidos.js?v=85"></script><script src="simon.js?v=85"></script><script src="sonidosclip.js?v=85"></script><script src="kamasutra.js?v=85"></script><script src="tacos.js?v=85"></script><script src="juego.js?v=85"></script><script src="bots.js?v=85"></script>
+<script src="lib/mqtt.min.js"></script><script src="lib/qrcode.js"></script><script src="lib/peerjs.min.js"></script><script src="red.js?v=86"></script><script src="comun.js?v=86"></script><script src="presentador.js?v=86"></script><script src="espectaculo.js?v=86"></script><script src="reglas.js?v=86"></script><script src="voces.js?v=86"></script><script src="carpetas.js?v=86"></script><script src="drive.js?v=86"></script><script src="canciones.js?v=86"></script><script src="envio.js?v=86"></script><script src="garabatos.js?v=86"></script><script src="modos.js?v=86"></script><script src="decorados.js?v=86"></script><script src="videospi.js?v=86"></script><script src="clips.js?v=86"></script><script src="ruidos.js?v=86"></script><script src="simon.js?v=86"></script><script src="sonidosclip.js?v=86"></script><script src="kamasutra.js?v=86"></script><script src="tacos.js?v=86"></script><script src="juego.js?v=86"></script><script src="bots.js?v=86"></script>
 <script>
 const $ = i => document.getElementById(i), m = $('m'), son = $('son');
 const KIOSKO = new URLSearchParams(location.search).has('kiosko'); document.documentElement.classList.toggle('kiosko', KIOSKO);     // Raspberry Pi: ver pi.sh
@@ -142,18 +142,20 @@ let bajando = 0;
 function cortarMusica() {
   if (!son.getAttribute('src')) return 0;
   if (son.paused) { son.removeAttribute('src'); return 0; }
-  if (bajando) return 250;
+  if (bajando) return 250; callaMovil();
   const v = son.volume; let i = 0;
   bajando = setInterval(() => { son.volume = Math.max(0, v * (1 - ++i / 8)); if (i >= 8) finMusica(); }, 30);
   return 250;
 }
-function finMusica() { clearInterval(bajando); bajando = 0; son.pause(); son.removeAttribute('src'); son.volume = 1; }
+const callaMovil = () => { if (cfg.enviar && son.getAttribute('src')) alMovil({ f: 'son', v: 'para' }); };
+function finMusica() { callaMovil(); clearInterval(bajando); bajando = 0; son.pause(); son.removeAttribute('src'); son.volume = 1; }
 ganchos.voz = (t, desde = 0) => { alMovil({ f: 'voz', v: t, d: desde }); return decir(cfg.voz ? t : '', cortarMusica, desde); };
 ganchos.hablando = () => hablando; ganchos.sonando = () => sonando;
 ganchos.prepara = l => { if (cfg.voz) prepararVoz(l); alMovil({ f: 'prep', l }); };
 let urlSon = '';
 ganchos.musica = (q, c) => {
-  if (q === 'suena') { ganchos.voz(''); if (bajando) finMusica(); if (urlSon) URL.revokeObjectURL(urlSon); son.src = urlSon = URL.createObjectURL(c.audio); son.onloadedmetadata = () => { if (son.duration > 60) son.currentTime = 20 + Math.random() * 20; }; son.play().catch(() => {}); }
+  if (q === 'suena') { ganchos.voz(''); if (bajando) finMusica(); if (urlSon) URL.revokeObjectURL(urlSon); son.src = urlSon = URL.createObjectURL(cfg.enviar && c.corte || c.audio); if (cfg.enviar) alMovil({ f: 'son', v: Canciones.codigo(c) }); son.onloadedmetadata = () => { if (son.duration > 60) son.currentTime = 20 + Math.random() * 20; }; son.play().catch(() => {}); }
+  if (q !== 'suena' && cfg.enviar) alMovil({ f: 'son', v: q });
   if (q === 'pausa') { ac?.suspend(); window.speechSynthesis?.pause(); }
   if (q === 'sigue') { ac?.resume(); window.speechSynthesis?.resume(); }
   if (q === 'para') finMusica();
@@ -363,7 +365,7 @@ function ponMandos() {
   const va = J.enJuego && J.fase !== 'fin', b = (a, t) => `<button data-a="${a}">${seguroDe === a ? '¿Seguro?' : t}</button>`;
   const h = !va ? '' : b('pau', J.pausa ? '▶ Seguir' : '⏸ Pausa') + (J.fase === 'intro' ? b('sig', '⏭ Saltar') : J.saltable ? b('sig', '⏭ Otra prueba') : '') + b('fin', '⏹ Terminar');
   // Solo se tocan si cambian: así un toque no se pierde al repintar
-  for (const [id, x] of [['mandosTele', h + (KIOSKO || !document.fullscreenEnabled ? '' : `<button data-a="todo" aria-label="${document.fullscreenElement ? 'Salir de pantalla completa' : 'Pantalla completa'}" title="Pantalla completa">⛶</button>`)], ['mandosPausa', h + (va && (VideosPi.cuantos || cfg.enviar) ? b('env', `Vídeos a los móviles: ${cfg.enviar ? 'sí' : 'no'}`) : '')]]) { const e = $(id); if (e.dataset.h !== x) { e.dataset.h = x; e.innerHTML = x; } }
+  for (const [id, x] of [['mandosTele', h + (KIOSKO || !document.fullscreenEnabled ? '' : `<button data-a="todo" aria-label="${document.fullscreenElement ? 'Salir de pantalla completa' : 'Pantalla completa'}" title="Pantalla completa">⛶</button>`)], ['mandosPausa', h + (va && (VideosPi.cuantos || J.canciones.length || cfg.enviar) ? b('env', `Vídeos y canciones a los móviles: ${cfg.enviar ? 'sí' : 'no'}`) : '')]]) { const e = $(id); if (e.dataset.h !== x) { e.dataset.h = x; e.innerHTML = x; } }
   $('mandosTele').hidden = J.fase !== 'config' && (!mandosVistos || !va && KIOSKO);
 }
 function efectosTele(d) {
@@ -456,16 +458,24 @@ if (MOVIL) {
 }
 /* --- vídeos para los demás móviles (ver envio.js) --- */
 let colaV = [], ahoraV = [];      // los siguientes, por orden, y los de la tanda en curso
-const enviando = () => cfg.enviar && (!MOVIL || cfg.jugadores > 1) && VideosPi.cuantos > 0;
-const remotos = () => jugadores().filter(p => p.on && p.id !== local?.id && !esBot(p.id)), conDrive = () => { const d = Drive.lee(); return d.clave && d.vids ? d : null; };
+const enviando = () => cfg.enviar && (!MOVIL || cfg.jugadores > 1) && (VideosPi.cuantos > 0 || J.canciones.length > 0);
+let colaC = [];      // las canciones que sonarán, elegidas antes para que dé tiempo a cargarlas y mandarlas
+const conAltavoz = () => remotos().filter(p => p.audio), haySon = () => cfg.rondas.musica && J.canciones.length > 3;
+const remotos = () => jugadores().filter(p => p.on && p.id !== local?.id && !esBot(p.id)), conDrive = () => { const d = Drive.lee(); return d.clave && (d.vids || d.cans) ? d : null; };
 const listosDe = id => remotos().filter(p => p.dv?.includes(id)).length;
-const textoEnvio = () => { const l = remotos(), n = l.length, q = colaV[0], van = q ? listosDe(q) : 0, mal = l.find(p => p.dvMal)?.dvMal; return !n ? 'Vídeos: se mandarán cuando entren los demás' : `Vídeos: ${van} de ${n} móviles listos${van >= n ? '' : mal ? `. ${mal}` : conDrive() || Envio.conectados >= n ? '. Mandando…' : '. Para los que van con datos hace falta Drive: Cambiar ajustes, Vídeos, Traer de Drive'}`; };
+const textoEnvio = () => {
+  const l = remotos(), mal = l.find(p => p.dvMal)?.dvMal, van = (que, de, id) => { const v = de.filter(p => p.dv?.includes(id)).length; return [`${que}: ${v} de ${de.length} móviles listos`, v >= de.length]; }, x = [];
+  if (!l.length) return 'Vídeos y canciones: se mandarán cuando entren los demás'; if (colaV[0]) x.push(van('Vídeos', l, colaV[0]));
+  const a = conAltavoz(), extra = haySon() && !a.length ? '. Las canciones suenan en los móviles con el altavoz encendido' : ''; if (haySon() && a.length && colaC[0]) x.push(van('Canciones', a, Canciones.codigo(colaC[0])));
+  return x.map(y => y[0]).join('. ') + extra + (x.every(y => y[1]) ? '' : mal ? `. ${mal}` : conDrive() || Envio.conectados >= l.length ? '. Mandando…' : '. Para los que van con datos hace falta Drive: Cambiar ajustes, Vídeos, Traer de Drive');
+};
 // A cada móvil, qué trozos bajar de Drive (los de la tanda y los siguientes) y con qué clave.
 function mandaDrive() {
-  const d = conDrive(); if (!d) return; const l = [...ahoraV, ...colaV].filter(id => d.vids[id]).map(id => { const f = d.vids[id]; return [id, f.id, f.llave || '', f.tam, f.nombre.slice(-24)]; }), firma = l.map(x => x[0]).join();
-  if (l.length) for (const p of remotos()) if (p.dvPide !== firma) { p.dvPide = firma; ganchos.enviar(p.id, { f: 'dv', k: d.clave, l }); }
+  const d = conDrive(); if (!d) return; const uno = (id, f) => [id, f.id, f.llave || '', f.tam, f.nombre.slice(-24)], v = [...ahoraV, ...colaV].filter(id => d.vids?.[id]).map(id => uno(id, d.vids[id])), c = haySon() ? colaC.filter(x => x.drive).map(x => uno(Canciones.codigo(x), x.drive)) : [];
+  for (const p of remotos()) { const l = p.audio ? [...v.slice(0, 3), ...c, ...v.slice(3)] : v, firma = l.map(x => x[0]).join(); if (l.length && p.dvPide !== firma) { p.dvPide = firma; ganchos.enviar(p.id, { f: 'dv', k: d.clave, l }); } }
 }
-const pideVideos = () => { while (colaV.length < 8) { const x = repuesto.shift(); if (!x) break; if (!colaV.includes(x)) colaV.push(x); } Envio.pide([...ahoraV, ...colaV]); };
+const pideVideos = () => { while (colaV.length < 8) { const x = repuesto.shift(); if (!x) break; if (!colaV.includes(x)) colaV.push(x); } pideTodo(); };
+const pideTodo = () => { const v = [...ahoraV, ...colaV], c = haySon() ? colaC.map(Canciones.codigo) : []; Envio.pide([...v.slice(0, 3), ...c, ...v.slice(3)]); };
 let repuesto = [];
 // Se eligen antes de que toquen, para que dé tiempo a mandarlos; entre los elegidos, primero los que ya han llegado a más móviles.
 ganchos.ordenaVideos = (l, n) => {
@@ -475,11 +485,26 @@ ganchos.ordenaVideos = (l, n) => {
 };
 // Las preguntas cuyo vídeo aún no se ha leído, para el final de la tanda.
 ganchos.ordenaTanda = l => MOVIL ? [...l.filter(q => !q.clip || !VideosPi.cual(q.p) || VideosPi.cual(q.p, true)), ...l.filter(q => q.clip && VideosPi.cual(q.p) && !VideosPi.cual(q.p, true))] : l;
+// Seis canciones por delante. Al elegir, primero las que ya están cargadas y han llegado a más móviles.
+const sonadas = () => { try { return JSON.parse(localStorage.getItem('pya_sonadas')) || []; } catch { return []; } };
+const hayDeDrive = () => J.canciones.some(c => c.deDrive);
+function filaMusica() {
+  if (!haySon() || !(MOVIL || enviando() || hayDeDrive())) { colaC = []; return; }
+  const ya = sonadas(), antes = colaC.length; colaC = colaC.filter(c => J.canciones.includes(c) && !c.mala && (!ya.includes(c.id) || c === J.d?.audio)); if (colaC.length >= 6) return;
+  const drive = enviando() && conDrive()?.cans, l = J.canciones.filter(c => !c.mala && !colaC.includes(c)), n = barajar(l.filter(c => !ya.includes(c.id))), v = barajar(l.filter(c => ya.includes(c.id)));
+  if (drive) n.sort((a, b) => !!b.drive - !!a.drive); colaC.push(...[...n, ...v].slice(0, 6 - colaC.length)); if (colaC.length !== antes) pideTodo();
+}
+ganchos.ordenaMusica = l => { const k = colaC.filter(c => l.includes(c)).map((c, i) => [c, +(!c.ficha || !!c.oida), conAltavoz().filter(p => p.dv?.includes(Canciones.codigo(c))).length, i]).sort((a, b) => b[1] - a[1] || b[2] - a[2] || a[3] - b[3]).map(x => x[0]); return [...k, ...l.filter(c => !k.includes(c))]; };
+const archivoDe = async id => {
+  if (!id.startsWith('s:')) return VideosPi.asegura([id]).then(() => VideosPi.fallos[id] ? null : VideosPi.archivo(id));
+  const c = colaC.find(x => Canciones.codigo(x) === id); return c && await Canciones.lista(c) ? c.corte ||= c.deDrive ? c.audio : await Envio.cortaSon(c.audio) : null;
+};
 function revisaEnvio() {
-  const toca = (MOVIL || enviando()) && VideosPi.cuantos > 0 && cfg.nivel !== 'peques' && (J.tema === 'canalla' || !['pregunta', 'solucion'].includes(J.fase)), manda = toca && enviando() && !!codigo && !['config', 'fin'].includes(J.fase);
+  filaMusica();
+  const toca = (MOVIL || enviando()) && VideosPi.cuantos > 0 && cfg.nivel !== 'peques' && (J.tema === 'canalla' || !['pregunta', 'solucion'].includes(J.fase)), manda = enviando() && !!codigo && !['config', 'fin'].includes(J.fase);
   if (!manda && Envio.abierta) Envio.cierra();
   if (!toca) { colaV = []; ahoraV = []; repuesto = []; }
-  if (manda && !Envio.abierta) { Envio.abre(codigo, id => VideosPi.asegura([id]).then(() => VideosPi.fallos[id] ? null : VideosPi.archivo(id)), () => { if ($('envia')) $('envia').textContent = textoEnvio(); }); pideVideos(); }
+  if (manda && !Envio.abierta) { Envio.abre(codigo, archivoDe, () => { if ($('envia')) $('envia').textContent = textoEnvio(); }); pideVideos(); }
   const mal = VideosPi.fallos; if (colaV.some(id => mal[id] || !VideosPi.tiene(id))) { colaV = colaV.filter(id => !mal[id] && VideosPi.tiene(id)); pideVideos(); }
   if (toca && !colaV.length && !ahoraV.length) {      // antes de empezar: los primeros que saldrán si toca el canalla
     let ya = []; try { ya = JSON.parse(localStorage.getItem('vuzz_vistos')) || []; } catch {}
@@ -492,14 +517,13 @@ function revisaEnvio() {
 // Lee por adelantado, de uno en uno: tres vídeos, unas canciones y el resto de los vídeos que vienen.
 let adelantando = false;
 async function adelanta() {
-  if (adelantando || !MOVIL || !J.contados) return; adelantando = true;
+  if (adelantando || !(MOVIL || enviando() || hayDeDrive()) || !J.contados) return; adelantando = true;
   try {
     for (;;) {
-      const v = [...ahoraV, ...colaV], falta = v.find(id => !VideosPi.listo(id) && !VideosPi.fallos[id]), van = v.length - v.filter(id => !VideosPi.listo(id)).length;
-      let ya = []; try { ya = JSON.parse(localStorage.getItem('pya_sonadas')) || []; } catch {}
-      const c = cfg.rondas.musica && J.canciones.filter(x => !x.ficha || x.oida && !ya.includes(x.id)).length < 4 && barajar(J.canciones.filter(x => x.ficha && !x.oida && !x.mala && !ya.includes(x.id)))[0];
+      const v = MOVIL ? [...ahoraV, ...colaV] : [], falta = v.find(id => !VideosPi.listo(id) && !VideosPi.fallos[id]), van = v.length - v.filter(id => !VideosPi.listo(id)).length;
+      const c = colaC.find(x => !x.mala && (x.ficha && !x.oida || cfg.enviar && !x.corte));
       if (falta && (van < 3 || !c)) { await VideosPi.asegura([falta]); if (J.enJuego) parent.tomaVideos?.(); }
-      else if (c) { try { await Canciones.carga(c); if (!await Canciones.lista(c)) c.mala = true; } catch { c.mala = true; } }
+      else if (c) { try { await Canciones.carga(c); if (!await Canciones.lista(c)) c.mala = true; else if (cfg.enviar) c.corte ||= c.deDrive ? c.audio : await Envio.cortaSon(c.audio) || c.audio; } catch { c.mala = true; } }
       else break;
     }
   } finally { adelantando = false; }
@@ -526,8 +550,9 @@ async function pruebaVideos(b) {
 async function leerMusica() { try { J.canciones = await Canciones.juntas(); } catch { J.canciones = []; } }
 let ocupado = false;
 function listaMusica(aviso) {
+  ponEnvio();
   const n = J.canciones.length;
-  $('mres').textContent = aviso || (n ? `${n} ${n === 1 ? 'canción guardada' : 'canciones guardadas'}. El nombre es la respuesta que verán los jugadores.` : 'No hay ninguna. Añade al menos 4.' + ' Si usas una carpeta, se leen de ella sin copiarlas.' + ' No se suben a ningún sitio.');
+  $('mres').textContent = aviso || (n ? `${n} ${n === 1 ? 'canción lista' : 'canciones listas'}. El nombre es la respuesta que verán los jugadores.` : 'No hay ninguna. Añade al menos 4.' + ' Si usas una carpeta, se leen de ella sin copiarlas.' + ' No se suben a ningún sitio.');
   $('mlista').innerHTML = J.canciones.map(c => `<li><span>${esc(c.nombre)}</span><button data-q="${esc(String(c.id))}" class="claro" aria-label="Quitar ${esc(c.nombre)}">Quitar</button></li>`).join('');
   $('mnada').hidden = !n; $('mguarda').textContent = 'Guardar en el ' + aparato; $('mguarda').hidden = !MOVIL && Carpetas.vale || !Carpetas.tengo('musica'); $('mcar').hidden = !CARPETAS && !Carpetas.vale; $('mcar').textContent = Carpetas.nombre('musica') ? 'Añadir otra carpeta' : 'Usar una carpeta';
 }
@@ -541,7 +566,13 @@ function listaVideos(aviso) {
   $('vlista').innerHTML = hay.map(id => fila(id, true)).join('') + no.map(id => fila(id, false)).join('');
   $('vmas').hidden = KIOSKO; $('vid').hidden = !CARPETAS && !Carpetas.vale; $('vid').textContent = Carpetas.nombre('videos') ? 'Añadir otra carpeta' : 'Usar una carpeta'; $('vid2').hidden = !J.otraVid;
   $('vpru').hidden = !n; $('gvid').textContent = 'Guardar en el ' + aparato; $('gvid').hidden = KIOSKO || !MOVIL && Carpetas.vale || !Carpetas.tengo('videos'); $('vidno').hidden = KIOSKO || !n && !Carpetas.falta('videos');
-  $('venvia').innerHTML = (MOVIL ? cfg.jugadores > 1 : true) && (n || cfg.enviar) ? `<h3>Enviar los vídeos a los ${MOVIL ? 'demás ' : ''}móviles</h3>${seg('enviar', [[true, 'Sí'], [false, 'No']], !!cfg.enviar)}<p class="nota">${cfg.enviar ? `Solo se mandan los segundos que se van a ver. ${conDrive() ? 'Con datos, cada móvil los baja de tu Drive: 1 o 2 MB por vídeo.' : '<b>Si van con datos hace falta Drive:</b> pulsa «Traer de Drive» y «Buscar».'} ${MOVIL ? '' : 'Mejor con todos en la misma wifi que ' + (KIOSKO ? 'la Raspberry' : 'este ordenador') + '. En la tele se siguen viendo, y el sonido sale de ella.'}${cfg.jugadores > 10 ? ' Con tantos jugadores puede ir lento: a quien no le llegue a tiempo le sale la animación.' : ''}` : MOVIL ? 'Los vídeos se ven solo en este móvil. A los demás les sale una animación.' : 'Los vídeos se ven solo en la tele. En los móviles sale una animación.'}</p>` : '';
+  ponEnvio();
+}
+// El mismo interruptor sale en Vídeos y en Canciones.
+function ponEnvio() {
+  const h = !(MOVIL ? cfg.jugadores > 1 : true) || !(VideosPi.cuantos || J.canciones.length || cfg.enviar) ? '' : `<h3>Enviar los vídeos y las canciones a los ${MOVIL ? 'demás ' : ''}móviles</h3>${seg('enviar', [[true, 'Sí'], [false, 'No']], !!cfg.enviar)}<p class="nota">${!cfg.enviar ? `Se ven y se oyen solo en ${MOVIL ? 'este móvil' : 'la tele'}.`
+    : `Solo se manda el trozo que toca. Las canciones, a los que tengan el altavoz encendido. ${conDrive() ? 'Con datos, cada móvil lo baja de tu Drive: 1 o 2 MB por vídeo o canción.' : '<b>Si van con datos hace falta Drive:</b> pulsa «Traer de Drive» y «Buscar».'}${cfg.jugadores > 10 ? ' Con tantos jugadores puede ir lento.' : ''}`}</p>`;
+  for (const id of ['venvia', 'menvia']) $(id).innerHTML = h;
 }
 function verVideos() { listaVideos(); muestra('videos'); }
 const quitaVideos = async () => { if (!confirm('¿Dejar de usar todos los vídeos? Tus archivos no se borran.')) return; J.cuentaVid = ''; J.otraVid = false; await Carpetas.olvida('videos'); Drive.apunta({ vids: null }); VideosPi.conDrive(null); await VideosPi.vaciar(); enAjustes(); };
@@ -549,7 +580,7 @@ $('vfin').onclick = () => $('videos').close(); $('videos').addEventListener('clo
 $('vid').onclick = () => Carpetas.vale ? eligeVideos() : $('cvid').click(); $('vid2').onclick = () => $('cvid').click(); $('vids').onclick = () => $('fvid').click();
 $('vpru').onclick = ev => pruebaVideos(ev.target); $('gvid').onclick = () => guardaVideos(); $('vidno').onclick = quitaVideos; $('vdri').onclick = () => verDrive();
 $('vlista').onclick = async ev => { const id = ev.target.closest('[data-v]')?.dataset.v; if (!id) return; J.cuentaVid = ''; await VideosPi.quitar(id); enAjustes(); };
-$('venvia').onclick = ev => { const b = ev.target.closest('[data-k]'); if (!b) return; cfg.enviar = b.dataset.v === 'true'; guardarCfg(); enAjustes(); };
+$('venvia').onclick = $('menvia').onclick = ev => { const b = ev.target.closest('[data-k]'); if (!b) return; cfg.enviar = b.dataset.v === 'true'; guardarCfg(); enAjustes(); ponEnvio(); };
 async function meterMusica(archivos) {
   if (ocupado || !archivos.length) return; ocupado = true;
   let aviso;
@@ -582,6 +613,7 @@ async function tomaCarpetas() {
   let antes = Promise.resolve();      // las canciones, después de los vídeos: son más y se pueden abrir al tocarles
   if (Carpetas.tengo('videos')) { VideosPi.perezoso = MOVIL; VideosPi.deCarpeta(Carpetas.suma('videos')); if (!MOVIL) antes = fin('v', VideosPi.prepara()); }
   if (MOVIL) { VideosPi.perezoso = true; VideosPi.conDrive(conDrive()?.vids, conDrive()?.clave); }
+  if (conDrive()?.cans) { Canciones.conDrive(conDrive().cans, conDrive().clave); await leerMusica(); }
   if (Carpetas.tengo('musica')) { Canciones.deCarpeta(Carpetas.suma('musica')); await leerMusica(); if (!MOVIL) antes.then(() => fin('c', Canciones.prepara())); }
 }
 const mirandola = () => { if ($('medios')) $('medios').textContent = 'Mirando la carpeta…'; };
@@ -618,13 +650,13 @@ $('dva').onclick = async () => {
   if (porBajar) return bajaDrive(clave);
   try {
     dice('Mirando la carpeta…'); $('dva').textContent = 'Parar';
-    const l = await Drive.lista(enlace, clave, n => dice(`Mirando la carpeta… ${n} archivos`)); const vids = {}; for (const f of l) { const id = VideosPi.idDe(f.nombre); if (id && f.tam) vids[id] ||= { id: f.id, llave: f.llave, tam: f.tam, nombre: f.nombre }; } Drive.apunta({ enlace, clave, vids: Object.keys(vids).length ? vids : null }); if (MOVIL) VideosPi.conDrive(vids, clave);
+    const l = await Drive.lista(enlace, clave, n => dice(`Mirando la carpeta… ${n} archivos`)); const vids = {}; for (const f of l) { const id = VideosPi.idDe(f.nombre); if (id && f.tam) vids[id] ||= { id: f.id, llave: f.llave, tam: f.tam, nombre: f.nombre }; } const cans = l.filter(f => f.tam && Canciones.SIRVE.test(f.nombre)).map(f => ({ id: f.id, llave: f.llave, tam: f.tam, nombre: f.nombre })); Drive.apunta({ enlace, clave, vids: Object.keys(vids).length ? vids : null, cans: cans.length ? cans : null }); if (MOVIL) VideosPi.conDrive(vids, clave); Canciones.conDrive(cans, clave); await leerMusica();
     const tengo = VideosPi.copiados(), ya = new Set(Drive.lee().ya || []), ids = new Set(), v = l.filter(f => { const id = VideosPi.idDe(f.nombre); return id && !ids.has(id) && ids.add(id); }), c = l.filter(f => Canciones.SIRVE.test(f.nombre));
     const fv = v.filter(f => !tengo[VideosPi.idDe(f.nombre)]), fc = c.filter(f => !ya.has(f.id)), raros = l.filter(f => VideosPi.ARCHIVO.test(f.nombre) && !VideosPi.idDe(f.nombre)).length;
     porBajar = [...fc, ...fv]; const peso = porBajar.reduce((a, f) => a + f.tam, 0), sitio = await navigator.storage?.estimate?.().then(e => e.quota - e.usage).catch(() => 0);
     if (!l.length) { porBajar = null; dice('La carpeta está vacía o no está compartida. Compártela como «Cualquier persona con el enlace».'); }
     else if (!porBajar.length) { porBajar = null; dice(v.length || c.length ? `Ya lo tienes todo: ${Medios.texto({ v: v.length, c: c.length })}.` : 'En esa carpeta no hay vídeos del juego ni canciones.'); }
-    else dice(`Hay ${Medios.texto({ v: v.length, c: c.length })}.${v.length && MOVIL ? ' Los vídeos ya se pueden usar y enviar sin descargarlos.' : v.length ? ' Los vídeos ya se pueden enviar a los móviles.' : ''} Para guardarlo todo aquí faltan ${porBajar.length} archivos, unos ${megas(peso)}.${raros ? ` ${raros} vídeos no llevan código conocido.` : ''}${sitio && peso > sitio ? ` Ojo: aquí solo caben ${megas(sitio)}.` : ''} Mejor con wifi.`);
+    else dice(`Hay ${Medios.texto({ v: v.length, c: c.length })}.${' Ya se pueden ' + (MOVIL ? 'usar y ' : '') + 'enviar sin descargarlos.'} Para guardarlo todo aquí faltan ${porBajar.length} archivos, unos ${megas(peso)}.${raros ? ` ${raros} vídeos no llevan código conocido.` : ''}${sitio && peso > sitio ? ` Ojo: aquí solo caben ${megas(sitio)}.` : ''} Mejor con wifi.`);
   } catch (e) { porBajar = null; dice(e.name === 'AbortError' ? 'Parado.' : e.message); }
   $('dva').textContent = porBajar ? 'Descargar' : 'Buscar';
 };
@@ -686,7 +718,7 @@ async function musicaPi() {
 if (KIOSKO) setInterval(musicaPi, 15000);
 for (const k of ['mp3']) $(k).onchange = ev => { const l = [...ev.target.files]; ev.target.value = ''; meterMusica(l); };
 $('mmas').onclick = () => $('mp3').click(); $('mcar').onclick = () => Carpetas.vale ? eligeMusica() : $('carpeta').click(); $('mfin').onclick = () => $('musica').close();
-$('mnada').onclick = async () => { if (!confirm('¿Quitar todas las canciones? Tus archivos originales no se borran.')) return; await Canciones.vaciar(); Drive.apunta({ ya: [] }); Canciones.sueltaCarpeta(); await Carpetas.olvida('musica'); if (KIOSKO) { const l = await fetch('http://127.0.0.1:8123/lista').then(r => r.json()).catch(() => []); localStorage.setItem('pya_musica_pi', JSON.stringify(l.map(x => x.f + '|' + x.t))); } await leerMusica(); listaMusica(); pintar(); };
+$('mnada').onclick = async () => { if (!confirm('¿Quitar todas las canciones? Tus archivos originales no se borran.')) return; await Canciones.vaciar(); Drive.apunta({ ya: [], cans: null }); Canciones.conDrive(null); Canciones.sueltaCarpeta(); await Carpetas.olvida('musica'); if (KIOSKO) { const l = await fetch('http://127.0.0.1:8123/lista').then(r => r.json()).catch(() => []); localStorage.setItem('pya_musica_pi', JSON.stringify(l.map(x => x.f + '|' + x.t))); } await leerMusica(); listaMusica(); pintar(); };
 $('mlista').onclick = async ev => { const q = ev.target.closest('[data-q]'); if (!q) return; if (q.dataset.q.startsWith('c:')) Canciones.noPongas(q.dataset.q); else await Canciones.quitar(+q.dataset.q); await leerMusica(); listaMusica(); pintar(); };
 addEventListener('keydown', ev => {
   if (!J.enJuego) return;

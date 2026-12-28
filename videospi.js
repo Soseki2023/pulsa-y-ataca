@@ -20,7 +20,7 @@ const NOMBRE_VIDEO = { 'j9V78UbdzWI': 'Coffin Dance, los del ataúd', 'PfYnvDL0Q
 const VideosPi = (() => {
   const URL_PI = 'http://127.0.0.1:8123', ARCHIVO = /\.(mkv|mp4|webm|mov|m4v|avi|3gp)$/i, idDe = n => ARCHIVO.test(n) && (VIDEOS_PI.find(([id]) => n.includes(id))?.[0] || Object.keys(OTROS).find(id => OTROS[id].some(o => n.includes(o)))) || '',      // vale con que el código esté en el nombre
      url = {}, malos = new Set();
-  let hay = {}, mios = {}, suyos = {}, porAbrir = {}, bd = null, ini = {}, llegados = [];      // hay: los de la Raspberry; mios: copiados en el navegador; suyos: leídos de una carpeta; porAbrir: los de la carpeta que aún no se han abierto
+  let hay = {}, mios = {}, suyos = {}, porAbrir = {}, bd = null, ini = {}, llegados = [], fichas = {}, motivos = {}, origen = {}, enMemoria = [];      // hay: los de la Raspberry; mios: copiados en el navegador; suyos: leídos de una carpeta; porAbrir: los de la carpeta que aún no se han abierto
   const de = id => suyos[id] || mios[id], suelta = () => { for (const k in url) { URL.revokeObjectURL(url[k]); delete url[k]; } }, tipo = n => /\.(mp4|m4v|mov)$/i.test(n) ? 'video/mp4' : 'video/webm';
   // En un ordenador o un móvil se guardan en su navegador, como las canciones.
   const abrir = () => bd ||= new Promise((ok, no) => {
@@ -46,12 +46,13 @@ const VideosPi = (() => {
     },
     ARCHIVO, idDe,
     // Los de una carpeta, sin copiarlos: se leen de ella al ponerlos.
-    deCarpeta(l) { suyos = {}; porAbrir = {}; suelta(); malos.clear(); for (const f of l) { const id = idDe(f.name); if (id) porAbrir[id] = f; } },
+    deCarpeta(l) { suyos = {}; porAbrir = {}; fichas = {}; motivos = {}; origen = {}; enMemoria = []; suelta(); malos.clear(); for (const f of l) { const id = idDe(f.name); if (id) porAbrir[id] = f; } },
     // Los va abriendo de fondo. «listo» avisa de cada uno.
-    prepara(listo) { const son = porAbrir; return abreVarios(barajar(Object.entries(son)).map(([id, ficha]) => ({ id, ficha })), 3, () => porAbrir === son, async (x, f) => { if (porAbrir !== son) return; delete son[x.id]; suyos[x.id] = f.slice(0, f.size, tipo(f.name)); listo?.(); }); },
+    prepara(listo) { const son = porAbrir; return abreVarios(barajar(Object.entries(son)).map(([id, ficha]) => ({ id, ficha })), 3, () => porAbrir === son, async (x, f) => { if (porAbrir !== son) return; delete son[x.id]; fichas[x.id] = x.ficha; suyos[x.id] = f.slice(0, f.size, tipo(f.name)); listo?.(); }); },
     get repetidos() { return Object.keys(mios).filter(id => suyos[id] || porAbrir[id]).length; },
     async quitaRepetidos() { const l = Object.keys(mios).filter(id => suyos[id] || porAbrir[id]); await orden('readwrite', s => { l.forEach(id => s.delete(id)); }).catch(() => {}); await this.lee(); },
-    todos: () => ({ ...mios, ...suyos }), copiados: () => mios, usa(o) { for (const k in url) if (o[k] !== mios[k]) { URL.revokeObjectURL(url[k]); delete url[k]; } mios = o; suyos = {}; },
+    todos: () => ({ ...mios, ...suyos }), copiados: () => mios, usa(o) { const puesto = document.querySelector('.clip.video')?.dataset.id; if (puesto && mios[puesto]) o = { ...o, [puesto]: mios[puesto] };      // el que se está viendo no se cambia
+      for (const k in url) if (o[k] !== mios[k]) { URL.revokeObjectURL(url[k]); delete url[k]; } mios = o; suyos = {}; },
     async vaciar() { await orden('readwrite', s => s.clear()).catch(() => {}); mios = {}; suyos = {}; porAbrir = {}; suelta(); },
     cual(texto) { const id = VIDEOS_PI.find(([, r]) => r.test(texto))?.[0]; return id && !malos.has(id) && (de(id) || hay[id]) ? id : ''; },
     html(texto) {
@@ -60,9 +61,30 @@ const VideosPi = (() => {
     },
     tiene: id => !!(de(id) || porAbrir[id] || hay[id]), copiado: id => !!mios[id] && !suyos[id] && !porAbrir[id],
     async quitar(id) { await orden('readwrite', s => s.delete(id)).catch(() => {}); if (url[id]) { URL.revokeObjectURL(url[id]); delete url[id]; } await this.lee(); },
-    falla(id) { malos.add(id); },
+    falla(id, por) { malos.add(id); if (por) motivos[id] = por; },
+    get fallos() { return motivos; },
+    // En el móvil, los que van a tocar se leen enteros antes: hay Android que dejan contar los archivos y luego no dejan leerlos poco a poco.
+    async asegura(l) {
+      for (const id of l) {
+        if (enMemoria.includes(id) || !de(id) || de(id).size > 1e8) continue;
+        const antes = de(id), donde = suyos[id] ? suyos : mios; let b = null, e;
+        for (const lee of [() => antes, fichas[id]?.h && (() => fichas[id].h.getFile())]) if (lee && !b) try { b = await conTope(Promise.resolve(lee()).then(f => f.arrayBuffer()), 20000); } catch (x) { e = x; }
+        if (de(id) !== antes) continue;
+        if (!b) { this.falla(id, `no se deja leer (${e?.name || 'error'})`); continue; }
+        origen[id] = [donde, antes]; donde[id] = new Blob([b], { type: antes.type }); if (url[id]) { URL.revokeObjectURL(url[id]); delete url[id]; }
+        enMemoria.push(id); while (enMemoria.length > 12) { const x = enMemoria.shift(), [d, f] = origen[x]; if (d[x]) d[x] = f; delete origen[x]; }
+      }
+    },
+    // Lo pone de verdad en «caja» y dice por qué no se ve, o nada si va bien.
+    async prueba(id, caja) {
+      malos.delete(id); delete motivos[id]; if (porAbrir[id]) try { const f = await conTope(abreArchivo(porAbrir[id]), 20000); if (porAbrir[id]) { fichas[id] = porAbrir[id]; delete porAbrir[id]; suyos[id] = f.slice(0, f.size, tipo(f.name)); } } catch (e) { return motivos[id] = `no se deja abrir (${e?.name || 'error'})`; }
+      await this.asegura([id]); if (motivos[id]) return motivos[id]; if (!fuente(id)) return 'no está';
+      const v = Object.assign(document.createElement('video'), { muted: true, loop: true, playsInline: true, autoplay: true, src: fuente(id) }); caja.replaceChildren(v);
+      const por = await new Promise(ok => { v.onerror = () => ok(`este navegador no lo reproduce (${v.error?.code || ''} ${String(v.error?.message || '').slice(0, 80)})`); v.ontimeupdate = () => v.currentTime > .3 && ok(v.videoWidth ? '' : 'suena pero no trae imagen'); setTimeout(() => ok('no arranca'), 10000); v.play().catch(() => {}); });
+      v.onerror = v.ontimeupdate = null; if (por) this.falla(id, por); return por;
+    },
     // Trozos que manda el móvil que lleva la partida (envio.js): se quedan los últimos, sin guardarlos.
-    recibe(id, b, t) { for (llegados.push(id); llegados.length > 12;) { const x = llegados.shift(); delete mios[x]; if (url[x]) { URL.revokeObjectURL(url[x]); delete url[x]; } } mios[id] = b; malos.delete(id); this.empieza(id, t); },
+    recibe(id, b, t) { for (llegados.push(id); llegados.length > 20;) { const x = llegados.shift(); delete mios[x]; if (url[x]) { URL.revokeObjectURL(url[x]); delete url[x]; } } mios[id] = b; malos.delete(id); this.empieza(id, t); },
     recibidos: () => [...llegados], empieza(id, t) { if (t != null) ini[id] = t; }, archivo: id => de(id), inicios: () => ini, limpia() { mios = {}; suyos = {}; porAbrir = {}; suelta(); llegados = []; },
     // Los largos empiezan un poco avanzados. El sonido entra cuando el presentador acaba de leer.
     ritmo(callado, pausa) {

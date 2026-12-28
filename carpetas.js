@@ -102,5 +102,6 @@ const Carpetas = (() => {
   };
 })();
 const abreArchivo = f => f.abre ? f.abre() : Promise.resolve(f);
+const conTope = (p, ms) => Promise.race([p, new Promise((_, no) => setTimeout(() => no(new DOMException('Tarda demasiado', 'TimeoutError')), ms))]);      // hay móviles que se quedan colgados con un archivo
 // Abre varios a la vez, sin prisa. «sigue» corta si ha llegado otra lista. Devuelve cuántos no se han podido abrir.
-async function abreVarios(l, cuantos, sigue, hecho) { let i = 0, mal = 0; await Promise.all(Array.from({ length: cuantos }, async () => { while (i < l.length && sigue()) { const x = l[i++]; try { await hecho(x, await abreArchivo(x.ficha)); } catch { mal++; } } })); return mal; }
+async function abreVarios(l, cuantos, sigue, hecho) { let i = 0, mal = 0; await Promise.all(Array.from({ length: cuantos }, async () => { while (i < l.length && sigue()) { const x = l[i++]; try { await hecho(x, await conTope(abreArchivo(x.ficha), 20000)); } catch { mal++; } } })); return mal; }

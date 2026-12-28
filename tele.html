@@ -2,7 +2,7 @@
 <html lang="es"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>Vuzz: pantalla de la tele</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='14' fill='%23E4312B' stroke='%2317130F' stroke-width='3'/></svg>">
-<link rel="stylesheet" href="estilo.css?v=80">
+<link rel="stylesheet" href="estilo.css?v=81">
 <style>
 :root{--u:min(1vw,1.7778vh)}
 body{font-size:calc(var(--u)*1.7);overflow:hidden}
@@ -104,7 +104,7 @@ body.movil .temas{grid-template-columns:1fr 1fr}body.movil .temas button{padding
 .charla .pres{height:calc(var(--u)*13);flex:none}
 .charla .globito{width:auto;flex:1;min-height:calc(var(--u)*9.5);font-size:calc(var(--u)*2.2);padding:calc(var(--u)*1.2) calc(var(--u)*2)}
 body.movil .charla .pres{height:112px}body.movil .charla .globito{font-size:17px;min-height:92px;padding:12px 16px}
-</style><link rel="stylesheet" href="tema.css?v=80"></head><body>
+</style><link rel="stylesheet" href="tema.css?v=81"></head><body>
 <div id="t"><div id="sup"><div id="sup1"></div><div id="mandosTele" hidden></div><div id="sup2"></div></div><div id="barra"><i></i></div><main id="m"></main></div>
 <div id="pausa" hidden><h1>Pausa</h1><div id="mandosPausa"></div></div>
 <audio id="son"></audio><input type="file" id="mp3" accept="audio/*" multiple hidden><input type="file" id="carpeta" webkitdirectory multiple hidden><input type="file" id="cvid" webkitdirectory multiple hidden><input type="file" id="fvid" multiple hidden>
@@ -114,7 +114,7 @@ body.movil .charla .pres{height:112px}body.movil .charla .globito{font-size:17px
 <dialog id="videos" class="gestor" aria-labelledby="vt"><div class="cab"><h2 id="vt">Vídeos</h2><button id="vfin" class="claro">Cerrar</button></div><p id="vres" role="status"></p><ul id="vlista" class="lista-m"></ul>
 <div id="vmas"><h3>Añadir</h3><div class="mbot"><button id="vid">Usar una carpeta</button><button id="vid2" hidden>Probar de otra forma</button><button id="vdri" class="claro">Traer de Drive</button><button id="vids" class="claro">Archivos sueltos</button></div></div>
 <div id="venvia"></div>
-<div class="mbot pie-m"><button id="gvid" class="claro" hidden>Guardar en el móvil</button><button id="vidno" class="claro">Quitar todos</button></div></dialog>
+<div id="vcaja" hidden><p id="vprob" role="status"></p><div></div></div><div class="mbot pie-m"><button id="vpru">Probar los vídeos</button><button id="gvid" class="claro" hidden>Guardar en el móvil</button><button id="vidno" class="claro">Quitar todos</button></div></dialog>
 <dialog id="drive" aria-labelledby="dt"><h2 id="dt">Traer de Drive</h2>
 <p>Baja los vídeos y las canciones de una carpeta de Google Drive y los guarda en este aparato. Si ya tienes alguno, no lo repite.</p>
 <label>Enlace de la carpeta<input id="denl" inputmode="url" autocomplete="off" placeholder="https://drive.google.com/drive/folders/…"></label>
@@ -122,7 +122,7 @@ body.movil .charla .pres{height:112px}body.movil .charla .globito{font-size:17px
 <details><summary>Cómo preparar la carpeta y la clave</summary><ol><li>En Drive, comparte la carpeta: <b>Cualquier persona con el enlace</b>, Lector. Copia el enlace.</li><li>Entra en <a href="https://console.cloud.google.com/apis/library/drive.googleapis.com" target="_blank" rel="noopener">Google Drive API</a>, crea un proyecto si te lo pide y pulsa <b>Habilitar</b>.</li><li>En <a href="https://console.cloud.google.com/apis/credentials" target="_blank" rel="noopener">Credenciales</a>, pulsa <b>Crear credenciales</b> y <b>Clave de API</b>.</li><li>En restricciones de aplicación elige <b>Sitios web</b> y añade <b class="dori"></b>. En restricciones de API marca solo <b>Google Drive API</b>.</li><li>Copia la clave y pégala aquí. Se queda solo en este aparato.</li></ol></details>
 <progress id="dbar" max="1" value="0" hidden></progress><p id="dres" role="status"></p>
 <div class="mbot"><button id="dva">Buscar</button><button id="dfin" class="claro">Cerrar</button></div></dialog>
-<script src="lib/mqtt.min.js"></script><script src="lib/qrcode.js"></script><script src="lib/peerjs.min.js"></script><script src="red.js?v=80"></script><script src="comun.js?v=80"></script><script src="presentador.js?v=80"></script><script src="espectaculo.js?v=80"></script><script src="reglas.js?v=80"></script><script src="voces.js?v=80"></script><script src="carpetas.js?v=80"></script><script src="drive.js?v=80"></script><script src="canciones.js?v=80"></script><script src="envio.js?v=80"></script><script src="garabatos.js?v=80"></script><script src="modos.js?v=80"></script><script src="decorados.js?v=80"></script><script src="videospi.js?v=80"></script><script src="clips.js?v=80"></script><script src="ruidos.js?v=80"></script><script src="simon.js?v=80"></script><script src="sonidosclip.js?v=80"></script><script src="kamasutra.js?v=80"></script><script src="tacos.js?v=80"></script><script src="juego.js?v=80"></script><script src="bots.js?v=80"></script>
+<script src="lib/mqtt.min.js"></script><script src="lib/qrcode.js"></script><script src="lib/peerjs.min.js"></script><script src="red.js?v=81"></script><script src="comun.js?v=81"></script><script src="presentador.js?v=81"></script><script src="espectaculo.js?v=81"></script><script src="reglas.js?v=81"></script><script src="voces.js?v=81"></script><script src="carpetas.js?v=81"></script><script src="drive.js?v=81"></script><script src="canciones.js?v=81"></script><script src="envio.js?v=81"></script><script src="garabatos.js?v=81"></script><script src="modos.js?v=81"></script><script src="decorados.js?v=81"></script><script src="videospi.js?v=81"></script><script src="clips.js?v=81"></script><script src="ruidos.js?v=81"></script><script src="simon.js?v=81"></script><script src="sonidosclip.js?v=81"></script><script src="kamasutra.js?v=81"></script><script src="tacos.js?v=81"></script><script src="juego.js?v=81"></script><script src="bots.js?v=81"></script>
 <script>
 const $ = i => document.getElementById(i), m = $('m'), son = $('son');
 const KIOSKO = new URLSearchParams(location.search).has('kiosko'); document.documentElement.classList.toggle('kiosko', KIOSKO);     // Raspberry Pi: ver pi.sh
@@ -272,7 +272,7 @@ const P = {
     <div id="nombres" style="flex:1;min-height:0;overflow:hidden">${porEquipos() ? `<div class="eqs">${J.equipos.map(e => `<div data-eq="${e.i}" style="background:${e.color}"><b>${e.nombre}</b><ul>${l.filter(p => p.eq === e.i).map(p => `<li>${bicho(p.bicho, 'quieto')}${esc(p.nombre)}</li>`).join('') || '<li>Sin jugadores</li>'}</ul></div>`).join('')}</div><div class="gente" style="margin-top:1em">${l.filter(p => p.eq == null).map(nom).join('')}</div>` : `<div class="gente">${l.map(nom).join('')}</div>`}${l.length ? '' : '<p class="vacio">Aquí irán saliendo los nombres.</p>'}</div>
     ${J.reanuda || !l.length ? '' : !hayVoto() ? `<div id="votos" class="modo"><h3 class="chapa" style="background:${temaDe(cfg.nivel)[2]}">${temaDe(cfg.nivel)[1]}${cfg.nivel === 'canalla' ? ' · Solo mayores de 18' : ''}</h3></div>` : `<div id="votos"><h3>${MOVIL ? 'Vota el tema' : 'Votad el tema en el móvil'}</h3><div class="temas">${votosTema().map((n, i) => [n, temasVoto()[i]]).map(([n, t]) => `<${MOVIL ? 'button' : 'div'} data-t="${t[0]}" ${MOVIL ? `aria-pressed="${J.jug.get(J.anfitrion)?.voto === t[0]}"` : ''} ${estiloTema(t[0], t[2])}><span>${nombreTema(t[0], t[1])}</span><b class="num">${n || ''}</b></${MOVIL ? 'button' : 'div'}>`).join('')}</div></div>`}
     ${MOVIL && porEquipos() ? '<p>Toca un equipo para unirte a él.</p>' : ''}
-    <div class="pieb" style="display:flex;gap:1em;align-items:center"><button id="ya" style="font-size:1.4em" ${l.length ? '' : 'disabled'}>${J.reanuda ? 'Seguir la partida' : 'Empezar'}</button><button id="atras" class="claro">Cambiar ajustes</button><span role="status">${enviando() && cfg.enviar ? `<b id="envia">${textoEnvio()}</b><br>` : ''}${cuentaAtras ? `Estáis todos. Empieza en ${Math.max(1, cuentaAtras)}` : ''}</span></div></div></div>`;
+    <div class="pieb" style="display:flex;gap:1em;align-items:center"><button id="ya" style="font-size:1.4em" ${l.length ? '' : 'disabled'}>${J.reanuda ? 'Seguir la partida' : 'Empezar'}</button><button id="atras" class="claro">Cambiar ajustes</button><span role="status">${enviando() && cfg.enviar ? `<b id="envia">${textoEnvio()}</b><br>` : ''}${MOVIL && cfg.nivel !== 'peques' ? `<span id="estvid">${estadoVideos()}</span><br>` : ''}${cuentaAtras ? `Estáis todos. Empieza en ${Math.max(1, cuentaAtras)}` : ''}</span></div></div></div>`;
     if ($('charla')) $('charla').replaceWith(l.length > (MOVIL ? 1 : 0) ? nodoCharla : nodoInvita);
     encaja();
     if (!MOVIL) for (let t = .95; t > .4 && $('nombres').scrollHeight > $('nombres').clientHeight + 1; t -= .05) $('nombres').style.fontSize = t + 'em';   // que quepan todos
@@ -391,7 +391,7 @@ let ultimoTic = 0;
   if (g && J.fase === 'giro') { const a = anguloRueda(), k = Math.floor(a / (360 / J.d.segs.length) + .5); g.setAttribute('transform', `rotate(${a})`); if (k !== ultimoTic) { ultimoTic = k; ganchos.sonido('tic'); } }
   if (J.dur) $('barra').firstChild.style.transform = `scaleX(${Math.max(0, Math.min(1, (J.fin - T()) / J.dur))})`, $('barra').classList.toggle('prisa', ['pregunta', 'turno', 'dibujo'].includes(J.fase) && J.fin - T() < 4500 * VEL); requestAnimationFrame(reloj); })();
 
-m.addEventListener('click', ev => {
+m.addEventListener('click', async ev => {
   const eq = MOVIL && local && ev.target.closest('[data-eq]');
   if (eq) return recibir({ id: local.id, t: 'equipo', v: +eq.dataset.eq });
   const b = ev.target.closest('button'); if (!b) return; const s = b.dataset;
@@ -412,7 +412,9 @@ m.addEventListener('click', ev => {
   else if (b.id === 'remus') return ponMusica(true);
   else if (b.id === 'ven') return verVideos();
   else if (b.id === 'seguir') { recuperarPartida(); pantallaEncendida(); return; }
-  else if (b.id === 'abrir') { const c = ['videos', 'musica'].filter(t => Carpetas.falta(t) && (t === 'videos' || cfg.rondas.musica)); if (c.length && !confirm(`Falta abrir ${c.map(t => `la carpeta de ${t === 'videos' ? 'vídeos' : 'música'} «${Carpetas.cerradas(t)}»`).join(' y ')}.\n\nAceptar: jugar sin ${c.length > 1 ? 'ellas' : 'ella'}.\nCancelar: volver para abrirla${c.length > 1 ? 's' : ''}.`)) return; J.reanuda = null; J.vetados = null; J.sustituidos = null; crearEquipos(); while (jugadores().length > cfg.jugadores) J.jug.delete(jugadores().pop().id); pantallaEncendida(); son.play().catch(() => {}); if (cfg.voz) try { speechSynthesis.speak(new SpeechSynthesisUtterance('')); } catch {} return fase('sala'); }
+  else if (b.id === 'abrir') {
+    if (J.cargando) { b.disabled = true; b.textContent = 'Preparando…'; await Promise.race([J.cargando, new Promise(ok => setTimeout(ok, 6000))]); if (J.fase !== 'config') return; pintar(); }      // sin esto se podía empezar sin los vídeos y sin aviso
+    const c = ['videos', 'musica'].filter(t => Carpetas.falta(t) && (t === 'videos' || cfg.rondas.musica)); if (c.length && !confirm(`Falta abrir ${c.map(t => `la carpeta de ${t === 'videos' ? 'vídeos' : 'música'} «${Carpetas.cerradas(t)}»`).join(' y ')}.\n\nAceptar: jugar sin ${c.length > 1 ? 'ellas' : 'ella'}.\nCancelar: volver para abrirla${c.length > 1 ? 's' : ''}.`)) return; J.reanuda = null; J.vetados = null; J.sustituidos = null; crearEquipos(); while (jugadores().length > cfg.jugadores) J.jug.delete(jugadores().pop().id); pantallaEncendida(); son.play().catch(() => {}); if (cfg.voz) try { speechSynthesis.speak(new SpeechSynthesisUtterance('')); } catch {} if (MOVIL) pruebaUno(); return fase('sala'); }
   else if (b.id === 'ya') return jugar();
   else if (b.id === 'saltar') return mandos.saltar();
   else if (b.id === 'atras' || b.id === 'otra') return fase('config');
@@ -442,7 +444,7 @@ const mandos = {
   otra() { fase('config'); },
   enJuego: () => J.enJuego,
   hablando: () => hablando,
-  falla: id => VideosPi.falla(id), videos: () => VideosPi.todos(), inicios: () => VideosPi.inicios(),
+  falla: (id, por) => VideosPi.falla(id, por), videos: () => VideosPi.todos(), inicios: () => VideosPi.inicios(),
   envio() { cfg.enviar = !cfg.enviar; guardarCfg(); difundir(); }
 };
 if (MOVIL) {
@@ -456,25 +458,39 @@ if (MOVIL) {
 let colaV = [], ahoraV = [];      // los siguientes, por orden, y los de la tanda en curso
 const enviando = () => MOVIL && cfg.enviar && cfg.jugadores > 1 && VideosPi.cuantos > 0;
 const textoEnvio = () => { const n = Envio.conectados, q = colaV[0]; return !n ? 'Vídeos: esperando a los demás móviles' : `Vídeos: ${q ? Envio.listos(q) : 0} de ${n} móviles preparados`; };
-const pideVideos = () => { while (colaV.length < 5) { const x = repuesto.shift(); if (!x) break; if (!colaV.includes(x)) colaV.push(x); } Envio.pide([...ahoraV, ...colaV]); };
+const pideVideos = () => { while (colaV.length < 8) { const x = repuesto.shift(); if (!x) break; if (!colaV.includes(x)) colaV.push(x); } Envio.pide([...ahoraV, ...colaV]); };
 let repuesto = [];
 // Se eligen antes de que toquen, para que dé tiempo a mandarlos; entre los elegidos, primero los que ya han llegado a más móviles.
+const aseguraVideos = l => { if (MOVIL) VideosPi.asegura(l).then(() => { if (J.enJuego) parent.tomaVideos?.(); }); };
 ganchos.ordenaVideos = (l, n) => {
-  if (!enviando() || !Envio.abierta) return l;
+  if (!enviando()) { aseguraVideos(l.slice(0, n)); return l; }
   const vale = new Set(l), q = colaV.filter(id => vale.has(id)).map((id, i) => [id, Envio.listos(id), i]).sort((a, b) => b[1] - a[1] || a[2] - b[2]).map(x => x[0]), r = [...q, ...l.filter(id => !q.includes(id))];
-  ahoraV = r.slice(0, n); colaV = q.filter(id => !ahoraV.includes(id)); repuesto = r.slice(n).filter(id => !colaV.includes(id)); pideVideos(); return r;
+  ahoraV = r.slice(0, n); aseguraVideos(ahoraV); colaV = q.filter(id => !ahoraV.includes(id)); repuesto = r.slice(n).filter(id => !colaV.includes(id)); pideVideos(); return r;
 };
 function revisaEnvio() {
-  const toca = enviando() && !!codigo && J.fase !== 'config' && J.fase !== 'fin' && (!J.enJuego || J.tema === 'canalla' || !J.tema);
+  const toca = enviando() && !!codigo && J.fase !== 'config' && J.fase !== 'fin' && (J.tema === 'canalla' || !['pregunta', 'solucion'].includes(J.fase));
   if (!toca) { if (Envio.abierta) { Envio.cierra(); colaV = []; ahoraV = []; repuesto = []; } return; }
-  if (!Envio.abierta) Envio.abre(codigo, id => VideosPi.archivo(id), () => { if ($('envia')) $('envia').textContent = textoEnvio(); });
+  if (!Envio.abierta) Envio.abre(codigo, id => VideosPi.asegura([id]).then(() => VideosPi.fallos[id] ? null : VideosPi.archivo(id)), () => { if ($('envia')) $('envia').textContent = textoEnvio(); });
   if (!colaV.length && !ahoraV.length) {      // en la sala: los primeros que saldrán si toca el canalla
     let ya = []; try { ya = JSON.parse(localStorage.getItem('vuzz_vistos')) || []; } catch {}
     const ids = [...new Set((J.modos?.canalla?.banco || []).filter(q => q.clip).map(q => VideosPi.cual(q.p)).filter(Boolean))];
-    if (ids.length >= Math.min(5, VideosPi.cuantos)) { repuesto = [...barajar(ids.filter(id => !ya.includes(id))), ...ya.filter(id => ids.includes(id))]; pideVideos(); }
+    if (ids.length >= Math.min(8, VideosPi.cuantos)) { repuesto = [...barajar(ids.filter(id => !ya.includes(id))), ...ya.filter(id => ids.includes(id))]; pideVideos(); }
   }
 }
 if (MOVIL) setInterval(revisaEnvio, 1000);
+// En la sala se dice si hay vídeos, y se prueba uno sin que se vea: mejor enterarse antes de empezar.
+let probado = '';
+const estadoVideos = () => { const n = VideosPi.cuantos, mal = Object.values(VideosPi.fallos); return !n ? 'Sin vídeos: saldrán animaciones.' : probado && probado !== 'bien' ? `Los vídeos no se ven: ${probado}.` : `${n} vídeos listos para el modo Canalla.${mal.length ? ` ${mal.length} no se ven.` : ''}`; };
+async function pruebaUno() {
+  probado = ''; const l = barajar(VIDEOS_PI.map(([id]) => id).filter(id => VideosPi.tiene(id))).slice(0, 3); if (!l.length) return; const caja = document.createElement('div'); let por = '';
+  for (const id of l) { por = await VideosPi.prueba(id, caja); if (!por) break; } caja.replaceChildren(); probado = por || 'bien'; if ($('estvid')) $('estvid').textContent = estadoVideos();
+}
+async function pruebaVideos(b) {
+  const l = barajar(VIDEOS_PI.map(([id]) => id).filter(id => VideosPi.tiene(id))).slice(0, 3), caja = $('vcaja'); b.disabled = true; caja.hidden = false; $('vprob').textContent = 'Probando…'; caja.scrollIntoView({ block: 'start' }); const mal = [];
+  for (const [i, id] of l.entries()) { const por = await VideosPi.prueba(id, caja.lastElementChild); if (por) mal.push(`${NOMBRE_VIDEO[id]}: ${por}`); $('vprob').textContent = `${i + 1} de ${l.length}: ${NOMBRE_VIDEO[id]}. ${por ? 'No se ve: ' + por : 'Se ve bien'}.`; await new Promise(ok => setTimeout(ok, 2500)); }
+  caja.lastElementChild.replaceChildren(); probado = mal.length === l.length ? mal[0] : 'bien'; b.disabled = false;
+  $('vprob').textContent = mal.length ? `${l.length - mal.length} de ${l.length} se ven. ${mal.join('. ')}. Prueba con «Archivos sueltos» o «Guardar en el ${aparato}».` : `Los ${l.length} se ven bien.`;
+}
 /* --- canciones guardadas --- */
 async function leerMusica() { try { J.canciones = await Canciones.juntas(); } catch { J.canciones = []; } }
 let ocupado = false;
@@ -493,14 +509,14 @@ function listaVideos(aviso) {
   const fila = (id, si) => `<li class="${si ? '' : 'no'}"><span>${nom(id)}${si ? '' : ` <small>[${esc(id)}]</small>`}</span>${!si ? '<small>Falta</small>' : VideosPi.copiado(id) ? `<button data-v="${esc(id)}" class="claro" aria-label="Quitar ${nom(id)}">Quitar</button>` : '<small>De la carpeta</small>'}</li>`;
   $('vlista').innerHTML = hay.map(id => fila(id, true)).join('') + no.map(id => fila(id, false)).join('');
   $('vmas').hidden = KIOSKO; $('vid').hidden = !CARPETAS && !Carpetas.vale; $('vid').textContent = Carpetas.nombre('videos') ? 'Añadir otra carpeta' : 'Usar una carpeta'; $('vid2').hidden = !J.otraVid;
-  $('gvid').textContent = 'Guardar en el ' + aparato; $('gvid').hidden = KIOSKO || !MOVIL && Carpetas.vale || !Carpetas.tengo('videos'); $('vidno').hidden = KIOSKO || !n && !Carpetas.falta('videos');
+  $('vpru').hidden = !n; $('gvid').textContent = 'Guardar en el ' + aparato; $('gvid').hidden = KIOSKO || !MOVIL && Carpetas.vale || !Carpetas.tengo('videos'); $('vidno').hidden = KIOSKO || !n && !Carpetas.falta('videos');
   $('venvia').innerHTML = MOVIL && cfg.jugadores > 1 && (n || cfg.enviar) ? `<h3>Enviar los vídeos a los demás móviles</h3>${seg('enviar', [[true, 'Sí'], [false, 'No']], !!cfg.enviar)}<p class="nota">${cfg.enviar ? `Solo se mandan los segundos que se van a ver. Mejor todos en la misma wifi: con datos, gastan los tuyos.${cfg.jugadores > 10 ? ' Con tantos jugadores puede ir lento: a quien no le llegue a tiempo le sale la animación.' : ''}` : 'Los vídeos se ven solo en este móvil. A los demás les sale una animación.'}</p>` : '';
 }
 function verVideos() { listaVideos(); muestra('videos'); }
 const quitaVideos = async () => { if (!confirm('¿Dejar de usar todos los vídeos? Tus archivos no se borran.')) return; J.cuentaVid = ''; J.otraVid = false; await Carpetas.olvida('videos'); await VideosPi.vaciar(); enAjustes(); };
-$('vfin').onclick = () => $('videos').close(); $('videos').addEventListener('close', () => { J.cuentaVid = ''; });
+$('vfin').onclick = () => $('videos').close(); $('videos').addEventListener('close', () => { J.cuentaVid = ''; $('vcaja').hidden = true; $('vcaja').lastElementChild.replaceChildren(); });
 $('vid').onclick = () => Carpetas.vale ? eligeVideos() : $('cvid').click(); $('vid2').onclick = () => $('cvid').click(); $('vids').onclick = () => $('fvid').click();
-$('gvid').onclick = () => guardaVideos(); $('vidno').onclick = quitaVideos; $('vdri').onclick = () => verDrive();
+$('vpru').onclick = ev => pruebaVideos(ev.target); $('gvid').onclick = () => guardaVideos(); $('vidno').onclick = quitaVideos; $('vdri').onclick = () => verDrive();
 $('vlista').onclick = async ev => { const id = ev.target.closest('[data-v]')?.dataset.v; if (!id) return; J.cuentaVid = ''; await VideosPi.quitar(id); enAjustes(); };
 $('venvia').onclick = ev => { const b = ev.target.closest('[data-k]'); if (!b) return; cfg.enviar = b.dataset.v === 'true'; guardarCfg(); enAjustes(); };
 async function meterMusica(archivos) {

@@ -48,11 +48,12 @@ const Envio = (() => {
           const k = await S.cortes.get(id); if (!k) { x.no.add(id); continue; }
           VideosPi.empieza(id, k.ini); const b = await k.blob.arrayBuffer(), d = c.dataChannel; c.send(JSON.stringify({ id, n: b.byteLength, tipo: k.blob.type, ini: k.ini })); let q = 0;
           for (; q < b.byteLength && c.open && sala === S; q += TROZO) { while (d.bufferedAmount > LLENO && c.open && sala === S) await pausa(25); if (c.open) c.send(b.slice(q, q + TROZO)); }
-          if (q < b.byteLength) return; x.no.add(id);      // mandado; cuando avise de que lo tiene pasa a «tiene»
+          if (q < b.byteLength) return; x.no.add(id); const d2 = id; setTimeout(() => { if (!x.tiene.has(d2)) x.no.delete(d2); }, 20000);      // mandado; si no avisa de que lo tiene, se le vuelve a mandar
         }
       } catch {} finally { x.va = false; }
     };
     S.empuja = () => S.con.forEach((x, c) => manda(c, x));
+    S.reloj = setInterval(S.empuja, 2000);      // por si un envío se quedó a medias
     (function escucha() {
       if (sala !== S) return; const p = S.p = new Peer(idPeer(codigo), Red.opcionesPeer());
       p.on('connection', c => {
@@ -64,7 +65,7 @@ const Envio = (() => {
       p.on('error', () => { if (!p.open && !p.disconnected || p.destroyed) { p.destroy(); setTimeout(escucha, 4000); } });
     })();
   }
-  function cierra() { const S = sala; sala = null; S?.p?.destroy(); }
+  function cierra() { const S = sala; sala = null; clearInterval(S?.reloj); S?.p?.destroy(); }
 
   /* --- los demás --- */
   let cli = null;

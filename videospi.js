@@ -85,7 +85,7 @@ const VideosPi = (() => {
     },
     // Trozos que manda el móvil que lleva la partida (envio.js): se quedan los últimos, sin guardarlos.
     recibe(id, b, t) { for (llegados.push(id); llegados.length > 20;) { const x = llegados.shift(); delete mios[x]; if (url[x]) { URL.revokeObjectURL(url[x]); delete url[x]; } } mios[id] = b; malos.delete(id); this.empieza(id, t); },
-    recibidos: () => [...llegados], empieza(id, t) { if (t != null) ini[id] = t; }, archivo: id => de(id), inicios: () => ini, limpia() { mios = {}; suyos = {}; porAbrir = {}; suelta(); llegados = []; },
+    recibidos: () => [...llegados], empieza(id, t) { if (t != null) ini[id] = t; }, async archivo(id) { return de(id) || (hay[id] ? new Blob([await (await fetch(`${URL_PI}/video?f=${encodeURIComponent(hay[id])}`)).arrayBuffer()], { type: tipo(hay[id]) }) : null); }, inicios: () => ini, limpia() { mios = {}; suyos = {}; porAbrir = {}; suelta(); llegados = []; },
     // Los largos empiezan un poco avanzados. El sonido entra cuando el presentador acaba de leer.
     ritmo(callado, pausa) {
       const v = document.querySelector('.clip.video video'); if (!v) return;

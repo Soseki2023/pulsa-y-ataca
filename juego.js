@@ -222,7 +222,7 @@ function vista(p) {
   const yo = { nombre: p.nombre, b: p.bicho, pts: e ? e.pts : 0, puesto: e && (J.enJuego || J.fase === 'fin') ? puesto(e) : 0, eq: porEquipos() && e ? { i: e.i, nombre: e.nombre, color: e.color } : null };
   const v = { f, yo, ...(DEBUG && { debug: 1 }), ronda: J.ronda?.nombre, plato: J.plato, pausa: !!J.pausa };
   if (cfg.nivel === 'canalla') v.x = 1; if (d?.pulla) v.pulla = d.pulla;
-  if (J.sinTele) Object.assign(v, vistaSinTele(p));
+  if (J.sinTele) Object.assign(v, vistaSinTele(p)); else if (cfg.enviar) v.env = 1;
   if (f === 'sala') Object.assign(v, { charla: J.charla?.frase ? [J.charla.frase, J.charla.dur, rematar(J.charla.frase), guasa(J.charla.frase)] : null, modo: cfg.modo, equipos: porEquipos() ? J.equipos.map(x => ({ nombre: x.nombre, color: x.color, n: jugadores().filter(q => q.eq === x.i).length })) : null });
   if (f === 'sala' && !J.reanuda && !hayVoto()) v.nivel = temaDe(cfg.nivel).slice(1);
   if (f === 'sala' && !J.reanuda && hayVoto()) { const n = votosTema(); v.temas = temasVoto().map(([id, nombre, color], i) => ({ id, nombre, color, n: n[i], mio: p.voto === id })); }

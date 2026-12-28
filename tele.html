@@ -2,7 +2,7 @@
 <html lang="es"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>Vuzz: pantalla de la tele</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='14' fill='%23E4312B' stroke='%2317130F' stroke-width='3'/></svg>">
-<link rel="stylesheet" href="estilo.css?v=82">
+<link rel="stylesheet" href="estilo.css?v=83">
 <style>
 :root{--u:min(1vw,1.7778vh)}
 body{font-size:calc(var(--u)*1.7);overflow:hidden}
@@ -104,7 +104,7 @@ body.movil .temas{grid-template-columns:1fr 1fr}body.movil .temas button{padding
 .charla .pres{height:calc(var(--u)*13);flex:none}
 .charla .globito{width:auto;flex:1;min-height:calc(var(--u)*9.5);font-size:calc(var(--u)*2.2);padding:calc(var(--u)*1.2) calc(var(--u)*2)}
 body.movil .charla .pres{height:112px}body.movil .charla .globito{font-size:17px;min-height:92px;padding:12px 16px}
-</style><link rel="stylesheet" href="tema.css?v=82"></head><body>
+</style><link rel="stylesheet" href="tema.css?v=83"></head><body>
 <div id="t"><div id="sup"><div id="sup1"></div><div id="mandosTele" hidden></div><div id="sup2"></div></div><div id="barra"><i></i></div><main id="m"></main></div>
 <div id="pausa" hidden><h1>Pausa</h1><div id="mandosPausa"></div></div>
 <audio id="son"></audio><input type="file" id="mp3" accept="audio/*" multiple hidden><input type="file" id="carpeta" webkitdirectory multiple hidden><input type="file" id="cvid" webkitdirectory multiple hidden><input type="file" id="fvid" multiple hidden>
@@ -122,7 +122,7 @@ body.movil .charla .pres{height:112px}body.movil .charla .globito{font-size:17px
 <details><summary>Cómo preparar la carpeta y la clave</summary><ol><li>En Drive, comparte la carpeta: <b>Cualquier persona con el enlace</b>, Lector. Copia el enlace.</li><li>Entra en <a href="https://console.cloud.google.com/apis/library/drive.googleapis.com" target="_blank" rel="noopener">Google Drive API</a>, crea un proyecto si te lo pide y pulsa <b>Habilitar</b>.</li><li>En <a href="https://console.cloud.google.com/apis/credentials" target="_blank" rel="noopener">Credenciales</a>, pulsa <b>Crear credenciales</b> y <b>Clave de API</b>.</li><li>En restricciones de aplicación elige <b>Sitios web</b> y añade <b class="dori"></b>. En restricciones de API marca solo <b>Google Drive API</b>.</li><li>Copia la clave y pégala aquí. Se queda solo en este aparato.</li></ol></details>
 <progress id="dbar" max="1" value="0" hidden></progress><p id="dres" role="status"></p>
 <div class="mbot"><button id="dva">Buscar</button><button id="dfin" class="claro">Cerrar</button></div></dialog>
-<script src="lib/mqtt.min.js"></script><script src="lib/qrcode.js"></script><script src="lib/peerjs.min.js"></script><script src="red.js?v=82"></script><script src="comun.js?v=82"></script><script src="presentador.js?v=82"></script><script src="espectaculo.js?v=82"></script><script src="reglas.js?v=82"></script><script src="voces.js?v=82"></script><script src="carpetas.js?v=82"></script><script src="drive.js?v=82"></script><script src="canciones.js?v=82"></script><script src="envio.js?v=82"></script><script src="garabatos.js?v=82"></script><script src="modos.js?v=82"></script><script src="decorados.js?v=82"></script><script src="videospi.js?v=82"></script><script src="clips.js?v=82"></script><script src="ruidos.js?v=82"></script><script src="simon.js?v=82"></script><script src="sonidosclip.js?v=82"></script><script src="kamasutra.js?v=82"></script><script src="tacos.js?v=82"></script><script src="juego.js?v=82"></script><script src="bots.js?v=82"></script>
+<script src="lib/mqtt.min.js"></script><script src="lib/qrcode.js"></script><script src="lib/peerjs.min.js"></script><script src="red.js?v=83"></script><script src="comun.js?v=83"></script><script src="presentador.js?v=83"></script><script src="espectaculo.js?v=83"></script><script src="reglas.js?v=83"></script><script src="voces.js?v=83"></script><script src="carpetas.js?v=83"></script><script src="drive.js?v=83"></script><script src="canciones.js?v=83"></script><script src="envio.js?v=83"></script><script src="garabatos.js?v=83"></script><script src="modos.js?v=83"></script><script src="decorados.js?v=83"></script><script src="videospi.js?v=83"></script><script src="clips.js?v=83"></script><script src="ruidos.js?v=83"></script><script src="simon.js?v=83"></script><script src="sonidosclip.js?v=83"></script><script src="kamasutra.js?v=83"></script><script src="tacos.js?v=83"></script><script src="juego.js?v=83"></script><script src="bots.js?v=83"></script>
 <script>
 const $ = i => document.getElementById(i), m = $('m'), son = $('son');
 const KIOSKO = new URLSearchParams(location.search).has('kiosko'); document.documentElement.classList.toggle('kiosko', KIOSKO);     // Raspberry Pi: ver pi.sh
@@ -363,7 +363,7 @@ function ponMandos() {
   const va = J.enJuego && J.fase !== 'fin', b = (a, t) => `<button data-a="${a}">${seguroDe === a ? '¿Seguro?' : t}</button>`;
   const h = !va ? '' : b('pau', J.pausa ? '▶ Seguir' : '⏸ Pausa') + (J.fase === 'intro' ? b('sig', '⏭ Saltar') : J.saltable ? b('sig', '⏭ Otra prueba') : '') + b('fin', '⏹ Terminar');
   // Solo se tocan si cambian: así un toque no se pierde al repintar
-  for (const [id, x] of [['mandosTele', h + (KIOSKO || !document.fullscreenEnabled ? '' : `<button data-a="todo" aria-label="${document.fullscreenElement ? 'Salir de pantalla completa' : 'Pantalla completa'}" title="Pantalla completa">⛶</button>`)], ['mandosPausa', h]]) { const e = $(id); if (e.dataset.h !== x) { e.dataset.h = x; e.innerHTML = x; } }
+  for (const [id, x] of [['mandosTele', h + (KIOSKO || !document.fullscreenEnabled ? '' : `<button data-a="todo" aria-label="${document.fullscreenElement ? 'Salir de pantalla completa' : 'Pantalla completa'}" title="Pantalla completa">⛶</button>`)], ['mandosPausa', h + (va && (VideosPi.cuantos || cfg.enviar) ? b('env', `Vídeos a los móviles: ${cfg.enviar ? 'sí' : 'no'}`) : '')]]) { const e = $(id); if (e.dataset.h !== x) { e.dataset.h = x; e.innerHTML = x; } }
   $('mandosTele').hidden = J.fase !== 'config' && (!mandosVistos || !va && KIOSKO);
 }
 function efectosTele(d) {
@@ -456,20 +456,20 @@ if (MOVIL) {
 }
 /* --- vídeos para los demás móviles (ver envio.js) --- */
 let colaV = [], ahoraV = [];      // los siguientes, por orden, y los de la tanda en curso
-const enviando = () => MOVIL && cfg.enviar && cfg.jugadores > 1 && VideosPi.cuantos > 0;
-const textoEnvio = () => { const n = Envio.conectados, q = colaV[0]; return !n ? 'Vídeos: esperando a los demás móviles' : `Vídeos: ${q ? Envio.listos(q) : 0} de ${n} móviles preparados`; };
+const enviando = () => cfg.enviar && (!MOVIL || cfg.jugadores > 1) && VideosPi.cuantos > 0;
+const textoEnvio = () => { const n = Envio.conectados, q = colaV[0]; return !n ? 'Vídeos: esperando a los móviles' : `Vídeos: ${q ? Envio.listos(q) : 0} de ${n} móviles preparados`; };
 const pideVideos = () => { while (colaV.length < 8) { const x = repuesto.shift(); if (!x) break; if (!colaV.includes(x)) colaV.push(x); } Envio.pide([...ahoraV, ...colaV]); };
 let repuesto = [];
 // Se eligen antes de que toquen, para que dé tiempo a mandarlos; entre los elegidos, primero los que ya han llegado a más móviles.
 ganchos.ordenaVideos = (l, n) => {
-  if (!MOVIL) return l;
+  if (!MOVIL && !enviando()) return l;
   const vale = new Set(l), q = [...ahoraV, ...colaV].filter((id, i, a) => vale.has(id) && a.indexOf(id) === i).map((id, i) => [id, +VideosPi.listo(id), Envio.listos(id), i]).sort((a, b) => b[1] - a[1] || b[2] - a[2] || a[3] - b[3]).map(x => x[0]), r = [...q, ...l.filter(id => !q.includes(id))];
   ahoraV = r.slice(0, n); colaV = q.filter(id => !ahoraV.includes(id)); repuesto = r.slice(n).filter(id => !colaV.includes(id)); pideVideos(); adelanta(); return r;
 };
 // Las preguntas cuyo vídeo aún no se ha leído, para el final de la tanda.
 ganchos.ordenaTanda = l => MOVIL ? [...l.filter(q => !q.clip || !VideosPi.cual(q.p) || VideosPi.cual(q.p, true)), ...l.filter(q => q.clip && VideosPi.cual(q.p) && !VideosPi.cual(q.p, true))] : l;
 function revisaEnvio() {
-  const toca = VideosPi.cuantos > 0 && cfg.nivel !== 'peques' && (J.tema === 'canalla' || !['pregunta', 'solucion'].includes(J.fase)), manda = toca && enviando() && !!codigo && !['config', 'fin'].includes(J.fase);
+  const toca = (MOVIL || enviando()) && VideosPi.cuantos > 0 && cfg.nivel !== 'peques' && (J.tema === 'canalla' || !['pregunta', 'solucion'].includes(J.fase)), manda = toca && enviando() && !!codigo && !['config', 'fin'].includes(J.fase);
   if (!manda && Envio.abierta) Envio.cierra();
   if (!toca) { colaV = []; ahoraV = []; repuesto = []; }
   if (manda && !Envio.abierta) { Envio.abre(codigo, id => VideosPi.asegura([id]).then(() => VideosPi.fallos[id] ? null : VideosPi.archivo(id)), () => { if ($('envia')) $('envia').textContent = textoEnvio(); }); pideVideos(); }
@@ -496,7 +496,7 @@ async function adelanta() {
     }
   } finally { adelantando = false; }
 }
-if (MOVIL) setInterval(revisaEnvio, 1000);
+setInterval(revisaEnvio, 1000);
 // En la sala se dice si hay vídeos, y se prueba uno sin que se vea: mejor enterarse antes de empezar.
 let probado = '';
 const estadoVideos = () => {
@@ -533,7 +533,7 @@ function listaVideos(aviso) {
   $('vlista').innerHTML = hay.map(id => fila(id, true)).join('') + no.map(id => fila(id, false)).join('');
   $('vmas').hidden = KIOSKO; $('vid').hidden = !CARPETAS && !Carpetas.vale; $('vid').textContent = Carpetas.nombre('videos') ? 'Añadir otra carpeta' : 'Usar una carpeta'; $('vid2').hidden = !J.otraVid;
   $('vpru').hidden = !n; $('gvid').textContent = 'Guardar en el ' + aparato; $('gvid').hidden = KIOSKO || !MOVIL && Carpetas.vale || !Carpetas.tengo('videos'); $('vidno').hidden = KIOSKO || !n && !Carpetas.falta('videos');
-  $('venvia').innerHTML = MOVIL && cfg.jugadores > 1 && (n || cfg.enviar) ? `<h3>Enviar los vídeos a los demás móviles</h3>${seg('enviar', [[true, 'Sí'], [false, 'No']], !!cfg.enviar)}<p class="nota">${cfg.enviar ? `Solo se mandan los segundos que se van a ver. Mejor todos en la misma wifi: con datos, gastan los tuyos.${cfg.jugadores > 10 ? ' Con tantos jugadores puede ir lento: a quien no le llegue a tiempo le sale la animación.' : ''}` : 'Los vídeos se ven solo en este móvil. A los demás les sale una animación.'}</p>` : '';
+  $('venvia').innerHTML = (MOVIL ? cfg.jugadores > 1 : true) && (n || cfg.enviar) ? `<h3>Enviar los vídeos a los ${MOVIL ? 'demás ' : ''}móviles</h3>${seg('enviar', [[true, 'Sí'], [false, 'No']], !!cfg.enviar)}<p class="nota">${cfg.enviar ? `Solo se mandan los segundos que se van a ver. ${MOVIL ? 'Mejor todos en la misma wifi: con datos, gastan los tuyos.' : 'Mejor con todos en la misma wifi que ' + (KIOSKO ? 'la Raspberry' : 'este ordenador') + '. En la tele se siguen viendo, y el sonido sale de ella.'}${cfg.jugadores > 10 ? ' Con tantos jugadores puede ir lento: a quien no le llegue a tiempo le sale la animación.' : ''}` : MOVIL ? 'Los vídeos se ven solo en este móvil. A los demás les sale una animación.' : 'Los vídeos se ven solo en la tele. En los móviles sale una animación.'}</p>` : '';
 }
 function verVideos() { listaVideos(); muestra('videos'); }
 const quitaVideos = async () => { if (!confirm('¿Dejar de usar todos los vídeos? Tus archivos no se borran.')) return; J.cuentaVid = ''; J.otraVid = false; await Carpetas.olvida('videos'); await VideosPi.vaciar(); enAjustes(); };
@@ -691,6 +691,7 @@ if (!MOVIL) for (const id of ['mandosTele', 'mandosPausa']) $(id).addEventListen
   const a = ev.target.closest('button')?.dataset.a; if (!a) return; ev.stopPropagation();
   if (a === 'todo') return document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen().catch(() => {});
   if (!J.enJuego) return;
+  if (a === 'env') { mandos.envio(); return ponMandos(); }
   if (a === 'pau') { seguroDe = ''; pausar(); }
   else if (a === 'sig' && J.fase === 'intro') { if (J.pausa) pausar(); mandos.saltar(); }
   // Pasar de prueba y terminar piden un segundo toque

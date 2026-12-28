@@ -17,10 +17,10 @@ const Drive = (() => {
     if (r.status === 429 || r.status >= 500 || /quota|rateLimit|limitExceeded|automated/i.test(d) || r.status === 403 && !e.errors) return new Fallo('Google ha parado las descargas por un rato.', true);
     return new Fallo(`Google responde con un error (${r.status}${e.message ? ': ' + e.message.slice(0, 120) : ''}).`);
   }
-  async function pide(url, llaves, senal) {
+  async function pide(url, llaves, senal, mas) {
     let f; for (const t of [0, 2000, 6000, 15000]) {
       if (t) await espera(t); if (senal.aborted) throw new DOMException('', 'AbortError');
-      try { const r = await fetch(url, { signal: senal, ...(llaves ? { headers: { 'X-Goog-Drive-Resource-Keys': llaves } } : {}) }); if (r.ok) return r; f = await explica(r); if (!f.sigue) throw f; }
+      try { const r = await fetch(url, { signal: senal, headers: { ...(llaves ? { 'X-Goog-Drive-Resource-Keys': llaves } : {}), ...mas } }); if (r.ok) return r; f = await explica(r); if (!f.sigue) throw f; }
       catch (e) { if (e instanceof Fallo && !e.sigue || e.name === 'AbortError') throw e; f = e instanceof Fallo ? e : new Fallo('Se ha cortado la conexión.', true); }
     }
     throw f;
@@ -47,6 +47,31 @@ const Drive = (() => {
         }
         return l;
       } finally { corta = null; }
+    },
+    // Solo los segundos que se van a ver de un vídeo, sin bajarlo entero: { blob, ini }. Se tantea dónde cae el 12 % (ver mkv en envio.js).
+    async trozo(f, clave) {
+      const senal = new AbortController().signal, tam = f.tam, SEG = 32, pideTrozo = async (a, z) => {
+        const u = `${API}/${f.id}?${new URLSearchParams({ alt: 'media', supportsAllDrives: 'true', key: clave })}`, r = await pide(u, f.llave && `${f.id}/${f.llave}`, senal, a == null ? {} : { Range: `bytes=${Math.floor(a)}-${Math.min(tam, Math.ceil(z)) - 1}` });
+        const b = new Uint8Array(await r.arrayBuffer()); return a != null && r.status === 200 ? b.slice(Math.floor(a), Math.ceil(z)) : b;
+      };
+      const entero = async () => { if (tam > 25e6) throw new Fallo('Ese vídeo es muy grande para mandarlo.'); const x = await Envio.corta(new File([await pideTrozo()], f.nombre, { type: /\.(mp4|m4v|mov)$/i.test(f.nombre) ? 'video/mp4' : 'video/webm' })); if (!x) throw new Fallo('Ese vídeo es muy grande para mandarlo.'); return x; };
+      if (tam < 1.3e6 || !/\.(mkv|webm)$/i.test(f.nombre)) return entero();
+      let cab = await pideTrozo(0, 262144), m = Envio.mira(cab); if (!m.grupos.length) { cab = await pideTrozo(0, 2e6); m = Envio.mira(cab); }
+      if (!m.grupos.length || !m.dura) return entero();
+      const g0 = m.grupos[0][0], ritmo = tam / m.dura, quiero = m.dura > 90 ? m.dura * .12 : 0; let ini = m.grupos[0][1], pos = g0;
+      if (quiero) {
+        let p = Math.max(g0, (quiero - 5) * ritmo); const mide = Math.max(4e5, ritmo * 8);
+        for (let i = 0; i < 4; i++) {
+          const g = Envio.mira(await pideTrozo(p, p + mide)).grupos.filter(x => x[1] <= m.dura); if (!g.length) { p = Math.max(g0, p - mide * .9); continue; }
+          const a = g.filter(x => x[1] <= quiero).pop() || g[0]; pos = Math.floor(p) + a[0]; ini = a[1];
+          if (a[1] > quiero + 1 && p > g0) p = Math.max(g0, p - (a[1] - quiero + 6) * ritmo); else if (g.at(-1) === a && quiero - a[1] > 8) p = Math.floor(p) + a[0] + (quiero - a[1] - 4) * ritmo; else break;
+        }
+      }
+      const partes = [cab.subarray(0, g0)]; let z = pos, hasta = Math.min(tam, pos + ritmo * SEG * 1.1);
+      for (let i = 0; i < 3 && z < tam; i++) {
+        const b = await pideTrozo(z, hasta); partes.push(b); z = Math.floor(z) + b.length; const g = Envio.mira(b).grupos; if (!b.length || (g.at(-1)?.[1] ?? 0) - ini >= SEG - 8 || m.dura - ini < SEG) break; hasta = Math.min(tam, z + ritmo * 12);
+      }
+      return { blob: new Blob(partes, { type: 'video/webm' }), ini };
     },
     // Baja tres archivos a la vez y se los da a «guarda», de uno en uno, según llegan. Lo ya guardado no se pierde si se corta. avisa(archivos terminados, bytes)
     async baja(l, clave, avisa, guarda) {

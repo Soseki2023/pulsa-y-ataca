@@ -20,7 +20,7 @@ const NOMBRE_VIDEO = { 'j9V78UbdzWI': 'Coffin Dance, los del ataúd', 'PfYnvDL0Q
 const VideosPi = (() => {
   const URL_PI = 'http://127.0.0.1:8123', ARCHIVO = /\.(mkv|mp4|webm|mov|m4v|avi|3gp)$/i, idDe = n => ARCHIVO.test(n) && (VIDEOS_PI.find(([id]) => n.includes(id))?.[0] || Object.keys(OTROS).find(id => OTROS[id].some(o => n.includes(o)))) || '',      // vale con que el código esté en el nombre
      url = {}, malos = new Set();
-  let hay = {}, mios = {}, suyos = {}, porAbrir = {}, bd = null, ini = {}, llegados = [], fichas = {}, motivos = {}, leyendo = {}, enMemoria = [];      // hay: los de la Raspberry; mios: copiados en el navegador; suyos: leídos de una carpeta; porAbrir: los de la carpeta que aún no se han abierto
+  let hay = {}, mios = {}, suyos = {}, porAbrir = {}, bd = null, ini = {}, llegados = [], fichas = {}, motivos = {}, leyendo = {}, enMemoria = [], deDrive = {};      // hay: los de la Raspberry; mios: copiados en el navegador; suyos: leídos de una carpeta; porAbrir: los de la carpeta que aún no se han abierto
   const de = id => suyos[id] || mios[id], suelta = () => { for (const k in url) { URL.revokeObjectURL(url[k]); delete url[k]; } }, tipo = n => /\.(mp4|m4v|mov)$/i.test(n) ? 'video/mp4' : 'video/webm';
   // En un ordenador o un móvil se guardan en su navegador, como las canciones.
   const abrir = () => bd ||= new Promise((ok, no) => {
@@ -50,8 +50,8 @@ const VideosPi = (() => {
     deCarpeta(l) { suyos = {}; porAbrir = {}; fichas = {}; motivos = {}; leyendo = {}; enMemoria = []; suelta(); malos.clear(); for (const f of l) { const id = idDe(f.name); if (id) fichas[id] = porAbrir[id] = f; } },
     // Los va abriendo de fondo. «listo» avisa de cada uno.
     prepara(listo) { const son = porAbrir; return abreVarios(barajar(Object.entries(son)).map(([id, ficha]) => ({ id, ficha })), 3, () => porAbrir === son, async (x, f) => { if (porAbrir !== son) return; delete son[x.id]; suyos[x.id] = f.slice(0, f.size, tipo(f.name)); listo?.(); }); },
-    get repetidos() { return Object.keys(mios).filter(id => suyos[id] || porAbrir[id]).length; },
-    async quitaRepetidos() { const l = Object.keys(mios).filter(id => suyos[id] || porAbrir[id]); await orden('readwrite', s => { l.forEach(id => s.delete(id)); }).catch(() => {}); await this.lee(); },
+    get repetidos() { return Object.keys(mios).filter(id => !fichas[id]?.drive && (suyos[id] || porAbrir[id])).length; },
+    async quitaRepetidos() { const l = Object.keys(mios).filter(id => !fichas[id]?.drive && (suyos[id] || porAbrir[id])); await orden('readwrite', s => { l.forEach(id => s.delete(id)); }).catch(() => {}); await this.lee(); },
     todos: () => ({ ...mios, ...suyos }), copiados: () => mios, usa(o) { const puesto = document.querySelector('.clip.video')?.dataset.id; if (puesto && mios[puesto]) o = { ...o, [puesto]: mios[puesto] };      // el que se está viendo no se cambia
       for (const k in url) if (o[k] !== mios[k]) { URL.revokeObjectURL(url[k]); delete url[k]; } mios = o; suyos = {}; },
     async vaciar() { await orden('readwrite', s => s.clear()).catch(() => {}); mios = {}; suyos = {}; porAbrir = {}; suelta(); },
@@ -60,7 +60,14 @@ const VideosPi = (() => {
       const id = VIDEOS_PI.find(([, r]) => r.test(texto))?.[0], f = id && !malos.has(id) && fuente(id); if (!f) return '';
       return `<div class="clip video" data-id="${id}"><video muted loop playsinline autoplay src="${f}"></video></div>`;
     },
-    deYouTube(texto) { const id = VIDEOS_PI.find(([, r]) => r.test(texto))?.[0]; return id && (OTROS[id]?.[0] || id); },
+    // Los de la carpeta de Drive que no estén ya aquí: se baja solo el trozo de cada uno cuando va a tocar.
+    conDrive(vids, clave) {
+      deDrive = {}; for (const [id, f] of Object.entries(vids || {})) if (VIDEOS_PI.some(([x]) => x === id)) {
+        deDrive[id] = { name: f.nombre, drive: true, abre: async () => { const x = await Drive.trozo(f, clave); this.empieza(id, x.ini); return new File([x.blob], f.nombre); } };
+        if (!de(id) && !porAbrir[id] && !hay[id]) fichas[id] = porAbrir[id] = deDrive[id];
+      }
+    },
+    esDrive: id => !!fichas[id]?.drive,
     tiene: id => !!(de(id) || porAbrir[id] || hay[id]), copiado: id => !!mios[id] && !suyos[id] && !porAbrir[id],
     async quitar(id) { await orden('readwrite', s => s.delete(id)).catch(() => {}); if (url[id]) { URL.revokeObjectURL(url[id]); delete url[id]; } await this.lee(); },
     falla(id, por) { malos.add(id); if (por) motivos[id] = por; },
@@ -73,7 +80,7 @@ const VideosPi = (() => {
           const [f, b] = await leeEntero(f0, urge); if (fichas[id] !== f0) return;
           delete porAbrir[id]; suyos[id] = new Blob([b], { type: tipo(f.name) }); malos.delete(id); if (url[id]) { URL.revokeObjectURL(url[id]); delete url[id]; }
           enMemoria.push(id); while (enMemoria.length > 18) { const x = enMemoria.shift(); if (fichas[x]) { porAbrir[x] = fichas[x]; delete suyos[x]; if (url[x]) { URL.revokeObjectURL(url[x]); delete url[x]; } } }
-        } catch (e) { if (fichas[id] === f0) this.falla(id, `no se deja leer (${e?.name || 'error'})`); } finally { delete leyendo[id]; }
+        } catch (e) { if (fichas[id] === f0 && !f0.drive && deDrive[id]) { fichas[id] = porAbrir[id] = deDrive[id]; delete leyendo[id]; return this.asegura([id], urge); } if (fichas[id] === f0) this.falla(id, `no se deja leer (${f0.drive ? e?.message : e?.name || 'error'})`); } finally { delete leyendo[id]; }
       })());
     },
     listo: id => !!(de(id) || hay[id]), get listos() { return VIDEOS_PI.filter(([id]) => de(id) || hay[id]).length; },

@@ -151,11 +151,12 @@ function recibir(m) {
     }
     if (J.fase === 'sala' && !J.enJuego && Number.isInteger(m.b) && m.b !== p.pide) { ponerBicho(p, m.b); difundir(); }
     p.audio = !!m.a; const antes = p.on; p.on = true; p.visto = Date.now();
-    if (!antes) { p.clave = ''; difundir(); } else if (m.k !== p.k) enviarA(p, true); else ganchos.enviar(p.id, { f: 'eco' });
+    if (!antes) { p.clave = p.dvPide = ''; difundir(); } else if (m.k !== p.k) enviarA(p, true); else ganchos.enviar(p.id, { f: 'eco' });
     return;
   }
   if (!p) return ganchos.enviar(m.id, { f: J.sustituidos?.has(m.id) ? 'otro' : 'fuera' });
   p.on = true; p.visto = Date.now();
+  if (m.t === 'dv') { p.dv = Array.isArray(m.v) ? m.v.slice(0, 40) : []; p.dvMal = m.err ? String(m.err) : ''; return; }      // los vídeos que ya le han llegado
   if (J.pausa) return;
   const d = J.d, pasado = T() - J.ini;
   // El móvil mide su propio tiempo de reacción para compensar la latencia (hasta 1,5 s).

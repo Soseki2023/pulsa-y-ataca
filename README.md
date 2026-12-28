@@ -185,4 +185,4 @@ Las preguntas están en `preguntas/peques.csv` y `preguntas/canalla.csv`; lo que
 
 ## Vídeos en los demás móviles
 
-Los vídeos se ven en la tele o, sin tele, en el móvil que lleva la partida. Con **Enviar los vídeos a los móviles** en «Sí» (en la ventana **Vídeos** de los ajustes, o en plena partida con la pausa) les manda, directo de móvil a móvil, unos 30 segundos de cada vídeo que va a tocar. A quien no le llegue (redes que no dejan hablar a los móviles entre sí, iPhone) le sale desde YouTube y, si tampoco puede, la animación.
+Los vídeos se ven en la tele o, sin tele, en el móvil que lleva la partida. Con **Enviar los vídeos a los móviles** en «Sí» (en la ventana **Vídeos** de los ajustes, o en plena partida con la pausa) los demás móviles ven unos 30 segundos de cada vídeo que va a tocar. Con todos en la misma wifi van directos de aparato a aparato. Con datos eso no se puede, y cada móvil baja su trozo de la carpeta de Drive: hay que pulsar antes **Traer de Drive** y **Buscar**. En ese caso los jugadores reciben la clave de Google, así que ponle restricciones (solo esta web y solo Google Drive API). A quien no le llegue le sale la animación.

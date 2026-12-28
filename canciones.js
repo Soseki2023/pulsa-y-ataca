@@ -63,8 +63,14 @@ const Canciones = (() => {
         const t = await etiqueta(f).catch(() => null); c.audio = f; c.sabida = true; if (t) { c.nombre = limpiar(t).slice(0, 80); apunta(META, { ...apuntes(META, {}), [c.ficha.name]: c.nombre }); }
       });
     },
+    // En el móvil se lee entera solo la que va a sonar. Si el nombre no dice de quién es, se mira la etiqueta.
+    async carga(c, urge) {
+      if (!c.ficha || c.audio) return; const [f, b] = await leeEntero(c.ficha, urge), a = new File([b], f.name, { type: f.type });
+      if (!c.sabida) { const t = await etiqueta(a).catch(() => null); c.sabida = true; if (t) { c.nombre = limpiar(t).slice(0, 80); apunta(META, { ...apuntes(META, {}), [c.ficha.name]: c.nombre }); } }
+      c.audio = a;
+    },
     // Lista para sonar, o false si no se puede.
-    async lista(c) { if (!c.ficha || c.oida) return true; try { c.audio ||= await abreArchivo(c.ficha); return c.oida = await seOye(c.audio); } catch { return false; } },
+    async lista(c) { if (!c.ficha || c.oida) return true; try { await conTope(this.carga(c, true), 15000); return c.oida = await seOye(c.audio); } catch { return false; } },
     async juntas() { const ya = new Set(suyas.map(c => clave(c.nombre))); return [...suyas, ...(await this.todas()).filter(c => !ya.has(clave(c.nombre)))].sort((a, b) => a.nombre.localeCompare(b.nombre, 'es')); },
     async repetidas() { const ya = new Set(suyas.map(c => clave(c.nombre))); return (await this.todas()).filter(c => ya.has(clave(c.nombre))); },
     noPongas(id) { apunta(FUERA, [...new Set([...apuntes(FUERA, []), id.slice(2)])]); suyas = suyas.filter(c => c.id !== id); },
@@ -77,7 +83,9 @@ const Canciones = (() => {
       const l = [...archivos].filter(esAudio), ya = new Set((await this.todas()).map(c => clave(c.nombre))), r = { nuevas: 0, repetidas: 0, malas: 0, lleno: false };
       navigator.storage?.persist?.().catch(() => {});
       for (const [i, x] of l.entries()) {
-        avance?.(i + 1, l.length); let f; try { f = await abreArchivo(x); } catch { r.malas++; continue; }
+        avance?.(i + 1, l.length); let f = x; const facil = limpiar(deArchivo(x.name)).slice(0, 80);
+        if (x.abre && / - /.test(facil) && ya.has(clave(facil))) { r.repetidas++; continue; }      // ya estaba: ni se lee
+        if (x.abre) try { const [y, b] = await leeEntero(x, true).catch(() => leeEntero(x, true)); f = new File([b], y.name, { type: y.type }); } catch { r.malas++; continue; }
         const nombre = limpiar((await etiqueta(f).catch(() => null)) || deArchivo(f.name)).slice(0, 80);
         if (!nombre || ya.has(clave(nombre))) { r.repetidas++; continue; }
         if (!await seOye(f)) { r.malas++; continue; }

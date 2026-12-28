@@ -2,7 +2,7 @@
 <html lang="es"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>Vuzz: pantalla de la tele</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='14' fill='%23E4312B' stroke='%2317130F' stroke-width='3'/></svg>">
-<link rel="stylesheet" href="estilo.css?v=81">
+<link rel="stylesheet" href="estilo.css?v=82">
 <style>
 :root{--u:min(1vw,1.7778vh)}
 body{font-size:calc(var(--u)*1.7);overflow:hidden}
@@ -104,7 +104,7 @@ body.movil .temas{grid-template-columns:1fr 1fr}body.movil .temas button{padding
 .charla .pres{height:calc(var(--u)*13);flex:none}
 .charla .globito{width:auto;flex:1;min-height:calc(var(--u)*9.5);font-size:calc(var(--u)*2.2);padding:calc(var(--u)*1.2) calc(var(--u)*2)}
 body.movil .charla .pres{height:112px}body.movil .charla .globito{font-size:17px;min-height:92px;padding:12px 16px}
-</style><link rel="stylesheet" href="tema.css?v=81"></head><body>
+</style><link rel="stylesheet" href="tema.css?v=82"></head><body>
 <div id="t"><div id="sup"><div id="sup1"></div><div id="mandosTele" hidden></div><div id="sup2"></div></div><div id="barra"><i></i></div><main id="m"></main></div>
 <div id="pausa" hidden><h1>Pausa</h1><div id="mandosPausa"></div></div>
 <audio id="son"></audio><input type="file" id="mp3" accept="audio/*" multiple hidden><input type="file" id="carpeta" webkitdirectory multiple hidden><input type="file" id="cvid" webkitdirectory multiple hidden><input type="file" id="fvid" multiple hidden>
@@ -122,7 +122,7 @@ body.movil .charla .pres{height:112px}body.movil .charla .globito{font-size:17px
 <details><summary>Cómo preparar la carpeta y la clave</summary><ol><li>En Drive, comparte la carpeta: <b>Cualquier persona con el enlace</b>, Lector. Copia el enlace.</li><li>Entra en <a href="https://console.cloud.google.com/apis/library/drive.googleapis.com" target="_blank" rel="noopener">Google Drive API</a>, crea un proyecto si te lo pide y pulsa <b>Habilitar</b>.</li><li>En <a href="https://console.cloud.google.com/apis/credentials" target="_blank" rel="noopener">Credenciales</a>, pulsa <b>Crear credenciales</b> y <b>Clave de API</b>.</li><li>En restricciones de aplicación elige <b>Sitios web</b> y añade <b class="dori"></b>. En restricciones de API marca solo <b>Google Drive API</b>.</li><li>Copia la clave y pégala aquí. Se queda solo en este aparato.</li></ol></details>
 <progress id="dbar" max="1" value="0" hidden></progress><p id="dres" role="status"></p>
 <div class="mbot"><button id="dva">Buscar</button><button id="dfin" class="claro">Cerrar</button></div></dialog>
-<script src="lib/mqtt.min.js"></script><script src="lib/qrcode.js"></script><script src="lib/peerjs.min.js"></script><script src="red.js?v=81"></script><script src="comun.js?v=81"></script><script src="presentador.js?v=81"></script><script src="espectaculo.js?v=81"></script><script src="reglas.js?v=81"></script><script src="voces.js?v=81"></script><script src="carpetas.js?v=81"></script><script src="drive.js?v=81"></script><script src="canciones.js?v=81"></script><script src="envio.js?v=81"></script><script src="garabatos.js?v=81"></script><script src="modos.js?v=81"></script><script src="decorados.js?v=81"></script><script src="videospi.js?v=81"></script><script src="clips.js?v=81"></script><script src="ruidos.js?v=81"></script><script src="simon.js?v=81"></script><script src="sonidosclip.js?v=81"></script><script src="kamasutra.js?v=81"></script><script src="tacos.js?v=81"></script><script src="juego.js?v=81"></script><script src="bots.js?v=81"></script>
+<script src="lib/mqtt.min.js"></script><script src="lib/qrcode.js"></script><script src="lib/peerjs.min.js"></script><script src="red.js?v=82"></script><script src="comun.js?v=82"></script><script src="presentador.js?v=82"></script><script src="espectaculo.js?v=82"></script><script src="reglas.js?v=82"></script><script src="voces.js?v=82"></script><script src="carpetas.js?v=82"></script><script src="drive.js?v=82"></script><script src="canciones.js?v=82"></script><script src="envio.js?v=82"></script><script src="garabatos.js?v=82"></script><script src="modos.js?v=82"></script><script src="decorados.js?v=82"></script><script src="videospi.js?v=82"></script><script src="clips.js?v=82"></script><script src="ruidos.js?v=82"></script><script src="simon.js?v=82"></script><script src="sonidosclip.js?v=82"></script><script src="kamasutra.js?v=82"></script><script src="tacos.js?v=82"></script><script src="juego.js?v=82"></script><script src="bots.js?v=82"></script>
 <script>
 const $ = i => document.getElementById(i), m = $('m'), son = $('son');
 const KIOSKO = new URLSearchParams(location.search).has('kiosko'); document.documentElement.classList.toggle('kiosko', KIOSKO);     // Raspberry Pi: ver pi.sh
@@ -461,35 +461,58 @@ const textoEnvio = () => { const n = Envio.conectados, q = colaV[0]; return !n ?
 const pideVideos = () => { while (colaV.length < 8) { const x = repuesto.shift(); if (!x) break; if (!colaV.includes(x)) colaV.push(x); } Envio.pide([...ahoraV, ...colaV]); };
 let repuesto = [];
 // Se eligen antes de que toquen, para que dé tiempo a mandarlos; entre los elegidos, primero los que ya han llegado a más móviles.
-const aseguraVideos = l => { if (MOVIL) VideosPi.asegura(l).then(() => { if (J.enJuego) parent.tomaVideos?.(); }); };
 ganchos.ordenaVideos = (l, n) => {
-  if (!enviando()) { aseguraVideos(l.slice(0, n)); return l; }
-  const vale = new Set(l), q = colaV.filter(id => vale.has(id)).map((id, i) => [id, Envio.listos(id), i]).sort((a, b) => b[1] - a[1] || a[2] - b[2]).map(x => x[0]), r = [...q, ...l.filter(id => !q.includes(id))];
-  ahoraV = r.slice(0, n); aseguraVideos(ahoraV); colaV = q.filter(id => !ahoraV.includes(id)); repuesto = r.slice(n).filter(id => !colaV.includes(id)); pideVideos(); return r;
+  if (!MOVIL) return l;
+  const vale = new Set(l), q = [...ahoraV, ...colaV].filter((id, i, a) => vale.has(id) && a.indexOf(id) === i).map((id, i) => [id, +VideosPi.listo(id), Envio.listos(id), i]).sort((a, b) => b[1] - a[1] || b[2] - a[2] || a[3] - b[3]).map(x => x[0]), r = [...q, ...l.filter(id => !q.includes(id))];
+  ahoraV = r.slice(0, n); colaV = q.filter(id => !ahoraV.includes(id)); repuesto = r.slice(n).filter(id => !colaV.includes(id)); pideVideos(); adelanta(); return r;
 };
+// Las preguntas cuyo vídeo aún no se ha leído, para el final de la tanda.
+ganchos.ordenaTanda = l => MOVIL ? [...l.filter(q => !q.clip || !VideosPi.cual(q.p) || VideosPi.cual(q.p, true)), ...l.filter(q => q.clip && VideosPi.cual(q.p) && !VideosPi.cual(q.p, true))] : l;
 function revisaEnvio() {
-  const toca = enviando() && !!codigo && J.fase !== 'config' && J.fase !== 'fin' && (J.tema === 'canalla' || !['pregunta', 'solucion'].includes(J.fase));
-  if (!toca) { if (Envio.abierta) { Envio.cierra(); colaV = []; ahoraV = []; repuesto = []; } return; }
-  if (!Envio.abierta) Envio.abre(codigo, id => VideosPi.asegura([id]).then(() => VideosPi.fallos[id] ? null : VideosPi.archivo(id)), () => { if ($('envia')) $('envia').textContent = textoEnvio(); });
-  if (!colaV.length && !ahoraV.length) {      // en la sala: los primeros que saldrán si toca el canalla
+  const toca = VideosPi.cuantos > 0 && cfg.nivel !== 'peques' && (J.tema === 'canalla' || !['pregunta', 'solucion'].includes(J.fase)), manda = toca && enviando() && !!codigo && !['config', 'fin'].includes(J.fase);
+  if (!manda && Envio.abierta) Envio.cierra();
+  if (!toca) { colaV = []; ahoraV = []; repuesto = []; }
+  if (manda && !Envio.abierta) { Envio.abre(codigo, id => VideosPi.asegura([id]).then(() => VideosPi.fallos[id] ? null : VideosPi.archivo(id)), () => { if ($('envia')) $('envia').textContent = textoEnvio(); }); pideVideos(); }
+  const mal = VideosPi.fallos; if (colaV.some(id => mal[id] || !VideosPi.tiene(id))) { colaV = colaV.filter(id => !mal[id] && VideosPi.tiene(id)); pideVideos(); }
+  if (toca && !colaV.length && !ahoraV.length) {      // antes de empezar: los primeros que saldrán si toca el canalla
     let ya = []; try { ya = JSON.parse(localStorage.getItem('vuzz_vistos')) || []; } catch {}
     const ids = [...new Set((J.modos?.canalla?.banco || []).filter(q => q.clip).map(q => VideosPi.cual(q.p)).filter(Boolean))];
-    if (ids.length >= Math.min(8, VideosPi.cuantos)) { repuesto = [...barajar(ids.filter(id => !ya.includes(id))), ...ya.filter(id => ids.includes(id))]; pideVideos(); }
+    repuesto = [...barajar(ids.filter(id => !ya.includes(id))), ...ya.filter(id => ids.includes(id))]; pideVideos();
   }
+  adelanta(); if ($('estvid')) $('estvid').textContent = estadoVideos();
+}
+// Lee por adelantado, de uno en uno: tres vídeos, unas canciones y el resto de los vídeos que vienen.
+let adelantando = false;
+async function adelanta() {
+  if (adelantando || !MOVIL || !J.contados) return; adelantando = true;
+  try {
+    for (;;) {
+      const v = [...ahoraV, ...colaV], falta = v.find(id => !VideosPi.listo(id) && !VideosPi.fallos[id]), van = v.length - v.filter(id => !VideosPi.listo(id)).length;
+      let ya = []; try { ya = JSON.parse(localStorage.getItem('pya_sonadas')) || []; } catch {}
+      const c = cfg.rondas.musica && J.canciones.filter(x => !x.ficha || x.oida && !ya.includes(x.id)).length < 4 && barajar(J.canciones.filter(x => x.ficha && !x.oida && !x.mala && !ya.includes(x.id)))[0];
+      if (falta && (van < 3 || !c)) { await VideosPi.asegura([falta]); if (J.enJuego) parent.tomaVideos?.(); }
+      else if (c) { try { await Canciones.carga(c); if (!await Canciones.lista(c)) c.mala = true; } catch { c.mala = true; } }
+      else break;
+    }
+  } finally { adelantando = false; }
 }
 if (MOVIL) setInterval(revisaEnvio, 1000);
 // En la sala se dice si hay vídeos, y se prueba uno sin que se vea: mejor enterarse antes de empezar.
 let probado = '';
-const estadoVideos = () => { const n = VideosPi.cuantos, mal = Object.values(VideosPi.fallos); return !n ? 'Sin vídeos: saldrán animaciones.' : probado && probado !== 'bien' ? `Los vídeos no se ven: ${probado}.` : `${n} vídeos listos para el modo Canalla.${mal.length ? ` ${mal.length} no se ven.` : ''}`; };
-async function pruebaUno() {
-  probado = ''; const l = barajar(VIDEOS_PI.map(([id]) => id).filter(id => VideosPi.tiene(id))).slice(0, 3); if (!l.length) return; const caja = document.createElement('div'); let por = '';
-  for (const id of l) { por = await VideosPi.prueba(id, caja); if (!por) break; } caja.replaceChildren(); probado = por || 'bien'; if ($('estvid')) $('estvid').textContent = estadoVideos();
+const estadoVideos = () => {
+  const n = VideosPi.cuantos, mal = Object.keys(VideosPi.fallos).length, v = [...ahoraV, ...colaV], van = v.filter(id => VideosPi.listo(id)).length;
+  if (n && !v.length && mal) return `Los vídeos no se ven: ${Object.values(VideosPi.fallos)[0]}.`;
+  return !n ? 'Sin vídeos: saldrán animaciones.' : probado && probado !== 'bien' ? `Los vídeos no se ven: ${probado}.` : `${n} vídeos para el modo Canalla. ${van < v.length ? `Cargando los primeros: ${van} de ${v.length}.` : 'Los primeros ya están cargados.'}${mal ? ` ${mal} no se han podido leer.` : ''}`;
+};
+async function pruebaUno() {      // se prueba el primero que haya llegado
+  probado = ''; for (let i = 0; i < 60 && J.fase === 'sala'; i++) { const id = [...ahoraV, ...colaV].find(x => VideosPi.listo(x)); if (id) { probado = await VideosPi.prueba(id, document.createElement('div')) || 'bien'; break; } await new Promise(ok => setTimeout(ok, 1000)); }
+  if ($('estvid')) $('estvid').textContent = estadoVideos();
 }
 async function pruebaVideos(b) {
-  const l = barajar(VIDEOS_PI.map(([id]) => id).filter(id => VideosPi.tiene(id))).slice(0, 3), caja = $('vcaja'); b.disabled = true; caja.hidden = false; $('vprob').textContent = 'Probando…'; caja.scrollIntoView({ block: 'start' }); const mal = [];
-  for (const [i, id] of l.entries()) { const por = await VideosPi.prueba(id, caja.lastElementChild); if (por) mal.push(`${NOMBRE_VIDEO[id]}: ${por}`); $('vprob').textContent = `${i + 1} de ${l.length}: ${NOMBRE_VIDEO[id]}. ${por ? 'No se ve: ' + por : 'Se ve bien'}.`; await new Promise(ok => setTimeout(ok, 2500)); }
+  const l = barajar(VIDEOS_PI.map(([id]) => id).filter(id => VideosPi.tiene(id))).slice(0, 3), caja = $('vcaja'); b.disabled = true; caja.hidden = false; $('vprob').textContent = 'Probando…'; const tiempos = []; caja.scrollIntoView({ block: 'start' }); const mal = [];
+  for (const [i, id] of l.entries()) { $('vprob').textContent = `Leyendo ${NOMBRE_VIDEO[id]}…`; const t0 = performance.now(); let leido = 0; await VideosPi.asegura([id], true); leido = (performance.now() - t0) / 1000; const por = await VideosPi.prueba(id, caja.lastElementChild); tiempos.push(leido); if (por) mal.push(`${NOMBRE_VIDEO[id]}: ${por}`); $('vprob').textContent = `${i + 1} de ${l.length}: ${NOMBRE_VIDEO[id]}. ${por ? 'No se ve: ' + por : 'Se ve bien'}.`; await new Promise(ok => setTimeout(ok, 2500)); }
   caja.lastElementChild.replaceChildren(); probado = mal.length === l.length ? mal[0] : 'bien'; b.disabled = false;
-  $('vprob').textContent = mal.length ? `${l.length - mal.length} de ${l.length} se ven. ${mal.join('. ')}. Prueba con «Archivos sueltos» o «Guardar en el ${aparato}».` : `Los ${l.length} se ven bien.`;
+  $('vprob').textContent = mal.length ? `${l.length - mal.length} de ${l.length} se ven. ${mal.join('. ')}. Prueba con «Archivos sueltos» o «Guardar en el ${aparato}».` : `Los ${l.length} se ven bien.`; $('vprob').textContent += ` Ha tardado en leerlos ${tiempos.map(x => x.toFixed(1).replace('.', ',')).join(', ')} s.`;
 }
 /* --- canciones guardadas --- */
 async function leerMusica() { try { J.canciones = await Canciones.juntas(); } catch { J.canciones = []; } }
@@ -532,7 +555,7 @@ $('fvid').onchange = ev => { const l = [...ev.target.files]; ev.target.value = '
 async function copiaVideos(l) {
   let r = { total: 0 };
   try { r = await VideosPi.anadir(l, (i, n) => { J.notaVid = `Guardando vídeo ${i} de ${n}…`; $('vres').textContent = J.notaVid; if ($('notaMedios')) { $('notaMedios').hidden = false; $('notaMedios').textContent = J.notaVid; } }); } catch {}
-  J.notaVid = !r.total ? 'Ahí no hay vídeos del juego. El nombre tiene que acabar en el código, como [dQw4w9WgXcQ].mkv.' : r.lleno ? `No cabían todos: ${VideosPi.cuantos} guardados.` : '';
+  J.notaVid = !r.total ? 'Ahí no hay vídeos del juego. El nombre tiene que acabar en el código, como [dQw4w9WgXcQ].mkv.' : r.lleno ? `No cabían todos: ${VideosPi.cuantos} guardados.` : r.mal ? `${r.bien} guardados. ${r.mal} no se han podido leer: vuelve a pulsar Guardar y sigue con esos.` : '';
   if (J.notaVid) J.cuentaVid = J.notaVid; J.notaVid = ''; enAjustes();
 }
 // Carpetas que se usan sin copiar (ver carpetas.js)
@@ -549,8 +572,8 @@ const enAjustes = () => { if (J.fase === 'config') pintar(); if ($('videos').ope
 async function tomaCarpetas() {
   const fin = async (que, p) => { const mal = await p; if (mal) { J.malAbre = { ...J.malAbre, [que]: mal }; enAjustes(); } }; J.malAbre = {};
   let antes = Promise.resolve();      // las canciones, después de los vídeos: son más y se pueden abrir al tocarles
-  if (Carpetas.tengo('videos')) { VideosPi.deCarpeta(Carpetas.suma('videos')); antes = fin('v', VideosPi.prepara(() => { if (MOVIL && !['config', 'sala'].includes(J.fase)) parent.tomaVideos?.(); })); }
-  if (Carpetas.tengo('musica')) { Canciones.deCarpeta(Carpetas.suma('musica')); await leerMusica(); antes.then(() => fin('c', Canciones.prepara())); }
+  if (Carpetas.tengo('videos')) { VideosPi.perezoso = MOVIL; VideosPi.deCarpeta(Carpetas.suma('videos')); if (!MOVIL) antes = fin('v', VideosPi.prepara()); }
+  if (Carpetas.tengo('musica')) { Canciones.deCarpeta(Carpetas.suma('musica')); await leerMusica(); if (!MOVIL) antes.then(() => fin('c', Canciones.prepara())); }
 }
 const mirandola = () => { if ($('medios')) $('medios').textContent = 'Mirando la carpeta…'; };
 async function ponVideos(pedir) {

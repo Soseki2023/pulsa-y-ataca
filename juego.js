@@ -19,7 +19,7 @@ const cfg = { jugadores: 28, modo: 'equipos', equipos: 4, duracion: 'normal', vo
 let VEL = Number(new URLSearchParams(location.search).get('vel')) || 1; // solo para pruebas
 
 const J = { fase: 'config', d: {}, fin: 0, dur: 0, ronda: null, equipos: [], jug: new Map(), banco: [], todas: [], opiniones: [], palabras: [], usadas: new Set(), canciones: [], enJuego: false };
-const ganchos = { cambio() {}, sonido() {}, voz() {}, musica() {}, enviar() {}, trazo() {}, hablando: () => false, sonando: () => true, prepara() {}, ordenaVideos: l => l };
+const ganchos = { cambio() {}, sonido() {}, voz() {}, musica() {}, enviar() {}, trazo() {}, hablando: () => false, sonando: () => true, prepara() {}, ordenaVideos: l => l, ordenaTanda: l => l };
 // Nadie pisa al presentador: antes de pasar a otra cosa se espera a que acabe la frase, con un tope por si falla el audio.
 const acabarVoz = (tope = 9000) => espera(tope * VEL, () => J.saltar || !ganchos.hablando());
 
@@ -344,7 +344,7 @@ function sacar(n, conClip = false) {
   if (libres.length < n) { bolsa.forEach(q => J.usadas.delete(q.p)); libres = bolsa; }
   const clips = conClip ? J.banco.filter(q => q.clip) : []; let nuevos = clips.filter(q => !J.usadas.has(q.p)); if (nuevos.length < n) { clips.forEach(q => J.usadas.delete(q.p)); nuevos = clips; }
   const vistos = new Set(), kama = conClip && n > 2 && (conVideoHay() || Math.random() < .5) ? barajar(clips.filter(q => q.cat === 'Kamasutra' && !J.usadas.has(q.p) && !VideosPi.cual(q.p))).slice(0, 1) : [],      // con vídeos cargados, una de cada tanda es del Kamasutra dibujado; sin ellos, en la mitad de las tandas
-    suyos = conClip ? [...conVideo(n - kama.length), ...kama] : [], van = [...suyos, ...barajar(nuevos).filter(q => !suyos.includes(q) && !vistos.has(q.clip.split('.')[0]) && vistos.add(q.clip.split('.')[0])).slice(0, Math.max(0, Math.ceil(n * .4) - suyos.length))], l = barajar([...van, ...barajar(libres).slice(0, n - van.length)]); ganchos.prepara(l.flatMap(q => [q.p, `La respuesta es ${q.ok}.`]));
+    suyos = conClip ? [...conVideo(n - kama.length), ...kama] : [], van = [...suyos, ...barajar(nuevos).filter(q => !suyos.includes(q) && !vistos.has(q.clip.split('.')[0]) && vistos.add(q.clip.split('.')[0])).slice(0, Math.max(0, Math.ceil(n * .4) - suyos.length))], l = ganchos.ordenaTanda(barajar([...van, ...barajar(libres).slice(0, n - van.length)])); ganchos.prepara(l.flatMap(q => [q.p, `La respuesta es ${q.ok}.`]));
   return l.map(q => {
     J.usadas.add(q.p);
     const ops = barajar([q.ok, ...q.mal]);
@@ -355,7 +355,8 @@ async function preguntasMusica(n) {
   // Primero las que aún no han sonado en este aparato.
   let ya = []; try { ya = JSON.parse(localStorage.getItem('pya_sonadas')) || []; } catch {}
   const nuevas = barajar(J.canciones.filter(c => !ya.includes(c.id))), cola = [...nuevas, ...barajar(J.canciones.filter(c => ya.includes(c.id)))], toca = []; let mal = 0;
-  for (const c of cola) { if (toca.length === n || mal > 9) break; if (await Canciones.lista(c)) toca.push(c); else { mal++; J.canciones = J.canciones.filter(x => x !== c); } }      // las que no suenen se cambian por otra
+  cola.splice(0, nuevas.length, ...nuevas.filter(c => !c.ficha || c.oida), ...nuevas.filter(c => c.ficha && !c.oida));      // antes, las que ya están cargadas
+  for (const c of cola) { if (toca.length === n || mal > 3) break; if (await Canciones.lista(c)) toca.push(c); else { mal++; J.canciones = J.canciones.filter(x => x !== c); } }      // las que no suenen se cambian por otra
   try { localStorage.setItem('pya_sonadas', JSON.stringify(nuevas.length <= n ? toca.filter(c => !nuevas.includes(c)).map(c => c.id) : [...ya, ...toca.map(c => c.id)])); } catch {}
   return toca.map(c => {
     const ops = barajar([c, ...barajar(J.canciones.filter(x => x.nombre !== c.nombre)).slice(0, 3)]).map(x => x.nombre);
@@ -546,7 +547,7 @@ async function preguntaTodos(q, n, total) {
   if (q.audio) ganchos.musica('suena', q.audio); else ganchos.voz(q.texto);
   // Un vídeo propio se ve 20 segundos con sonido, desde que acaba la lectura, aunque ya hayan respondido todos.
   // Las canciones, igual.
-  const video = () => q.audio || q.clip && !ganchos.sinVideo?.() && VideosPi.cual(q.texto), minimo = ((q.audio ? 0 : durVoz(q.texto)) + 20500) * VEL;
+  const video = () => q.audio || q.clip && !ganchos.sinVideo?.() && VideosPi.cual(q.texto, true), minimo = ((q.audio ? 0 : durVoz(q.texto)) + 20500) * VEL;
   const dur = video() ? Math.max(tiempoPregunta(q), minimo + 1000 * VEL) : tiempoPregunta(q); fase('pregunta', { ...q, n, total }, dur);
   await espera(dur, () => activos().length && activos().every(p => p.r) && (T() - J.ini >= minimo || !video()));
   if (!activos().every(p => p.r)) await dormir(350);  // respuestas que venían de camino

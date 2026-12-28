@@ -103,5 +103,11 @@ const Carpetas = (() => {
 })();
 const abreArchivo = f => f.abre ? f.abre() : Promise.resolve(f);
 const conTope = (p, ms) => Promise.race([p, new Promise((_, no) => setTimeout(() => no(new DOMException('Tarda demasiado', 'TimeoutError')), ms))]);      // hay móviles que se quedan colgados con un archivo
+// Lectura entera, de uno en uno: en Android, pedir varios archivos a la vez atasca el móvil y no llega ninguno. Lo urgente se cuela.
+const leeEntero = (() => {
+  const cola = []; let va = false;
+  const sigue = async () => { if (va) return; va = true; for (let x; x = cola.shift();) try { x.ok(await conTope(abreArchivo(x.f).then(async f => [f, await f.arrayBuffer()]), 60000)); } catch (e) { x.no(e); } va = false; };
+  return (f, urge) => new Promise((ok, no) => { cola[urge ? 'unshift' : 'push']({ f, ok, no }); sigue(); });
+})();
 // Abre varios a la vez, sin prisa. «sigue» corta si ha llegado otra lista. Devuelve cuántos no se han podido abrir.
 async function abreVarios(l, cuantos, sigue, hecho) { let i = 0, mal = 0; await Promise.all(Array.from({ length: cuantos }, async () => { while (i < l.length && sigue()) { const x = l[i++]; try { await hecho(x, await conTope(abreArchivo(x.ficha), 20000)); } catch { mal++; } } })); return mal; }

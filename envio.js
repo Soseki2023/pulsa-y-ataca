@@ -45,7 +45,7 @@ const Envio = (() => {
       try {
         for (let id; sala === S && c.open && (id = S.quiero.find(q => !x.tiene.has(q) && !x.no.has(q)));) {
           if (!S.cortes.has(id)) S.cortes.set(id, Promise.resolve(archivo(id)).then(f => f && corta(f)).catch(() => null));
-          const k = await S.cortes.get(id); if (!k) { x.no.add(id); continue; }
+          const k = await S.cortes.get(id); if (!k) { S.cortes.delete(id); x.no.add(id); setTimeout(() => x.no.delete(id), 15000); continue; }      // no se pudo leer: se intenta otra vez luego
           VideosPi.empieza(id, k.ini); const b = await k.blob.arrayBuffer(), d = c.dataChannel; c.send(JSON.stringify({ id, n: b.byteLength, tipo: k.blob.type, ini: k.ini })); let q = 0;
           for (; q < b.byteLength && c.open && sala === S; q += TROZO) { while (d.bufferedAmount > LLENO && c.open && sala === S) await pausa(25); if (c.open) c.send(b.slice(q, q + TROZO)); }
           if (q < b.byteLength) return; x.no.add(id); const d2 = id; setTimeout(() => { if (!x.tiene.has(d2)) x.no.delete(d2); }, 20000);      // mandado; si no avisa de que lo tiene, se le vuelve a mandar
@@ -74,7 +74,7 @@ const Envio = (() => {
     (function prueba() {
       if (cli !== S) return; const p = S.p = new Peer(Red.opcionesPeer()); let c, o = null, l = [], n = 0, hecho = false;
       const otra = () => { if (hecho) return; hecho = true; p.destroy(); setTimeout(prueba, 5000); };
-      p.on('error', otra); p.on('disconnected', () => { if (!c?.open) otra(); }); setTimeout(() => { if (!c?.open) otra(); }, 15000);
+      p.on('error', otra); p.on('disconnected', () => { if (!c?.open) otra(); }); setTimeout(() => { if (!c?.open) otra(); }, 25000);
       p.on('open', () => {
         if (c) return; c = p.connect(idPeer(codigo), { reliable: true, serialization: 'raw' }); c.on('close', otra); c.on('error', otra);
         c.on('open', () => c.send(JSON.stringify({ tengo: VideosPi.recibidos() })));
@@ -87,8 +87,26 @@ const Envio = (() => {
     })();
   }
   function sale() { const S = cli; cli = null; S?.p?.destroy(); }
+  /* --- plan B: a quien no le llega (redes que no dejan hablar a los móviles entre sí, iPhone), desde YouTube --- */
+  // Se carga encima de la animación y solo se ve cuando arranca; si no puede, se queda la animación.
+  let yt = null;
+  addEventListener('message', ev => {
+    if (!yt || ev.source !== yt.f.contentWindow || !/youtube(-nocookie)?\.com$/.test(new URL(ev.origin).hostname)) return;
+    let o; try { o = typeof ev.data === 'string' ? JSON.parse(ev.data) : ev.data; } catch { return; }
+    if (o.event === 'onError') { yt.f.remove(); yt = null; return; }
+    const i = o.info || {}, est = o.event === 'onStateChange' ? o.info : i.playerState;
+    if (i.duration) yt.dura = i.duration;
+    if (est === 1 && !yt.va) { yt.va = true; if (yt.dura > 90) orden('seekTo', [yt.dura * .12, true]); yt.f.classList.add('va'); }
+  });
+  const dile = x => yt?.f.contentWindow?.postMessage(JSON.stringify(x), 'https://www.youtube-nocookie.com'), orden = (func, args = []) => dile({ event: 'command', func, args });
+  function desdeYouTube(caja, id) {
+    if (!caja || !id) return; const f = document.createElement('iframe'); f.className = 'yt'; f.allow = 'autoplay; encrypted-media'; f.title = 'Vídeo'; f.referrerPolicy = 'strict-origin-when-cross-origin'; f.tabIndex = -1;
+    f.src = `https://www.youtube-nocookie.com/embed/${id}?${new URLSearchParams({ autoplay: 1, mute: 1, playsinline: 1, controls: 0, rel: 0, loop: 1, playlist: id, disablekb: 1, fs: 0, iv_load_policy: 3, enablejsapi: 1, origin: location.origin })}`;
+    const y = yt = { f, va: false, dura: 0, pausa: false }; f.onload = () => { let n = 0; const t = setInterval(() => { if (yt !== y || y.va || ++n > 40) return clearInterval(t); dile({ event: 'listening', id: 1, channel: 'widget' }); }, 250); }; caja.append(f);
+  }
+  function pausaYouTube(si) { if (yt?.va && yt.f.isConnected && yt.pausa !== si) { yt.pausa = si; orden(si ? 'pauseVideo' : 'playVideo'); } }
   return {
-    corta, abre, cierra, entra, sale, get va() { return !!cli; }, get abierta() { return !!sala; },
+    desdeYouTube, pausaYouTube, corta, abre, cierra, entra, sale, get va() { return !!cli; }, get abierta() { return !!sala; },
     pide(l) { if (sala) { sala.quiero = l; sala.empuja(); } }, get conectados() { return sala?.con.size || 0; },
     listos(id) { let n = 0; sala?.con.forEach(x => { if (x.tiene.has(id)) n++; }); return n; }
   };

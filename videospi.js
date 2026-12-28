@@ -60,6 +60,7 @@ const VideosPi = (() => {
       const id = VIDEOS_PI.find(([, r]) => r.test(texto))?.[0], f = id && !malos.has(id) && fuente(id); if (!f) return '';
       return `<div class="clip video" data-id="${id}"><video muted loop playsinline autoplay src="${f}"></video></div>`;
     },
+    deYouTube(texto) { const id = VIDEOS_PI.find(([, r]) => r.test(texto))?.[0]; return id && (OTROS[id]?.[0] || id); },
     tiene: id => !!(de(id) || porAbrir[id] || hay[id]), copiado: id => !!mios[id] && !suyos[id] && !porAbrir[id],
     async quitar(id) { await orden('readwrite', s => s.delete(id)).catch(() => {}); if (url[id]) { URL.revokeObjectURL(url[id]); delete url[id]; } await this.lee(); },
     falla(id, por) { malos.add(id); if (por) motivos[id] = por; },

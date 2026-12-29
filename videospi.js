@@ -34,7 +34,7 @@ const VideosPi = (() => {
     },
     deQue: texto => VIDEOS_PI.find(([, r]) => r.test(texto))?.[0] || '',
     // Lo bajado, con su tipo y el segundo en que empieza.
-    async monta(b, nombre) { const v = new Blob([b], { type: /\.(mp4|m4v|mov)$/i.test(nombre) ? 'video/mp4' : 'video/webm' }); const t = await Recorta.inicio(v), m = MOMENTOS[idDe(nombre)]?.[0]; return { b: v, t: m > t && m - t < 15 ? m : t }; },
+    async monta(b, nombre) { const v = new Blob([b], { type: /\.(mp4|m4v|mov)$/i.test(nombre) ? 'video/mp4' : 'video/webm' }); const { b: listo, t } = await Recorta.prepara(v), m = MOMENTOS[idDe(nombre)]?.[0]; return { b: listo, t: m > t && m - t < 15 ? m : t }; },
     recibe(id, { b, t }) { quita(id); orden = [...orden.filter(x => x !== id), id]; while (orden.length > CABEN) quita(orden.shift()); mios[id] = b; malos.delete(id); this.empieza(id, t); },
     recibidos: () => Object.keys(mios), limpia() { Object.keys(mios).forEach(quita); orden = []; },
     // Baja los que falten, de uno en uno. Si no se puede, se vuelve a intentar pasado un rato.

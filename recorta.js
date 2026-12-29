@@ -35,6 +35,22 @@ const Recorta = (() => {
     x ||= { partes: [u] }; const b = new Blob(x.partes, { type: f.type }); return b.size > TOPE ? null : { blob: b, ini: x.ini };
   }
 
+  // Un grupo de mkv puede empezar entre dos imágenes completas, y con lo que hay hasta la siguiente algunos navegadores se atascan (AV1).
+  // Esos bloques de vídeo se marcan como relleno, sin mover nada. Devuelve en qué segundo está la primera imagen completa.
+  function limpia(u) {
+    const num = q => { let w = 1; while (w < 9 && !(u[q] & (0x80 >> (w - 1)))) w++; let n = u[q] & (0xFF >> w); for (let k = 1; k < w; k++) n = n * 256 + u[q + k]; return [n, w]; }, ancho = q => u[q] >= 0x80 ? 1 : u[q] >= 0x40 ? 2 : u[q] >= 0x20 ? 3 : 4;
+    const hijos = function* (q, fin) { while (q < fin && q < u.length) { const i = ancho(q), [n, w] = num(q + i), p = q + i + w; let id = 0; for (let k = 0; k < i; k++) id = id * 256 + u[q + k]; yield { q, id, p, fin: p + n }; q = p + n; } }, entero = e => { let t = 0; for (let k = e.p; k < e.fin; k++) t = t * 256 + u[k]; return t; };
+    const grupos = mira(u).grupos; if (!grupos.length) return null; let pista = 1;
+    for (let q = 0; q < grupos[0][0]; q++) if (u[q] === 0x16 && u[q + 1] === 0x54 && u[q + 2] === 0xAE && u[q + 3] === 0x6B) { const [n, w] = num(q + 4); for (const t of hijos(q + 4 + w, q + 4 + w + n)) if (t.id === 0xAE) { let n1 = 0, tipo = 0; for (const c of hijos(t.p, t.fin)) { if (c.id === 0xD7) n1 = entero(c); if (c.id === 0x83) tipo = entero(c); } if (tipo === 1) { pista = n1; break; } } break; }
+    for (const [i, seg] of grupos) {
+      const [n, w] = num(i + 4), ini = i + 4 + w; for (const e of hijos(ini, Math.min(u.length, ini + n))) {
+        let b = 0, clave = false; if (e.id === 0xA3) { b = e.p; clave = !!(u[b + 3] & 0x80); } else if (e.id === 0xA0) { clave = true; for (const c of hijos(e.p, e.fin)) { if (c.id === 0xA1) b = c.p; if (c.id === 0xFB) clave = false; } } else if ([0x1F43B675, 0x1C53BB6B].includes(e.id)) break;
+        if (!b || (u[b] & 0x7F) !== pista) continue; if (clave) return seg + ((u[b + 1] << 24 >> 16) | u[b + 2]) / 1000; u[e.q] = 0xEC;
+      }
+    }
+    return null;
+  }
+
   // De las canciones, un trozo del centro. En un MP3 se puede empezar en cualquier cuadro: se busca el primero entero y se mide cuántos bytes son.
   const SONAR = 32, KBPS = { 3: [0, 32, 40, 48, 56, 64, 80, 96, 112, 128, 160, 192, 224, 256, 320], 2: [0, 8, 16, 24, 32, 40, 48, 56, 64, 80, 96, 112, 128, 144, 160] }, HZ = { 3: [44100, 48000, 32000], 2: [22050, 24000, 16000], 0: [11025, 12000, 8000] };
   const cuadro = (u, i) => {
@@ -80,5 +96,7 @@ const Recorta = (() => {
     }
     return new Blob(partes, { type: 'video/webm' });
   }
-  return { video, son: async f => { const b = await cortaSon(f); if (!b) throw new Error('es muy grande y no se puede recortar'); return b; }, inicio: async b => (await corta(b))?.ini };
+  // Lo bajado, listo para ponerlo: { b, t }, con el segundo en que empieza.
+  async function prepara(f) { const u = new Uint8Array(await f.arrayBuffer()); if (u[0] !== 0x1A || u[1] !== 0x45) return { b: f, t: (await corta(f))?.ini }; const c = u.slice(), t = limpia(c); return t == null ? { b: f, t: mira(u).grupos[0]?.[1] } : { b: new Blob([c], { type: f.type }), t }; }
+  return { video, son: async f => { const b = await cortaSon(f); if (!b) throw new Error('es muy grande y no se puede recortar'); return b; }, prepara, limpia };
 })();

@@ -8,7 +8,7 @@ const Nube = (() => {
   try { const v = leeK('vuzz_drive'); if (dir(v.clave) && !leeK(K).dir) localStorage.setItem(K, JSON.stringify({ dir: dir(v.clave), l: [...Object.values(v.vids || {}), ...(v.cans || [])].map(f => f.nombre) })); for (const k of ['vuzz_drive', 'vuzz_canciones_meta', 'vuzz_sin_videos', 'vuzz_sin_musica', 'pya_musica_pi']) localStorage.removeItem(k); } catch {}
   async function pide(url) {
     let e; for (const t of [0, 1500, 5000]) {
-      if (t) await pausa(t); let r; try { r = await fetch(url, { signal: AbortSignal.timeout?.(45000) }); if (r.ok) return r; } catch { e = new Error('no hay conexión con Server'); continue; }
+      if (t) await pausa(t); let r; try { r = await fetch(url, { cache: 'no-store', signal: AbortSignal.timeout?.(45000) }); if (r.ok) return r; } catch { e = new Error('no hay conexión con Server'); continue; }
       e = new Error((await r.json().catch(() => ({}))).error || (r.status === 429 ? 'Server ha llegado al límite de hoy' : `Server responde con un error (${r.status})`)); if (r.status < 500 && r.status !== 429) break;
     } throw e;
   }

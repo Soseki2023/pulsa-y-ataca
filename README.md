@@ -38,6 +38,8 @@ Todos salen de un almacén propio en Cloudflare; el juego no usa carpetas, archi
 
 ### Vídeos y canciones en Cloudflare
 
+De cada vídeo se coge hacia el 12 % de lo que dura. Si lo bueno está en otro sitio, al subirlo se puede decir en qué segundo empieza, o dejarlo fijo en `MOMENTOS` (`videospi.js`). Para cambiar uno ya subido: elegir el archivo y marcar «Sustituir los que ya están».
+
 `subir.html` recorta los vídeos y las canciones en el navegador (unos 30 segundos de cada uno) y los sube a un almacén R2 de Cloudflare, a través de un Worker (`nube/worker.js`). La página explica cómo prepararlo. La contraseña de subida es el secreto `CLAVE` del Worker y no está en el repositorio. Para jugar no hace falta contraseña: quien tenga la dirección del Worker y use el juego puede leer los archivos, y la dirección está en `nube.js` (`FIJA`): cualquiera que cree una partida usa esos vídeos y canciones. Para dejar de compartirlos, vacía `FIJA`, o borra el Worker en Cloudflare. Para usar otro almacén en un aparato, vale el enlace `#nube=…` que da la página, o en **Server**, dentro de los ajustes. El Worker solo atiende a `https://soseki2023.github.io` y no deja pasar de 9,5 GB.
 
 Para conectar una tele o la Raspberry sin escribir la dirección: en ella, **Conectar con Server**, y se escanea el código con un móvil ya conectado (`#pasar=…`, vale una sola vez y con la ventana abierta).

@@ -52,11 +52,18 @@ const Recorta = (() => {
     return m ? new Blob([u.slice(p + m.i, p + m.i + Math.ceil(m.ritmo * SONAR))], { type: 'audio/mpeg' }) : u.length < 12e6 ? new Blob([u], { type: tipo }) : null;
   }
   // De un archivo grande se leen solo los trozos que hacen falta. Se tantea dónde cae el 12 % (ver mkv).
-  async function video(f) {
+  // Si se pide un momento, [desde, hasta], se mira el archivo entero para dar con él.
+  async function video(f, momento) {
     const tam = f.size, SEG = SEGUNDOS, pideTrozo = async (a, z) => new Uint8Array(await f.slice(Math.floor(a), Math.ceil(z)).arrayBuffer());
     const entero = async () => { const x = await corta(new File([f], f.name, { type: /\.(mp4|m4v|mov)$/i.test(f.name) ? 'video/mp4' : 'video/webm' })); if (!x) throw new Error('es muy grande y no se puede recortar'); return x.blob; };
-    if (tam < 1.3e6 || !/\.(mkv|webm)$/i.test(f.name)) return entero();
+    if (momento && !/\.(mkv|webm)$/i.test(f.name)) throw new Error('para elegir el segundo tiene que ser .mkv o .webm');
+    if (!momento && tam < 1.3e6 || !/\.(mkv|webm)$/i.test(f.name)) return entero();
     let cab = await pideTrozo(0, 262144), m = mira(cab); if (!m.grupos.length) { cab = await pideTrozo(0, 2e6); m = mira(cab); }
+    if (momento) {
+      const g = [], LEE = 8e6; for (let p = 0; p < tam; p += LEE) for (const [i, t] of mira(await pideTrozo(p, Math.min(tam, p + LEE + 40))).grupos) if (i < LEE && t >= (g.at(-1)?.[1] ?? 0) && (!m.dura || t <= m.dura)) g.push([p + i, t]);
+      const a = g.filter(x => x[1] <= momento[0]).pop(), z = g.find(x => x[1] >= momento[1]); if (!a || momento[0] - a[1] > 15) throw new Error('no llega a ese segundo');
+      const b = new Blob([f.slice(0, g[0][0]), f.slice(a[0], z ? z[0] : tam)], { type: 'video/webm' }); if (b.size > TOPE) throw new Error('es muy grande y no se puede recortar'); return b;
+    }
     if (!m.grupos.length || !m.dura) return entero();
     const g0 = m.grupos[0][0], ritmo = tam / m.dura, quiero = m.dura > 90 ? m.dura * .12 : 0; let ini = m.grupos[0][1], pos = g0;
     if (quiero) {

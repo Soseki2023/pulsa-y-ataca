@@ -34,13 +34,13 @@ Durante la partida, pincha o toca la pantalla y salen arriba unos segundos los b
 
 ## Vídeos y canciones
 
-Todos salen de un almacén propio en Cloudflare; el juego no usa carpetas, archivos sueltos, copias en el navegador ni Google Drive. En los ajustes, **Canciones** y **Vídeos** enseñan lo que hay (y los vídeos que faltan, con su código) y **Cloudflare** conecta el aparato.
+Todos salen de un almacén propio en Cloudflare; el juego no usa carpetas, archivos sueltos, copias en el navegador ni Google Drive. En los ajustes, **Canciones** y **Vídeos** enseñan lo que hay (y los vídeos que faltan, con su código) y **Server** enseña lo que ocupan y deja cambiar de almacén.
 
 ### Vídeos y canciones en Cloudflare
 
-`subir.html` recorta los vídeos y las canciones en el navegador (unos 30 segundos de cada uno) y los sube a un almacén R2 de Cloudflare, a través de un Worker (`nube/worker.js`). La página explica cómo prepararlo. La contraseña de subida es el secreto `CLAVE` del Worker y no está en el repositorio. Para jugar no hace falta contraseña: quien tenga la dirección del Worker y use el juego puede leer los archivos, así que **no pongas esa dirección en el repositorio**. Se configura en cada aparato con el enlace privado `#nube=…` que da la página, o en **Cloudflare**, dentro de los ajustes. El Worker solo atiende a `https://soseki2023.github.io` y no deja pasar de 9,5 GB.
+`subir.html` recorta los vídeos y las canciones en el navegador (unos 30 segundos de cada uno) y los sube a un almacén R2 de Cloudflare, a través de un Worker (`nube/worker.js`). La página explica cómo prepararlo. La contraseña de subida es el secreto `CLAVE` del Worker y no está en el repositorio. Para jugar no hace falta contraseña: quien tenga la dirección del Worker y use el juego puede leer los archivos, y la dirección está en `nube.js` (`FIJA`): cualquiera que cree una partida usa esos vídeos y canciones. Para dejar de compartirlos, vacía `FIJA`, o borra el Worker en Cloudflare. Para usar otro almacén en un aparato, vale el enlace `#nube=…` que da la página, o en **Server**, dentro de los ajustes. El Worker solo atiende a `https://soseki2023.github.io` y no deja pasar de 9,5 GB.
 
-Para conectar una tele o la Raspberry sin escribir la dirección: en ella, **Conectar con Cloudflare**, y se escanea el código con un móvil ya conectado (`#pasar=…`, vale una sola vez y con la ventana abierta).
+Para conectar una tele o la Raspberry sin escribir la dirección: en ella, **Conectar con Server**, y se escanea el código con un móvil ya conectado (`#pasar=…`, vale una sola vez y con la ventana abierta).
 
 ## Raspberry Pi como tele
 

@@ -129,7 +129,7 @@ UNIDAD
     echo "Listo. El juego tiene que estar saliendo en la pantalla, sin reiniciar."
     echo "  Volver a abrirlo:   sudo systemctl start pulsa-y-ataca"
     echo "  Cerrarlo:           sudo systemctl stop pulsa-y-ataca"
-    echo "  Vídeos y música:    en el juego, toca «Conectar con Cloudflare» y escanea el código con tu móvil"
+    echo "  Vídeos y música:    salen solos, no hay que copiar nada"
     echo "  Si no se ve nada:   journalctl -b -u pulsa-y-ataca -n 40 --no-pager"
     return
   fi

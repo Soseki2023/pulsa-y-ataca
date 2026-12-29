@@ -70,6 +70,11 @@ const REGLAS = {
   refranes: { t: 'Acaba el refrán', g: ['Sale un refrán a medias y cuatro finales.', 'Tocad el bueno. Los otros tres me los he inventado yo, y no estoy nada arrepentido.', 'Quien antes acierta, más puntos gana. Si falláis, no perdéis nada.'],
     s: ['Sale un refrán a medias y cuatro finales.', 'Toca el bueno. Los otros tres me los he inventado yo, y no estoy nada arrepentido.', 'Cuanto antes aciertes, más puntos ganas. Si fallas, no pierdes nada.'],
     c: [['Haz', 'Toca el final del refrán'], ['Ganas', 'Hasta 200 puntos, según lo rápido que seas'], ['Si fallas', 'No pierdes nada']] },
+  letra: { t: 'Al pie de la letra',
+    g: ['Yo pregunto algo, y salen cuatro letras. Las mismas para todos.', 'Escribid en el móvil una respuesta que empiece por cada letra. Vale una palabra o una frase corta.', { si: 'jurado', f: 'Después, el jurado sois vosotros. Os llegarán respuestas de otros, sin nombre, y decidís si valen.' }, { si: 'jurado', f: 'Cada respuesta buena son 100 puntos. Si no la ha puesto nadie más, 150.' }, { si: 'jurado', f: 'Y al final se vota la más graciosa, que se lleva otros 200.' }],
+    s: ['Yo pregunto algo, y salen cuatro letras.', 'Escribe una respuesta que empiece por cada letra. Vale una palabra o una frase corta.', 'Son 100 puntos por cada una. Y si las tienes todas, cuanto antes acabes, más puntos.'],
+    c: [['Haz', 'Escribe algo que empiece por cada letra'], ['Jurado', 'Decidís entre todos qué vale'], ['Ganas', '100 cada una, 150 si es única'], ['La más graciosa', '200 puntos más']],
+    cs: [['Haz', 'Escribe algo que empiece por cada letra'], ['Ganas', '100 cada una, y más si acabas pronto']] },
   frases: { t: 'Acaba la frase', g: ['Sale una frase a medias y cada uno elige un final.', 'Tres veces en toda la partida puedes pedir otros cuatro finales.', 'Un jugador hace de juez y se queda con el mejor, sin saber de quién es. Todos seréis jueces.', 'El dueño del final elegido gana 200 puntos. El resto, nada.'],
     c: [['Juegas', 'Elige el final más bruto de los cuatro'], ['Si eres juez', 'Quédate con el mejor, sin saber de quién es'], ['Cambiar', 'Tres veces en toda la partida'], ['Ganas', '200 si eligen el tuyo. El resto, nada']] },
   frasesyo: { t: 'Acaba la frase', g: ['Sale una frase a medias y cuatro finales.', 'Elegid el que creáis que más gracia me hace a mí. Si acertáis, 200 puntos.'], s: ['Sale una frase a medias y cuatro finales.', 'Elige el que creas que más gracia me hace a mí. Si aciertas, 200 puntos.'],
@@ -201,5 +206,6 @@ const VUELVE = {
   ataque: ['¡Vuelven los ataques! Acierta rápido y elige a tu víctima.', 'Otra ronda de ataques. Id pensando a quién le tenéis ganas.'],
   duelo: ['Segundo asalto contra mí. Yo sigo con los puntos que tenía.', 'Vuelve nuestro duelo. Donde lo dejamos.'],
   ronca: ['Don Ronquido se ha vuelto a dormir. ¿Otra visita a su cuarto?', 'Vuelta al cuarto de Don Ronquido. De puntillas.'],
+  letra: ['Otra vez, al pie de la letra. Pregunta nueva y letras nuevas.', 'Vuelven las letras. Y el jurado, que sois vosotros.'],
   patata: ['¡Vuelve el globo! Acertad y pasadlo.', 'Otro globo que se hincha. Ya sabéis cómo acaba.']
 };

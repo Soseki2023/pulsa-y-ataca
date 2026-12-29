@@ -15,7 +15,7 @@ const PATATAS = { corta: 2, normal: 3, larga: 4 };      // tandas de patata cali
 const ROBO = 150, ESPERA_HIELO = 5000, CRONO = [7, 30];   // el reloj a ciegas pide un tiempo al azar entre estos segundos
 
 const cfg = { jugadores: 28, modo: 'equipos', equipos: 4, duracion: 'normal', voz: true, nivel: 'normal',
-  rondas: { todos: true, pulsador: true, parejas: true, mayoria: true, musica: true, ataque: true, dibujo: true, patata: true, ronca: true, frases: true, presentador: true, retos: true, simon: true, final: true, ruleta: true } };
+  rondas: { todos: true, pulsador: true, parejas: true, mayoria: true, musica: true, ataque: true, dibujo: true, patata: true, ronca: true, frases: true, presentador: true, retos: true, simon: true, final: true, letra: true, ruleta: true } };
 let VEL = Number(new URLSearchParams(location.search).get('vel')) || 1; // solo para pruebas
 
 const J = { fase: 'config', d: {}, fin: 0, dur: 0, ronda: null, equipos: [], jug: new Map(), banco: [], todas: [], opiniones: [], palabras: [], usadas: new Set(), canciones: [], enJuego: false };
@@ -81,7 +81,7 @@ const temasVoto = () => J.modos?.canalla?.banco.length ? [...TEMAS, NIVELES.find
 const votosTema = () => temasVoto().map(([id]) => activos().filter(p => p.voto === id).length);
 const temaDe = id => [...TEMAS, ...NIVELES].find(t => t[0] === id) || TEMAS.at(-1);
 const hayVoto = () => cfg.nivel === 'normal';
-const valeSi = () => ({ equipos: porEquipos(), individual: !porEquipos(), ruleta: cfg.rondas.ruleta, esPeques: cfg.nivel === 'peques', noPeques: cfg.nivel !== 'peques' });
+const valeSi = () => ({ equipos: porEquipos(), individual: !porEquipos(), ruleta: cfg.rondas.ruleta, jurado: J.enJuego ? !pocos() : cfg.jugadores > 2, esPeques: cfg.nivel === 'peques', noPeques: cfg.nivel !== 'peques' });
 const reglasDe = (id, solo) => { const p = id === 'bienvenida' && PRESENTA[cfg.nivel]?.bienvenida || reglasModo(id) || REGLAS[id], v = valeSi(); return (solo && p.s || p.g).filter(f => !f.si || v[f.si]).map(f => f.f || f); };
 const refranes = () => J.refranes?.[cfg.nivel] || [], hayRefranes = () => cfg.rondas.frases !== false && !!refranes().length;
 function elegirTema(id) {                    // sin id, gana el más votado; si hay empate, a suertes; sin votos, el remix
@@ -195,6 +195,7 @@ function recibir(m) {
     if (d2 === 0 || (d2 === 1 && largo >= 5)) { p.r = { v: 0, rt }; p.casi = false; ganchos.sonido('entra'); }
     else { p.casi = d2 <= 2 && largo >= 4; p.ult = txt; p.fallos++; J.dib.intentos.push({ p, txt }); J.dib.intentos = J.dib.intentos.slice(-7); }
   }
+  else if (String(m.t).startsWith('letra')) { if (!recibirLetra(p, m)) return; }
   else if (m.t === 'ronca' && J.fase === 'ronca') { if (!robar(p, m)) return; }
   else if (m.t === 'simon' && J.fase === 'simonToca' && p.sim == null && J.simon.has(p) && m.n === d.n && Array.isArray(m.v) && m.v.length && m.v.length <= d.sec.length) {
     p.sim = m.v.length === d.sec.length && m.v.every((x, i) => x === d.sec[i]) ? 'bien' : 'mal'; if (p.sim === 'bien') { p.v = d.sec.length; p.simMs += rt; }
@@ -235,6 +236,7 @@ function vista(p) {
   if (f === 'frase') Object.assign(v, { n: d.n, texto: d.texto, juez: p.juez, mano: p.mano, cambios: p.cambios, r: p.fin, sinjuez: !d.grupos[0].juez });
   if (f === 'jurado') { const g = d.grupos[p.grupo]; Object.assign(v, { n: d.n, texto: d.texto, juez: p.juez, r: g?.elegida ?? null, quien: g?.juez.nombre, finales: g?.ops.map(o => o.t) || [] }); }
   if (f === 'fraseRes') Object.assign(v, { n: d.n, nq: d.k, texto: d.texto, juez: d.g.juez?.nombre, ...(d.lee ? { lee: true, ganan: [] } : { final: d.g.final, ganan: d.g.ganan.map(x => x.nombre), mio: d.g.ganan.includes(p) }), grupo: d.grupos.length > 1 ? d.k + 1 : 0, tuyo: p.grupo === d.k });
+  if (f.startsWith('letra')) Object.assign(v, vistaLetra(p, f, d));
   if (f === 'turno') Object.assign(v, { n: d.n, it: d.it, texto: d.texto, pct: d.pct, quien: d.quien, b: J.turno?.bicho, mio: J.turno === p, ops: J.turno === p || J.sinTele ? d.ops : null, malas: d.malas });
   if (f === 'patata') {
     const x = J.patatas.find(x => x.p === p && !x.pum);
@@ -427,7 +429,7 @@ async function intro(id) {
   J.ronda = { nombre }; J.plato = id === 'bienvenida' ? 'base' : id; J.saltar = false; ganchos.sonido('ronda');
   if (cfg.rondas.presentador) {
     if (!['bienvenida', 'ultima', 'crono', 'semaforo'].includes(id)) frases.unshift(chascarrillo());     // rompe el hielo antes de las reglas
-    return escena(nombre, frases, frases, solo && R.cs || R.c, id !== 'bienvenida');
+    return escena(nombre, frases, frases, (solo || id === 'letra' && pocos()) && R.cs || R.c, id !== 'bienvenida');
   }
   const texto = frases.join(' '); ganchos.voz(`${nombre}. ${texto}`);
   fase('intro', { titulo: nombre, texto, telon: true }, TIEMPO.intro + TELON); await espera(TIEMPO.intro + TELON, () => J.saltar); if (J.saltar) ganchos.voz('');
@@ -1071,7 +1073,7 @@ function hacerPlan(gente = jugadores().length) {
     musica: r.musica && J.canciones?.length >= 4 && tandas(n), ataque: r.ataque && tandas(n), ronca: r.ronca && unos(RONQUIDOS[cfg.duracion]), patata: r.patata && unos(PATATAS[cfg.duracion]),
     frases: r.frases !== false && cfg.nivel === 'canalla' && J.modos?.canalla?.frases?.length && tandas(vueltasFrase(gente)),
     refranes: hayRefranes() && tandas(Math.ceil(n * .7)),
-    parejas: r.parejas && [PAREJAS[cfg.duracion]], dibujo: r.dibujo && J.palabrasDe?.length && [1], retos: r.retos && [1], simon: r.simon && [1]      // estas van enteras y una sola vez
+    parejas: r.parejas && [PAREJAS[cfg.duracion]], dibujo: r.dibujo && J.palabrasDe?.length && [1], retos: r.retos && [1], letra: r.letra !== false && preguntasLetra().length && unos(VECES_LETRA[cfg.duracion]), simon: r.simon && [1]      // las de una sola vez van enteras
   }).filter(([, t]) => t);
   // Cada prueba reparte sus tandas a lo largo de toda la partida. Entre varios sorteos se queda uno sin repeticiones seguidas.
   let plan = null, peor = Infinity;
@@ -1106,7 +1108,7 @@ async function jugar() {
   try {
     const hace = {
       todos: n => rondaTest(sacar(n, true)), pulsador: n => rondaPulsador(sacar(n)), parejas: n => rondaParejas(n), mayoria: n => rondaMayoria(n), musica: async n => { const l = await preguntasMusica(n); if (l.length) await rondaTest(l); },
-      ronca: n => rondaRonca(n), ataque: n => (entidades().length < 2 ? rondaDuelo : rondaAtaque)(sacar(n, true)), dibujo: () => (activos().length < 2 ? rondaGarabatos : rondaDibujo)(), patata: n => rondaPatata(n), retos: () => rondaRetos(), simon: () => rondaSimon(), refranes: n => rondaRefranes(n), frases: n => rondaFrases(n, !J.queda.includes('frases')), final: () => rondaFinal()
+      ronca: n => rondaRonca(n), ataque: n => (entidades().length < 2 ? rondaDuelo : rondaAtaque)(sacar(n, true)), dibujo: () => (activos().length < 2 ? rondaGarabatos : rondaDibujo)(), patata: n => rondaPatata(n), retos: () => rondaRetos(), simon: () => rondaSimon(), refranes: n => rondaRefranes(n), letra: n => rondaLetra(n), frases: n => rondaFrases(n, !J.queda.includes('frases')), final: () => rondaFinal()
     };
     // la misma prueba se presenta de otra forma si no hay rivales
     const cual = id => id === 'mayoria' && pocos() ? 'opino' : id === 'ataque' && entidades().length < 2 ? 'duelo' : id === 'dibujo' && activos().length < 2 ? 'garabatos' : id === 'frases' && pocos() ? 'frasesyo' : id;

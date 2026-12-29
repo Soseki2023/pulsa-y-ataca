@@ -72,6 +72,10 @@ En todos los modos. Se encienden cuatro colores en un orden, cada uno con su son
 
 Solo en el modo canalla. 47 preguntas de la categoría «Kamasutra» en `preguntas/canalla.csv`. Cada postura sale como un jeroglífico cómico con su nombre dibujado al pie de la letra; las escenas están en `kamasutra.js`.
 
+## Al pie de la letra
+
+El presentador pregunta algo y salen cuatro letras (tres en Peques), las mismas para todos. Cada uno escribe en su móvil algo que empiece por cada letra; el artículo y los acentos no cuentan. Después, cada móvil juzga varias respuestas de otros, sin nombre, y al final se vota la mejor. 100 puntos por respuesta válida, 150 si nadie más la ha puesto y 200 más para la más votada; por equipos, la media. Con menos de tres jugadores no hay jurado, y en solitario se guarda el récord. Las preguntas están en `letra.csv` (`Modo;Pregunta`) y la lógica en `letra.js`.
+
 ## Acaba el refrán
 
 En el modo normal, con cualquier tema, y en Peques. Sale un refrán a medias y cuatro finales: uno bueno y tres inventados. No hay juez: responden todos a la vez y puntúan según el orden, de 200 a 50. Al resolverlo, el presentador lee el refrán entero. Están en `refranes.csv` y, los de Peques, más fáciles, en `refranes-peques.csv` (principio, final bueno y tres falsos). Mientras esta prueba está encendida, los refranes no salen en las demás. Se quita con el mismo botón que «Acaba la frase»: **Frases y refranes**.

@@ -29,6 +29,9 @@ const Bots = (() => {
     if (J.fase === 'ataque' && J.ataques.some(a => a.p === p)) haz(azar(1500, 5000), () => ({ t: 'ataque', arma: uno(d.armas), rival: uno(entidades().filter(e => e !== ent(p)))?.id }));
     if (J.fase === 'parejas') haz(azar(2500, 5000), () => { b.en += azar(1800, 5200) * (1.4 - s); b.sigue = (p.v || 0) + 1 < d.pares; return { t: 'par', v: (p.v || 0) + 1 }; });
     if (J.fase === 'frase' && p.mano) haz(azar(2500, 12000), () => { if (p.cambios && Math.random() < .25) { b.en += azar(1500, 4000); b.sigue = true; return { t: 'cambia', n: p.cambios }; } return { t: 'final', v: Math.floor(Math.random() * 4) }; });
+    if (J.fase === 'letra') haz(azar(9000, 30000), () => ({ t: 'letra', n: d.n, fin: 1, v: d.letras.map(l => Math.random() < .3 + s * .6 ? uno(BOT_LETRA[l] || ['']) : '') }));
+    if (J.fase === 'letraJuez' && p.jz?.length) { let i = 0; haz(azar(2000, 4000), () => { b.en += azar(1200, 2600); b.sigue = i + 1 < p.jz.length; return { t: 'letraJuez', n: d.n, i: i++, v: uno([0, 1, 1, 1, 2]) }; }); }
+    if (J.fase === 'letraVoto') { const l = d.cands.map((_, i) => i).filter(i => !d.cands[i].ps.includes(p)); if (l.length) haz(azar(3000, 9000), () => ({ t: 'letraVoto', n: d.n, v: uno(l) })); }
     if (J.fase === 'jurado' && p.juez) haz(azar(3000, 9000), () => ({ t: 'juzga', v: Math.floor(Math.random() * J.d.grupos[p.grupo].ops.length) }));
     if (J.fase === 'dibElige' && J.dib.p === p) haz(azar(1000, 2500), () => ({ t: 'elige', v: Math.floor(Math.random() * d.palabras.length) }));
     if (J.fase === 'dibujo' && J.dib.p === p) {

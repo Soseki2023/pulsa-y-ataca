@@ -74,6 +74,7 @@ const presentadorVuela = () => `<svg class="vuelo" viewBox="-60 -40 790 1330" ro
 <path d="M140 1040C140 930 535 930 535 1040C535 1085 140 1085 140 1040Z" fill="#E4312B" stroke="#17130F" stroke-width="10"/><path d="M185 1010C205 980 250 966 295 962" fill="none" stroke="#fff" stroke-width="15" stroke-linecap="round" opacity=".7"/>
 <svg x="0" y="-10" width="667" height="1000" overflow="visible">${presentador('0 0 667 1000')}</svg></g></svg>`;
 const rotulo = t => t === 'Vuzz' ? logo() : esc(t);      // el nombre del juego siempre es el logo
+const fichasLetra = l => `<div class="fichas-letra">${l.map((x, i) => `<b style="--i:${i}">${x}</b>`).join('')}</div>`;
 const conPresentador = (n, saltar) => `<div class="escena${n.risa ? ' rie' : ''}" data-guasa="${n.risa ? 9 : n.guasa || 0}"><div class="habla"><h1>${rotulo(n.titulo)}</h1><div class="globito"><p></p></div><div class="puntos">${n.frases.map(() => '<i></i>').join('')}</div>${n.resumen ? `<dl class="resumen">${n.resumen.map(([a, b]) => `<div><dt>${esc(a)}</dt><dd>${esc(b)}</dd></div>`).join('')}</dl>` : ''}${saltar || ''}</div>${presentador()}</div>`;
 // ms: tiempo desde que empezó la escena. tiempos: [inicio, fin de la voz] de cada frase.
 // La voz puede empezar tarde (espera a que acabe un efecto o a que cargue): donde suena, manda ella y no el reloj.

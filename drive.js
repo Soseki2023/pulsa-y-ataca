@@ -1,14 +1,19 @@
 /* Descarga de una carpeta de Google Drive compartida con «cualquier persona con el enlace»: baja lo que falte y lo guarda en este navegador, para jugar sin depender de Drive.
-   Hace falta una clave de API de Google. La pone quien juega y se queda en su aparato; no está en el repositorio. */
+   También vale un almacén propio en Cloudflare (nube/worker.js, y se llena con subir.html): entonces la clave es su dirección, https://….workers.dev.
+   Con Drive hace falta una clave de API de Google. La pone quien juega y se queda en su aparato; no está en el repositorio. */
 const Drive = (() => {
   const API = 'https://www.googleapis.com/drive/v3/files', CARPETA = 'application/vnd.google-apps.folder', ATAJO = 'application/vnd.google-apps.shortcut', K = 'vuzz_drive';
   const lee = () => { try { return JSON.parse(localStorage.getItem(K)) || {}; } catch { return {}; } }, apunta = o => { try { localStorage.setItem(K, JSON.stringify({ ...lee(), ...o })); } catch {} };
   const espera = ms => new Promise(r => setTimeout(r, ms));
   let corta = null;
+  // La dirección del almacén de Cloudflare, o nada si no lo es.
+  const nube = t => { const m = String(t || '').trim().toLowerCase().match(/^(?:https:\/\/)?([\w-]+(?:\.[\w-]+)+\.workers\.dev)(?:\/.*)?$/); return m ? 'https://' + m[1] : ''; };
+  const urlDe = (f, clave) => nube(clave) ? `${nube(clave)}/a/${encodeURIComponent(f.id)}` : `${API}/${f.id}?${new URLSearchParams({ alt: 'media', supportsAllDrives: 'true', key: clave })}`;
   const idDe = t => (t.match(/\/folders\/([\w-]{10,})/) || t.match(/[?&]id=([\w-]{10,})/) || t.trim().match(/^([\w-]{20,})$/) || [])[1] || '', llaveDe = t => (t.match(/[?&]resourcekey=([\w-]+)/i) || [])[1] || '';
   class Fallo extends Error { constructor(m, sigue) { super(m); this.sigue = sigue; } }
   async function explica(r) {
     let e = {}; try { e = (await r.json()).error || {}; } catch {}
+    if (/\.workers\.dev\//.test(r.url)) return new Fallo(typeof e === 'string' ? e : `El almacén de Cloudflare responde con un error (${r.status}).`, r.status === 429 || r.status >= 500 && r.status !== 507);
     const d = JSON.stringify(e);
     if (/API_KEY_INVALID|API key not valid|keyInvalid/i.test(d)) return new Fallo('La clave no es correcta. Cópiala otra vez entera.');
     if (/REFERRER|referer/i.test(d)) return new Fallo(`La clave no admite esta web. En sus restricciones de sitios web pon ${location.origin}/*`);
@@ -25,10 +30,19 @@ const Drive = (() => {
     }
     throw f;
   }
+  // Cómo se lee un archivo a trozos: de internet, o del propio aparato al subirlo.
+  const lector = (f, clave) => {
+    if (f.archivo) return async (a, z) => new Uint8Array(await (a == null ? f.archivo : f.archivo.slice(Math.floor(a), Math.ceil(z))).arrayBuffer());
+    const senal = new AbortController().signal; return async (a, z) => {
+      const r = await pide(urlDe(f, clave), f.llave && `${f.id}/${f.llave}`, senal, a == null ? {} : { Range: `bytes=${Math.floor(a)}-${Math.min(f.tam, Math.ceil(z)) - 1}` }), b = new Uint8Array(await r.arrayBuffer());
+      return a != null && r.status === 200 ? b.slice(Math.floor(a), Math.ceil(z)) : b;
+    };
+  };
   return {
-    lee, apunta, idDe, para() { corta?.abort(); }, get va() { return !!corta; },
+    lee, apunta, idDe, nube, para() { corta?.abort(); }, get va() { return !!corta; },
     // Lista de archivos de la carpeta y sus subcarpetas: [{ id, llave, nombre, tam }]
     async lista(enlace, clave, avisa) {
+      if (nube(enlace)) { corta = new AbortController(); try { const l = await (await pide(nube(enlace) + '/lista', '', corta.signal)).json(); avisa?.(l.length); return l.map(f => ({ id: f.nombre, nombre: f.nombre, tam: f.tam })); } finally { corta = null; } }
       const id = idDe(enlace); if (!id) throw new Fallo('Eso no parece el enlace de una carpeta de Drive.'); if (!clave) throw new Fallo('Falta la clave de Google.');
       corta = new AbortController(); const senal = corta.signal, l = [], vistas = new Set();
       try {
@@ -50,12 +64,9 @@ const Drive = (() => {
     },
     // Solo los segundos que se van a ver de un vídeo, sin bajarlo entero: { blob, ini }. Se tantea dónde cae el 12 % (ver mkv en envio.js).
     async trozo(f, clave) {
-      const senal = new AbortController().signal, tam = f.tam, SEG = 32, pideTrozo = async (a, z) => {
-        const u = `${API}/${f.id}?${new URLSearchParams({ alt: 'media', supportsAllDrives: 'true', key: clave })}`, r = await pide(u, f.llave && `${f.id}/${f.llave}`, senal, a == null ? {} : { Range: `bytes=${Math.floor(a)}-${Math.min(tam, Math.ceil(z)) - 1}` });
-        const b = new Uint8Array(await r.arrayBuffer()); return a != null && r.status === 200 ? b.slice(Math.floor(a), Math.ceil(z)) : b;
-      };
+      const tam = f.tam, SEG = 32, pideTrozo = lector(f, clave);
       const entero = async () => { if (tam > 25e6) throw new Fallo('Ese vídeo es muy grande para mandarlo.'); const x = await Envio.corta(new File([await pideTrozo()], f.nombre, { type: /\.(mp4|m4v|mov)$/i.test(f.nombre) ? 'video/mp4' : 'video/webm' })); if (!x) throw new Fallo('Ese vídeo es muy grande para mandarlo.'); return x; };
-      if (tam < 1.3e6 || !/\.(mkv|webm)$/i.test(f.nombre)) return entero();
+      if (tam < 1.3e6 || nube(clave) && tam < 15e6 || !/\.(mkv|webm)$/i.test(f.nombre)) return entero();
       let cab = await pideTrozo(0, 262144), m = Envio.mira(cab); if (!m.grupos.length) { cab = await pideTrozo(0, 2e6); m = Envio.mira(cab); }
       if (!m.grupos.length || !m.dura) return entero();
       const g0 = m.grupos[0][0], ritmo = tam / m.dura, quiero = m.dura > 90 ? m.dura * .12 : 0; let ini = m.grupos[0][1], pos = g0;
@@ -75,11 +86,8 @@ const Drive = (() => {
     },
     // Un trozo de una canción, sin bajarla entera (ver cortaSon en envio.js: sale el mismo).
     async son(f, clave) {
-      const senal = new AbortController().signal, tam = f.tam, pideTrozo = async (a, z) => {
-        const r = await pide(`${API}/${f.id}?${new URLSearchParams({ alt: 'media', supportsAllDrives: 'true', key: clave })}`, f.llave && `${f.id}/${f.llave}`, senal, a == null ? {} : { Range: `bytes=${a}-${Math.min(tam, z) - 1}` }), b = new Uint8Array(await r.arrayBuffer());
-        return a != null && r.status === 200 ? b.slice(a, z) : b;
-      };
-      if (/\.mp3$/i.test(f.nombre)) {
+      const tam = f.tam, pideTrozo = lector(f, clave);
+      if (/\.mp3$/i.test(f.nombre) && !(nube(clave) && tam < 2.5e6)) {      // lo pequeño del almacén ya se subió recortado
         const p = Envio.dondeMp3(Envio.etiquetaMp3(await pideTrozo(0, 10)), tam), a = await pideTrozo(p, p + 3e5), m = Envio.mp3(a);
         if (m) { const falta = m.i + Math.ceil(m.ritmo * Envio.SONAR); return new Blob([a.slice(m.i, falta), ...(falta > a.length && p + a.length < tam ? [await pideTrozo(p + a.length, p + falta)] : [])], { type: 'audio/mpeg' }); }
       }
@@ -91,7 +99,7 @@ const Drive = (() => {
       const cuenta = ya => { if (!r.corte && (ya || performance.now() - ult > 250)) { ult = performance.now(); avisa(hechos, bytes.reduce((a, b) => a + b, 0)); } }, para = m => { r.corte ||= m; mio.abort(); };
       const uno = async (f, i) => {
         try {
-          const res = await pide(`${API}/${f.id}?${new URLSearchParams({ alt: 'media', supportsAllDrives: 'true', key: clave })}`, f.llave && `${f.id}/${f.llave}`, senal), trozos = [], m = res.body.getReader();
+          const res = await pide(urlDe(f, clave), f.llave && `${f.id}/${f.llave}`, senal), trozos = [], m = res.body.getReader();
           for (;;) { const { done, value } = await m.read(); if (done) break; trozos.push(value); bytes[i] += value.length; cuenta(); }
           if (f.tam && bytes[i] < f.tam) throw new Fallo('Se ha cortado la conexión.', true);
           const g = turno.then(() => r.corte ? 'no' : guarda(new File(trozos, f.nombre), f)); turno = g.catch(() => {});
@@ -113,15 +121,24 @@ const Drive = (() => {
       const dato = f => ({ id: f.id, llave: f.llave, tam: f.tam, nombre: f.nombre }), vids = {}; for (const f of l) { const id = VideosPi.idDe(f.nombre); if (id && f.tam) vids[id] ||= dato(f); }
       const cans = l.filter(f => f.tam && Canciones.SIRVE.test(f.nombre)).map(dato); apunta({ enlace, clave, vids: Object.keys(vids).length ? vids : null, cans: cans.length ? cans : null }); return { vids, cans };
     },
+    // Lo que haya hoy en Cloudflare, sin tener que buscarlo otra vez al subir algo nuevo. Lo que se quitó aquí no vuelve.
+    async refresca() {
+      const d = lee(), n = nube(d.clave); if (!n || !d.vids && !d.cans) return;
+      const l = await Promise.race([this.lista(n, n), espera(6000)]).catch(() => null); if (!l?.length) return; this.guardaLista(l, n, n); apunta({ ...(d.vids ? {} : { vids: null }), ...(d.cans ? {} : { cans: null }) });
+    },
     // Enlace privado para otro aparato. Todo va detrás de la almohadilla: esa parte no se manda a ningún servidor.
-    paraOtro() { const d = lee(); return d.enlace && d.clave ? new URL('./', location.href).href + '#drive=' + btoa(JSON.stringify([idDe(d.enlace), llaveDe(d.enlace), d.clave])).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '') : ''; },
+    paraOtro() { const d = lee(); if (nube(d.clave)) return new URL('./', location.href).href + '#nube=' + nube(d.clave).slice(8); return d.enlace && d.clave ? new URL('./', location.href).href + '#drive=' + btoa(JSON.stringify([idDe(d.enlace), llaveDe(d.enlace), d.clave])).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '') : ''; },
     async deOtro() {
+      const n = nube(location.hash.match(/^#nube=([\w.-]+)$/)?.[1]); if (n) { history.replaceState(null, '', location.pathname + location.search); if (confirm('¿Usar en este aparato los vídeos y la música de este enlace?\n\nAcéptalo solo si el enlace es tuyo.')) await this.usa(n, n); return; }
       const t = location.hash.match(/^#drive=([\w-]+)/)?.[1]; if (!t) return; history.replaceState(null, '', location.pathname + location.search);      // que no se quede a la vista ni en el historial
       let id, llave, clave; try { [id, llave, clave] = JSON.parse(atob(t.replace(/-/g, '+').replace(/_/g, '/'))); if (!idDe(id) || !/^[\w-]{4,100}$/.test(clave)) throw 0; } catch { return alert('Ese enlace está incompleto. Cópialo otra vez entero.'); }
       if (!confirm('¿Usar en este aparato la carpeta de Drive de este enlace?\n\nAcéptalo solo si el enlace es tuyo.')) return;
-      const enlace = `https://drive.google.com/drive/folders/${id}${llave ? '?resourcekey=' + encodeURIComponent(llave) : ''}`; apunta({ enlace, clave });
-      try { const { vids, cans } = this.guardaLista(await this.lista(enlace, clave), enlace, clave), x = { v: Object.keys(vids).length, c: cans.length }, y = Medios.lee() || { v: 0, c: 0 }; Medios.apunta(Math.max(x.v, y.v), Math.max(x.c, y.c)); alert(`Listo. En Drive hay ${Medios.texto(x)}, y ya se pueden usar aquí.`); location.reload(); }
-      catch (e) { alert(`La clave ha quedado guardada, pero no se ha podido leer la carpeta: ${e.message}`); }
+      const enlace = `https://drive.google.com/drive/folders/${id}${llave ? '?resourcekey=' + encodeURIComponent(llave) : ''}`; await this.usa(enlace, clave);
+    },
+    async usa(enlace, clave) {
+      apunta({ enlace, clave });
+      try { const { vids, cans } = this.guardaLista(await this.lista(enlace, clave), enlace, clave), x = { v: Object.keys(vids).length, c: cans.length }, y = Medios.lee() || { v: 0, c: 0 }; Medios.apunta(Math.max(x.v, y.v), Math.max(x.c, y.c)); alert(`Listo. ${nube(clave) ? 'En Cloudflare' : 'En Drive'} hay ${Medios.texto(x)}, y ya se pueden usar aquí.`); location.reload(); }
+      catch (e) { alert(`${nube(clave) ? 'La dirección ha quedado guardada, pero no se ha podido leer el almacén' : 'La clave ha quedado guardada, pero no se ha podido leer la carpeta'}: ${e.message}`); }
     }
   };
 })();

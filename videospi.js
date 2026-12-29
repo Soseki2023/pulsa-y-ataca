@@ -54,7 +54,7 @@ const VideosPi = (() => {
     async quitaRepetidos() { const l = Object.keys(mios).filter(id => !fichas[id]?.drive && (suyos[id] || porAbrir[id])); await orden('readwrite', s => { l.forEach(id => s.delete(id)); }).catch(() => {}); await this.lee(); },
     todos: () => ({ ...mios, ...suyos }), copiados: () => mios, usa(o) { const puesto = document.querySelector('.clip.video')?.dataset.id; if (puesto && mios[puesto]) o = { ...o, [puesto]: mios[puesto] };      // el que se está viendo no se cambia
       for (const k in url) if (o[k] !== mios[k]) { URL.revokeObjectURL(url[k]); delete url[k]; } mios = o; suyos = {}; },
-    async vaciar() { await orden('readwrite', s => s.clear()).catch(() => {}); mios = {}; suyos = {}; porAbrir = {}; suelta(); },
+    async vaciar() { await orden('readwrite', s => s.clear()).catch(() => {}); mios = {}; suyos = {}; porAbrir = {}; fichas = {}; deDrive = {}; suelta(); },
     perezoso: false, cual(texto, ya) { const id = VIDEOS_PI.find(([, r]) => r.test(texto))?.[0]; return id && !malos.has(id) && (de(id) || hay[id] || !ya && this.perezoso && porAbrir[id]) ? id : ''; },
     html(texto) {
       const id = VIDEOS_PI.find(([, r]) => r.test(texto))?.[0], f = id && !malos.has(id) && fuente(id); if (!f) return '';
@@ -62,10 +62,10 @@ const VideosPi = (() => {
     },
     // Drive va antes que una carpeta del móvil: leerla puede atascar el móvil entero, y entonces no se ve nada. Lo guardado en el navegador sí va primero.
     // Los de la carpeta de Drive que no estén ya aquí: se baja solo el trozo de cada uno cuando va a tocar.
-    conDrive(vids, clave) {
+    conDrive(vids, clave, faltan) {      // faltan: solo los que no haya aquí de ninguna forma
       deDrive = {}; for (const [id, f] of Object.entries(vids || {})) if (VIDEOS_PI.some(([x]) => x === id)) {
         deDrive[id] = { name: f.nombre, drive: true, abre: async () => { const x = await Drive.trozo(f, clave); this.empieza(id, x.ini); return new File([x.blob], f.nombre); } };
-        if (!mios[id] && !hay[id] && !(suyos[id] && fichas[id]?.drive)) { if (suyos[id]) { delete suyos[id]; if (url[id]) { URL.revokeObjectURL(url[id]); delete url[id]; } } fichas[id] = porAbrir[id] = deDrive[id]; }
+        if (faltan ? !this.tiene(id) || fichas[id]?.drive && !suyos[id] : !mios[id] && !hay[id] && !(suyos[id] && fichas[id]?.drive)) { if (suyos[id]) { delete suyos[id]; if (url[id]) { URL.revokeObjectURL(url[id]); delete url[id]; } } fichas[id] = porAbrir[id] = deDrive[id]; }
       }
     },
     // Si el que hay aquí no arranca, se deja y se coge el de Drive. Dice si había otro que probar.

@@ -38,9 +38,13 @@ En los ajustes, la zona **Música, vídeos y voz** tiene los botones **Canciones
 
 Quien crea la partida en su móvil puede añadir una carpeta de vídeos y otra de canciones desde los ajustes. En Chrome y Edge, de ordenador o de Android (132 o posterior), los archivos se leen de la carpeta sin copiarlos (`carpetas.js`): se eligen una vez (se pueden sumar varias, con sus subcarpetas), y si el navegador no conserva el permiso hay que pulsar «Abrir música» o «Abrir vídeos». En los demás se usan hasta cerrar el juego, o se copian al navegador si se pide. Los vídeos se ven y suenan solo ahí; los demás móviles ven la animación. La carpeta necesita Chrome de Android o iOS 18.4; en otros, «Archivos sueltos».
 
+### Vídeos y canciones en Cloudflare
+
+`subir.html` recorta los vídeos y las canciones en el navegador (unos 30 segundos de cada uno) y los sube a un almacén R2 de Cloudflare, a través de un Worker (`nube/worker.js`). La página explica cómo prepararlo. La contraseña de subida es el secreto `CLAVE` del Worker y no está en el repositorio. Para jugar no hace falta contraseña: quien tenga la dirección del Worker y use el juego puede leer los archivos, así que **no pongas esa dirección en el repositorio**. Se configura en cada aparato con el enlace privado `#nube=…` que da la página, o en «Traer de internet». El Worker solo atiende a `https://soseki2023.github.io` y no deja pasar de 9,5 GB.
+
 ### Traer de Drive
 
-En las ventanas de canciones y de vídeos, «Traer de Drive» baja una carpeta compartida con enlace (con subcarpetas) y la guarda en el navegador (`drive.js`). Necesita una clave de API de Google con «Google Drive API», limitada a `https://soseki2023.github.io/*`. La clave se escribe en el juego y se queda en ese aparato: no la pongas en el repositorio.
+En las ventanas de canciones y de vídeos, «Traer de internet» baja una carpeta compartida con enlace (con subcarpetas) y la guarda en el navegador (`drive.js`). Necesita una clave de API de Google con «Google Drive API», limitada a `https://soseki2023.github.io/*`. La clave se escribe en el juego y se queda en ese aparato: no la pongas en el repositorio.
 
 ## Raspberry Pi como tele
 
@@ -185,6 +189,6 @@ Las preguntas están en `preguntas/peques.csv` y `preguntas/canalla.csv`; lo que
 
 ## Vídeos y canciones en los demás móviles
 
-Los vídeos se ven en la tele o, sin tele, en el móvil que lleva la partida. Con **Enviar los vídeos a los móviles** en «Sí» (en la ventana **Vídeos** de los ajustes, o en plena partida con la pausa) los demás móviles ven unos 30 segundos de cada vídeo que va a tocar. Con todos en la misma wifi van directos de aparato a aparato. Con datos eso no se puede, y cada móvil baja su trozo de la carpeta de Drive: hay que pulsar antes **Traer de Drive** y **Buscar**. En ese caso los jugadores reciben la clave de Google, así que ponle restricciones (solo esta web y solo Google Drive API). A quien no le llegue le sale la animación. Con las canciones es igual, pero solo se mandan a los móviles que tengan el altavoz encendido.
+Los vídeos se ven en la tele o, sin tele, en el móvil que lleva la partida. Con **Enviar los vídeos a los móviles** en «Sí» (en la ventana **Vídeos** de los ajustes, o en plena partida con la pausa) los demás móviles ven unos 30 segundos de cada vídeo que va a tocar. Con todos en la misma wifi van directos de aparato a aparato. Con datos eso no se puede, y cada móvil baja su trozo de la carpeta de Drive: hay que pulsar antes **Traer de internet** y **Buscar**. En ese caso los jugadores reciben la clave de Google, así que ponle restricciones (solo esta web y solo Google Drive API). A quien no le llegue le sale la animación. Con las canciones es igual, pero solo se mandan a los móviles que tengan el altavoz encendido.
 
-La clave no está en el repositorio, que es público. En **Traer de Drive**, el botón **Pasar a otro aparato** da un enlace y un QR privados con la clave y la carpeta: se abren una vez en cada aparato propio y queda configurado.
+La clave no está en el repositorio, que es público. En **Traer de internet**, el botón **Pasar a otro aparato** da un enlace y un QR privados con la clave y la carpeta: se abren una vez en cada aparato propio y queda configurado.

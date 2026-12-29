@@ -47,6 +47,7 @@ const Canciones = (() => {
   const META = 'vuzz_canciones_meta', FUERA = 'vuzz_canciones_no', apuntes = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) || d; } catch { return d; } }, apunta = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
   let suyas = [], deDrive = [];
   return {
+    nombreDe: async f => { const n = limpiar(deArchivo(f.name)).slice(0, 80); return / - /.test(n) ? n : limpiar(await etiqueta(f).catch(() => null) || n).slice(0, 80); },
     SIRVE: /\.(mp3|m4a|aac|ogg|oga|opus|wav|flac)$/i,
     deCarpeta(l) {
       const meta = Object.fromEntries(Object.entries(apuntes(META, {})).map(([k, v]) => [k.split('|')[0], v])), fuera = new Set(apuntes(FUERA, [])), ya = new Set(), sale = [];

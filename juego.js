@@ -356,7 +356,7 @@ async function preguntasMusica(n) {
   // Primero las que aún no han sonado en este aparato.
   let ya = []; try { ya = JSON.parse(localStorage.getItem('pya_sonadas')) || []; } catch {}
   const nuevas = barajar(J.canciones.filter(c => !ya.includes(c.id))), cola = [...nuevas, ...barajar(J.canciones.filter(c => ya.includes(c.id)))], toca = []; let mal = 0;
-  cola.splice(0, nuevas.length, ...nuevas.filter(c => !c.ficha || c.oida), ...nuevas.filter(c => c.ficha && !c.oida));      // antes, las que ya están cargadas
+  cola.splice(0, nuevas.length, ...nuevas.filter(c => c.oida), ...nuevas.filter(c => !c.oida));      // antes, las que ya están cargadas
   cola.splice(0, cola.length, ...ganchos.ordenaMusica(cola));
   for (const c of cola) { if (toca.length === n || mal > 3) break; if (await Canciones.lista(c)) toca.push(c); else { mal++; J.canciones = J.canciones.filter(x => x !== c); } }      // las que no suenen se cambian por otra
   try { localStorage.setItem('pya_sonadas', JSON.stringify(nuevas.length <= n ? toca.filter(c => !nuevas.includes(c)).map(c => c.id) : [...ya, ...toca.map(c => c.id)])); } catch {}

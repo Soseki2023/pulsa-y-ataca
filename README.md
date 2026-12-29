@@ -32,19 +32,15 @@ El enlace del juego es siempre `https://soseki2023.github.io/pulsa-y-ataca/`, y 
 
 Durante la partida, pincha o toca la pantalla y salen arriba unos segundos los botones **Pausa**, **Saltar** (las explicaciones) u **Otra prueba**, **Terminar** y **Pantalla completa**; saltar una prueba y terminar piden un segundo toque. Con teclado, **espacio** pausa y **Escape** termina. No recargues la página de la tele ni la dejes en segundo plano. Si un móvil se bloquea o se recarga, vuelve a entrar con sus puntos.
 
-## Música y vídeos en el móvil
+## Vídeos y canciones
 
-En los ajustes, la zona **Música, vídeos y voz** tiene los botones **Canciones** y **Vídeos**: cada uno abre una ventana con la lista y todo lo necesario para añadir y quitar. En la de vídeos salen también los que faltan, con su código.
-
-Quien crea la partida en su móvil puede añadir una carpeta de vídeos y otra de canciones desde los ajustes. En Chrome y Edge, de ordenador o de Android (132 o posterior), los archivos se leen de la carpeta sin copiarlos (`carpetas.js`): se eligen una vez (se pueden sumar varias, con sus subcarpetas), y si el navegador no conserva el permiso hay que pulsar «Abrir música» o «Abrir vídeos». En los demás se usan hasta cerrar el juego, o se copian al navegador si se pide. Los vídeos se ven y suenan solo ahí; los demás móviles ven la animación. La carpeta necesita Chrome de Android o iOS 18.4; en otros, «Archivos sueltos».
+Todos salen de un almacén propio en Cloudflare; el juego no usa carpetas, archivos sueltos, copias en el navegador ni Google Drive. En los ajustes, **Canciones** y **Vídeos** enseñan lo que hay (y los vídeos que faltan, con su código) y **Cloudflare** conecta el aparato.
 
 ### Vídeos y canciones en Cloudflare
 
-`subir.html` recorta los vídeos y las canciones en el navegador (unos 30 segundos de cada uno) y los sube a un almacén R2 de Cloudflare, a través de un Worker (`nube/worker.js`). La página explica cómo prepararlo. La contraseña de subida es el secreto `CLAVE` del Worker y no está en el repositorio. Para jugar no hace falta contraseña: quien tenga la dirección del Worker y use el juego puede leer los archivos, así que **no pongas esa dirección en el repositorio**. Se configura en cada aparato con el enlace privado `#nube=…` que da la página, o en «Traer de internet». El Worker solo atiende a `https://soseki2023.github.io` y no deja pasar de 9,5 GB.
+`subir.html` recorta los vídeos y las canciones en el navegador (unos 30 segundos de cada uno) y los sube a un almacén R2 de Cloudflare, a través de un Worker (`nube/worker.js`). La página explica cómo prepararlo. La contraseña de subida es el secreto `CLAVE` del Worker y no está en el repositorio. Para jugar no hace falta contraseña: quien tenga la dirección del Worker y use el juego puede leer los archivos, así que **no pongas esa dirección en el repositorio**. Se configura en cada aparato con el enlace privado `#nube=…` que da la página, o en **Cloudflare**, dentro de los ajustes. El Worker solo atiende a `https://soseki2023.github.io` y no deja pasar de 9,5 GB.
 
-### Traer de Drive
-
-En las ventanas de canciones y de vídeos, «Traer de internet» baja una carpeta compartida con enlace (con subcarpetas) y la guarda en el navegador (`drive.js`). Necesita una clave de API de Google con «Google Drive API», limitada a `https://soseki2023.github.io/*`. La clave se escribe en el juego y se queda en ese aparato: no la pongas en el repositorio.
+Para conectar una tele o la Raspberry sin escribir la dirección: en ella, **Conectar con Cloudflare**, y se escanea el código con un móvil ya conectado (`#pasar=…`, vale una sola vez y con la ventana abierta).
 
 ## Raspberry Pi como tele
 
@@ -52,7 +48,7 @@ Vale cualquier Raspberry Pi 4 o 5 con Raspberry Pi OS de 64 bits, con escritorio
 
     curl -fsSL https://soseki2023.github.io/pulsa-y-ataca/pi.sh | bash
 
-Al reiniciar entra sola en el juego a pantalla completa, sin cursor y sin apagar la pantalla. Usa `tele.html?kiosko`, que empieza con los efectos bajos. En la versión Lite no instala un escritorio: abre solo el juego como servicio (`sudo systemctl start pulsa-y-ataca` y `stop`) y no hace falta reiniciar. Si hay Pi-hole, no ofrece apagar. El botón **Menú y wifi** de los ajustes deja cambiar de wifi, volver al juego, apagar o ir al escritorio. La música de la ronda musical se copia en la carpeta `~/musica` de la Raspberry y entra sola en el juego. Si en su carpeta personal hay vídeos con el código entre corchetes (`Nombre [código].mkv`), salen en lugar de la animación de su pregunta, solo en esa pantalla (`videospi.js`). En un ordenador se eligen en los ajustes de `tele.html`, con **Elegir carpeta de vídeos**, y se quedan guardados en ese navegador. Los vídeos no van en este repositorio. Para quitarlo: el mismo comando terminado en `| bash -s quitar`.
+Al reiniciar entra sola en el juego a pantalla completa, sin cursor y sin apagar la pantalla. Usa `tele.html?kiosko`, que empieza con los efectos bajos. En la versión Lite no instala un escritorio: abre solo el juego como servicio (`sudo systemctl start pulsa-y-ataca` y `stop`) y no hace falta reiniciar. Si hay Pi-hole, no ofrece apagar. El botón **Menú y wifi** de los ajustes deja cambiar de wifi, volver al juego, apagar o ir al escritorio. Los vídeos y la música salen de Cloudflare, como en los demás aparatos. Para quitarlo: el mismo comando terminado en `| bash -s quitar`.
 
 ## Puntos
 
@@ -84,7 +80,7 @@ Solo en el modo canalla. Sale una frase a medias; cada jugador elige uno de sus 
 
 ## Animaciones con sonido
 
-Las preguntas de «Vídeos míticos» y de memes llevan animaciones propias (`clips.js`, con los decorados en `decorados.js`), cada una hecha para lo que pregunta, con sonidos y melodías originales hechos con código (`sonidosclip.js`). No se usa YouTube. El sonido entra cuando el presentador acaba de leer, en la tele o en el móvil que lleva la partida, y en los que tengan el altavoz encendido. En `videos.html` se pueden ver y oír todas. Quien tenga en su ordenador o en su Raspberry alguno de los 50 vídeos de la lista de `videospi.js` lo verá en lugar de la animación; el juego no los incluye. Con vídeos propios en la tele, en Canalla todas las preguntas de «Todos a una», «Ataque» y la apuesta final llevan uno, y cada uno se ve al menos 20 segundos.
+Las preguntas de «Vídeos míticos» y de memes llevan animaciones propias (`clips.js`, con los decorados en `decorados.js`), cada una hecha para lo que pregunta, con sonidos y melodías originales hechos con código (`sonidosclip.js`). No se usa YouTube. El sonido entra cuando el presentador acaba de leer, en la tele o en el móvil que lleva la partida, y en los que tengan el altavoz encendido. En `videos.html` se pueden ver y oír todas. Los vídeos de la lista de `videospi.js` que estén en el almacén de Cloudflare salen en lugar de la animación; el juego no los incluye. Con vídeos, en Canalla todas las preguntas de «Todos a una», «Ataque» y la apuesta final llevan uno, y cada uno se ve al menos 20 segundos.
 
 ## Modo debug
 
@@ -114,7 +110,7 @@ La pausa sigue en la misma pregunta, con el mismo tiempo. Si se recarga la tele 
 
 ## Si jugáis cada uno en su casa
 
-Cada móvil tiene un botón de altavoz arriba a la derecha, apagado al entrar. Al encenderlo suenan en ese móvil la voz del presentador y los efectos. Las canciones de la ronda de música solo suenan en la tele o en el móvil que creó la partida: si jugáis a distancia, quita esa ronda.
+Cada móvil tiene un botón de altavoz arriba a la derecha, apagado al entrar. Al encenderlo suenan en ese móvil la voz del presentador y los efectos. Las canciones también, si se envían (ver más abajo).
 
 ## Don Ronquido
 
@@ -154,9 +150,9 @@ Las preguntas de La mayoría están en `mayoria.csv`, con entre 2 y 4 opciones: 
 
 ## Ronda musical
 
-Cada canción suena al menos 20 segundos, aunque ya hayan respondido todos. En los ajustes, pulsa **Canciones** y añade al menos 4 archivos de música, sueltos o una carpeta entera. Se quedan guardados en ese navegador para las siguientes partidas y no se suben a ningún sitio. Hay que añadirlos en cada aparato que lleve partidas.
+Cada canción suena al menos 20 segundos, aunque ya hayan respondido todos. Las canciones salen del almacén de Cloudflare: hacen falta al menos 4.
 
-La respuesta sale del título y el artista que llevan dentro los MP3. Si no los llevan, sale del nombre del archivo: ponles nombres como `Artista - Canción.mp3`.
+La respuesta es el nombre del archivo: `Artista - Canción.mp3`. Si al subirlo no dice de quién es, se usa el título y el artista que lleve dentro el MP3.
 
 ## Cómo se conectan los móviles
 
@@ -189,6 +185,4 @@ Las preguntas están en `preguntas/peques.csv` y `preguntas/canalla.csv`; lo que
 
 ## Vídeos y canciones en los demás móviles
 
-Los vídeos se ven en la tele o, sin tele, en el móvil que lleva la partida. Con **Enviar los vídeos a los móviles** en «Sí» (en la ventana **Vídeos** de los ajustes, o en plena partida con la pausa) los demás móviles ven unos 30 segundos de cada vídeo que va a tocar. Con todos en la misma wifi van directos de aparato a aparato. Con datos eso no se puede, y cada móvil baja su trozo de la carpeta de Drive: hay que pulsar antes **Traer de internet** y **Buscar**. En ese caso los jugadores reciben la clave de Google, así que ponle restricciones (solo esta web y solo Google Drive API). A quien no le llegue le sale la animación. Con las canciones es igual, pero solo se mandan a los móviles que tengan el altavoz encendido.
-
-La clave no está en el repositorio, que es público. En **Traer de internet**, el botón **Pasar a otro aparato** da un enlace y un QR privados con la clave y la carpeta: se abren una vez en cada aparato propio y queda configurado.
+Se ven y se oyen en la tele o, sin tele, en el móvil que lleva la partida. Con **Enviar los vídeos y las canciones a los móviles** en «Sí» (en las ventanas **Vídeos** y **Canciones**, o en plena partida con la pausa), cada móvil baja de Cloudflare lo que va a tocar (`envio.js`). A quien no le llegue le sale la animación. Las canciones, solo a los móviles con el altavoz encendido. Los jugadores de esa partida reciben la dirección del almacén.

@@ -57,7 +57,6 @@ principal() {
 
   echo "2/3 Preparando el juego…"
   mkdir -p "$carpeta" "$(dirname "$inicio")" "$(dirname "$menu")"
-  mkdir -p "$HOME/musica"
   local web="${PYA_WEB:-https://soseki2023.github.io/pulsa-y-ataca}" f
   for f in tele.sh servidor.py menu.html; do curl -fsSL "$web/pi/$f?$(date +%s)" -o "$carpeta/$f.nuevo"; done
   for f in tele.sh servidor.py menu.html; do mv "$carpeta/$f.nuevo" "$carpeta/$f"; done
@@ -78,7 +77,7 @@ WIFI
   sudo chown root:root "$AYUDANTE"; sudo chmod 755 "$AYUDANTE"
   echo "$USER ALL=(root) NOPASSWD: $AYUDANTE" | sudo tee "$PERMISO" >/dev/null
   sudo chmod 440 "$PERMISO"; sudo visudo -cq -f "$PERMISO" || sudo rm -f "$PERMISO"
-  # Permiso para que la página del juego lea esa música sin preguntar.
+  # Permiso para que la página del juego abra el menú de la Raspberry sin preguntar.
   sudo mkdir -p /etc/chromium/policies/managed
   echo '{"LocalNetworkAccessAllowedForUrls":["https://soseki2023.github.io"]}' | sudo tee /etc/chromium/policies/managed/pulsa-y-ataca.json >/dev/null
   curl -fsSL https://soseki2023.github.io/pulsa-y-ataca/icono.svg -o "$carpeta/icono.svg" 2>/dev/null || true
@@ -130,7 +129,7 @@ UNIDAD
     echo "Listo. El juego tiene que estar saliendo en la pantalla, sin reiniciar."
     echo "  Volver a abrirlo:   sudo systemctl start pulsa-y-ataca"
     echo "  Cerrarlo:           sudo systemctl stop pulsa-y-ataca"
-    echo "  Música para la ronda musical:  copia las canciones en ~/musica"
+    echo "  Vídeos y música:    en el juego, toca «Conectar con Cloudflare» y escanea el código con tu móvil"
     echo "  Si no se ve nada:   journalctl -b -u pulsa-y-ataca -n 40 --no-pager"
     return
   fi

@@ -35,7 +35,7 @@ if [ -n "$LITE" ]; then
       sleep 1
     done ) >/dev/null 2>&1 9>&- &
 fi
-# Menú, wifi, música y vídeos: un servidor que solo escucha dentro de la propia Raspberry.
+# Menú y wifi: un servidor que solo escucha dentro de la propia Raspberry.
 MENU=http://127.0.0.1:8123
 pkill -f -- "$AQUI/musica.py"; pkill -f -- "$AQUI/servidor.py"; sleep .3; rm -f "$AQUI/cerrar"
 ( while true; do python3 "$AQUI/servidor.py"; sleep 2; done ) >/dev/null 2>&1 9>&- &

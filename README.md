@@ -134,7 +134,7 @@ Con una persona salen todas las pruebas. La mayoría pasa a ser «¿Qué diría 
 
 ## Las bromas del presentador
 
-Después de cada clasificación comenta cómo ha ido la prueba. Las frases están en `COMENTARIOS`, y las reglas de cada prueba en `REGLAS`, las dos en `reglas.js`.
+La clasificación sale después de cada prueba, y el presentador comenta lo que ha cambiado: líder nuevo, remontadas, caídas, empates o la recta final (`comentaTabla`, en `juego.js`). En los descansos con ruleta comenta además cómo ha ido la ronda. Las frases están en `COMENTARIOS`, y las reglas de cada prueba en `REGLAS`, las dos en `reglas.js`.
 
 ## Si alguien se sale
 

@@ -284,7 +284,7 @@ function vista(p) {
 // Sin tele, cada móvil recibe también lo que saldría en la pantalla grande.
 function vistaSinTele(p) {
   const d = J.d, f = J.fase, v = { st: true, env: cfg.enviar ? 1 : 0, solo: jugadores().length === 1 };
-  const tabla = l => l.map(({ e, dif }) => ({ nombre: e.nombre, pts: e.pts, color: e.color, puesto: puesto(e), dif: dif || 0, yo: e === ent(p), b: bichosDe(e) }));
+  const tabla = l => l.map(({ e, dif }) => ({ nombre: e.nombre, pts: e.pts, color: e.color, puesto: puesto(e), dif: dif || 0, yo: e === ent(p), foco: !!d.pulla && !!d.foco && d.foco === e.nombre, b: bichosDe(e) }));
   if (d.total > 1) v.paso2 = `${d.n} de ${d.total}`;
   if (f === 'dibRes') v.podio = d.podio;
   if (f === 'solucion') Object.assign(v, { podio: d.podio, votos: d.mayoria && !d.yo ? d.ops.map((o, i) => [o, d.cuenta[i]]) : null });
@@ -423,18 +423,11 @@ async function burla(tipo, titulo) {
 }
 async function comentar(quedan) {
   if (!cfg.rondas.presentador || !quedan) return;
-  const l = clasif(), dichas = [], escritas = [], di = (tipo, para) => { const x = broma(tipo); dichas.push(x); escritas.push(para ? `${para}: ${x[0].toLowerCase() + x.slice(1)}` : x); };
-  if (jugadores().length === 1) di('solo');
-  else {
-    const gente = jugadores().filter(p => p.on), si = gente.reduce((a, p) => a + (p.bienR || 0), 0), no = gente.reduce((a, p) => a + (p.malR || 0), 0), total = si + no;
-    const torpe = barajar(gente.filter(p => p.malR >= 3 && p.malR > (p.bienR || 0))).sort((a, b) => b.malR - a.malR)[0];
-    if (total >= 6 && si / total < .3) di('desastre'); else if (total >= 6 && si / total > .8) di('bien');
-    else if (torpe && torpe !== J.picado) { di('fallos', torpe.nombre); J.picado = torpe; }
-    const cola = l.filter(e => e.pts === l.at(-1).pts), dif = l[0].pts - l[1].pts;
-    if (l[0].pts > l.at(-1).pts && cola.length === 1 && cola[0] !== J.farolillo && cola[0] !== J.picado) { di('ultimo', cola[0].nombre); J.farolillo = cola[0]; }
-    else { J.farolillo = null; if (l[0].pts > 300 && dif <= 60) di('igualado'); else if (dif > 500 && Math.random() < .5) di('escapado'); }
-    if (!dichas.some(x => delModo('COMENTARIOS').fallos.includes(x))) J.picado = null;
-  }
+  const dichas = [], escritas = [], di = (tipo, para) => { const x = broma(tipo); dichas.push(x); escritas.push(para ? `${para}: ${x[0].toLowerCase() + x.slice(1)}` : x); };
+  const gente = jugadores().filter(p => p.on), si = gente.reduce((a, p) => a + (p.bienR || 0), 0), no = gente.reduce((a, p) => a + (p.malR || 0), 0), total = si + no;
+  const torpe = barajar(gente.filter(p => p.malR >= 3 && p.malR > (p.bienR || 0))).sort((a, b) => b.malR - a.malR)[0];
+  if (gente.length > 1) { if (total >= 6 && si / total < .3) di('desastre'); else if (total >= 6 && si / total > .8) di('bien'); else if (torpe && torpe !== J.picado) { di('fallos', torpe.nombre); J.picado = torpe; } }
+  if (!dichas.some(x => delModo('COMENTARIOS').fallos.includes(x))) J.picado = null;
   if (dichas.length) { J.ronda = { nombre: '¿Cómo vais?' }; await escena('¿Cómo vais?', escritas, dichas); }
 }
 async function intro(id) {
@@ -454,17 +447,31 @@ async function vuelta(id) {
   if (cfg.rondas.presentador) return escena(nombre, [x], [x], null, true);
   ganchos.voz(x); fase('intro', { titulo: nombre, texto: x, telon: true }, 2800 + TELON); await espera(2800 + TELON, () => J.saltar); await acabarVoz(); if (J.saltar) ganchos.voz('');
 }
-async function marcador(quedan) {
-  const lista = clasif().map(e => ({ e, dif: e.pts - e.ini })); J.plato = 'base';
-  fase('marcador', { lista }, TIEMPO.marcador);
-  if (lista.length > 1) ganchos.voz(`En cabeza, ${lista[0].e.nombre}.`);
-  J.saltar = false; await espera(TIEMPO.marcador); await acabarVoz();
-  const mejor = Math.max(...lista.map(x => x.dif)), gana = barajar(lista.filter(x => x.dif === mejor))[0]?.e;
-  // Por equipos, lanza quien más puntos ha aportado al equipo ganador en la ronda.
-  const lanza = !gana ? null : !porEquipos() ? gana
-    : barajar(jugadores().filter(p => ent(p) === gana)).sort((a, b) => b.on - a.on || (b.aporta || 0) - (a.aporta || 0))[0];
-  await comentar(quedan); cerrarRonda();
-  return lanza;
+// La clasificación sale después de cada prueba. El presentador comenta lo que más llame la atención, y esa fila se resalta.
+function comentaTabla(lista, quedan) {
+  const v = id => [id, null], l = lista.map(x => x.e), uno = l[0], antes = e => 1 + l.filter(o => (o.ini || 0) > (e.ini || 0)).length, primera = !l.some(e => e.ini);
+  if (jugadores().length === 1) return v('solo');
+  if (!lista.some(x => x.dif)) return v('nada');
+  const cima = l.filter(e => e.pts === uno.pts), cola = l.at(-1), salto = Math.max(2, Math.round(l.length / 5)), dif = uno.pts - l[1].pts, fuertes = [], otras = [];
+  if (primera) return v('primera');
+  if (cima.length > 1) fuertes.push(v('empate')); else if (antes(uno) > 1) return ['lider', uno];
+  const mueve = l.map(e => [antes(e) - puesto(e), e]).sort((a, b) => b[0] - a[0]);
+  if (mueve[0][0] >= salto) fuertes.push(['remonta', mueve[0][1]]); if (mueve.at(-1)[0] <= -salto) fuertes.push(['cae', mueve.at(-1)[1]]);
+  if (quedan && quedan <= 2 && !J.recta) { J.recta = true; fuertes.unshift(v('recta')); }
+  if (cima.length === 1) { otras.push(['sigue', uno]); if (uno.pts > 300 && dif <= 60) otras.push(['igualado', l[1]]); else if (dif > 500) otras.push(['escapado', uno]); }
+  if (l[0].pts > cola.pts && l.filter(e => e.pts === cola.pts).length === 1) otras.push(['ultimo', cola]);
+  const nuevo = x => x.filter(y => y[0] !== J.dijo); return fuertes.find(x => x[0] === 'recta') || barajar(nuevo(fuertes))[0] || barajar(nuevo(otras))[0] || fuertes[0] || otras[0];
+}
+async function marcador(quedan, descanso = false) {
+  const lista = clasif().map(e => ({ e, dif: e.pts - e.ini })); J.plato = 'base'; J.ronda = { nombre: 'Clasificación' };
+  const [tipo, foco] = cfg.rondas.presentador ? comentaTabla(lista, quedan) : [], frase = tipo ? broma(tipo) : '', nombra = lista.length > 1 && (!frase || ['lider', 'primera'].includes(tipo)); J.dijo = tipo;
+  const texto = foco ? `${foco.nombre}: ${frase[0].toLowerCase() + frase.slice(1)}` : frase, dura = Math.max(6000, frase ? 2600 + durVoz(frase) + 1600 : 0) * VEL;
+  if (frase) ganchos.prepara([frase]);
+  fase('marcador', { lista, foco: foco?.nombre || '' }, dura); J.saltar = false;
+  if (nombra) ganchos.voz(`En cabeza, ${lista[0].e.nombre}.`);
+  if (frase) { await espera(2600 * VEL); await acabarVoz(); J.d.pulla = texto; difundir(); ganchos.voz(frase); await espera((durVoz(frase) + 1600) * VEL); }
+  await espera(J.fin - T()); await acabarVoz();
+  if (descanso) { await comentar(quedan); cerrarRonda(); } else entidades().forEach(e => { e.ini = e.pts; });
 }
 function cerrarRonda() { entidades().forEach(e => { e.ini = e.pts; }); jugadores().forEach(p => { p.aporta = p.bienR = p.malR = 0; }); }
 
@@ -1131,7 +1138,7 @@ async function jugar() {
       ganchos.sonido('ronda'); ganchos.voz(pica ? pica : !habia || id === 'canalla' ? `¡Empieza el ${nombre}!` : hay && jugadores().length > 1 ? `¡Ha ganado ${nombre}!` : `Hoy jugamos con ${nombre}.`);
       fase('tema', { id, nombre, color, votos: hay ? votan[votables.findIndex(t => t[0] === id)] : 0, pulla: pica }, TIEMPO.tema); await espera(TIEMPO.tema); await acabarVoz();
     }
-    J.cupo = R?.cupo || 0; J.ruletaVista = !!R?.ruletaVista; J.vistas = R?.vistas || []; J.juzgado = R?.juzgado || []; J.finales = null; J.rey1 = R?.rey1 ?? 1000; J.plan = R?.plan || hacerPlan();
+    J.cupo = R?.cupo || 0; J.ruletaVista = !!R?.ruletaVista; J.vistas = R?.vistas || []; J.juzgado = R?.juzgado || []; J.recta = false; J.dijo = ''; J.finales = null; J.rey1 = R?.rey1 ?? 1000; J.plan = R?.plan || hacerPlan();
     if (cfg.rondas.presentador && !R) await intro('bienvenida');
     for (let i = R?.paso || 0; i < J.plan.length; i++) {
       const x = J.plan[i], luego = J.plan.slice(i + 1); J.queda = luego.map(y => y.id); J.quedaTest = luego.some(y => CON_TEST.includes(y.id));
@@ -1141,10 +1148,11 @@ async function jugar() {
       if (x.id !== 'retos') await (J.vistas.includes(x.id) ? vuelta : intro)(cual(x.id));
       if (!J.vistas.includes(x.id)) J.vistas.push(x.id);
       await hace[x.id](x.n);
-      if (x.para) { await marcador(luego.length); if (r.ruleta) await ruleta(quedanDescansos(i), J.quedaTest); }
       } catch (e) { if (!(e instanceof Salto)) throw e; ganchos.musica('para'); ganchos.voz(''); } finally { J.saltable = false; }
+      // Clasificación siempre, y en los descansos también la ruleta. Tras la última prueba sale ya con la tirada final o con el podio.
+      if (luego.length) try { J.saltable = true; await marcador(luego.length, x.para); if (x.para && r.ruleta) await ruleta(quedanDescansos(i), J.quedaTest); } catch (e) { if (!(e instanceof Salto)) throw e; ganchos.voz(''); } finally { J.saltable = false; }
     }
-    if (r.ruleta && J.plan.length) { await marcador(0); await ruletaFinal(); }
+    if (r.ruleta && J.plan.length) { await marcador(0, true); await ruletaFinal(); }
     guardarPartida(null);
     const lista = clasif(), ganan = lista.filter(e => e.pts === lista[0].pts).map(e => e.nombre);
     const mejor = [...jugadores()].sort((a, b) => b.aciertos - a.aciertos)[0];

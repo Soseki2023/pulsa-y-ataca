@@ -74,6 +74,10 @@ En todos los modos. Se encienden cuatro colores en un orden, cada uno con su son
 
 Solo en el modo canalla. 47 preguntas de la categoría «Kamasutra» en `preguntas/canalla.csv`. Cada postura sale como un jeroglífico cómico con su nombre dibujado al pie de la letra; las escenas están en `kamasutra.js`.
 
+## El guion del presentador
+
+Las frases están en `reglas.js` (normal), `modos.js` (Peques y Canalla) y `guion.js`, que se suma a las otras dos. La bienvenida se monta en cada partida con piezas sueltas: saludo, tema, broma, cómo se juega, ruleta, aviso y arranque. No se repite ninguna hasta que salen todas las de su grupo. Al acabar, se despide.
+
 ## Al pie de la letra
 
 El presentador pregunta algo y salen cuatro letras (tres en Peques), las mismas para todos. Cada uno escribe en su móvil algo que empiece por cada letra; el artículo y los acentos no cuentan. Después, cada móvil juzga varias respuestas de otros, sin nombre, y al final se vota la mejor. 100 puntos por respuesta válida, 150 si nadie más la ha puesto y 200 más para la más votada; por equipos, la media. Con menos de tres jugadores no hay jurado, y en solitario se guarda el récord. Las preguntas están en `letra.csv` (`Modo;Pregunta`) y la lógica en `letra.js`.

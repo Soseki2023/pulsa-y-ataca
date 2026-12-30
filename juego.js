@@ -83,6 +83,19 @@ const temaDe = id => [...TEMAS, ...NIVELES].find(t => t[0] === id) || TEMAS.at(-
 const hayVoto = () => cfg.nivel === 'normal';
 const valeSi = () => ({ equipos: porEquipos(), individual: !porEquipos(), ruleta: cfg.rondas.ruleta, jurado: J.enJuego ? !pocos() : cfg.jugadores > 2, esPeques: cfg.nivel === 'peques', noPeques: cfg.nivel !== 'peques' });
 const reglasDe = (id, solo) => { const p = id === 'bienvenida' && PRESENTA[cfg.nivel]?.bienvenida || reglasModo(id) || REGLAS[id], v = valeSi(); return (solo && p.s || p.g).filter(f => !f.si || v[f.si]).map(f => f.f || f); };
+// Coge una frase de un grupo sin repetir hasta que salgan todas, tampoco entre partidas.
+function unaDe(l, k) {
+  let ya = {}; try { ya = JSON.parse(localStorage.getItem('vuzz_dichas')) || {}; } catch {}
+  k = cfg.nivel + k; let u = ya[k] || [], libres = l.filter(x => !u.includes(claveVoz(x))); if (!libres.length) { libres = l.length > 1 ? l.filter(x => claveVoz(x) !== u.at(-1)) : l; u = []; }
+  const x = barajar(libres)[0]; ya[k] = [...u, claveVoz(x)]; try { localStorage.setItem('vuzz_dichas', JSON.stringify(ya)); } catch {} return x;
+}
+// La bienvenida, montada con piezas distintas cada vez.
+function bienvenida(solo) {
+  const g = GUION[cfg.nivel] || GUION.normal, s = solo ? g.S : {}, v = valeSi(), de = k => { const l = s[k] || (solo ? [] : g[k]); return l?.length ? [unaDe(l, (solo ? 's' : '') + k)] : []; };
+  const tema = g.TEMA[J.tema]?.length ? [unaDe(g.TEMA[J.tema], 'T' + J.tema)] : [];
+  const una = Math.random() < .5;      // para que no se alargue: con tema, a veces no habla de sí mismo; y o dice quién gana o da un aviso
+  return [...de('SALUDA'), ...tema, ...(tema.length && una ? [] : de('SOBRE')), ...de('PRUEBAS'), ...de('MANDO'), ...(solo ? [] : de(v.equipos ? 'EQUIPOS' : 'INDIVIDUAL')), ...(v.ruleta ? de('RULETA') : []), ...(Math.random() < .4 ? de('GANA') : de('AVISO')), ...de('ARRANCA')];
+}
 const refranes = () => J.refranes?.[cfg.nivel] || [], hayRefranes = () => cfg.rondas.frases !== false && !!refranes().length;
 function elegirTema(id) {                    // sin id, gana el más votado; si hay empate, a suertes; sin votos, el remix
   if (!hayVoto()) id = cfg.nivel; else if (id && id !== 'canalla' && NIVELES.some(n => n[0] === id)) id = null;
@@ -265,7 +278,7 @@ function vista(p) {
   if (f === 'retoRes') Object.assign(v, { tipo: d.tipo, gana: p.gana || 0, pos: d.orden.indexOf(p) + 1 });
   if (f === 'apuesta') Object.assign(v, { cat: d.cat, a: p.apuesta ?? null });
   if (f === 'ruleta' || f === 'giro' || f === 'giroRes') Object.assign(v, { quien: d.quien, motivo: d.motivo, mio: J.lanza.p === p, texto: d.texto, bueno: d.bueno });
-  if (f === 'fin') Object.assign(v, { gana: e && puesto(e) === 1 });
+  if (f === 'fin') Object.assign(v, { gana: e && puesto(e) === 1, adios: J.sinTele ? d.adios : '' });
   return v;
 }
 // Sin tele, cada móvil recibe también lo que saldría en la pantalla grande.
@@ -311,11 +324,11 @@ function charlar() {
   const di = f => { C.frase = f; C.ini = a; C.dur = durVoz(f); C.hasta = a + C.dur + (guasa(f) ? 2200 : 700); C.sig = C.hasta + 8000; ganchos.voz(f); difundir(); };
   if (n > C.n) C.aviso = a + 900;                  // si entran varios seguidos, un solo aviso
   C.n = n; const lleno = n >= cfg.jugadores; if (!lleno) C.lleno = false;
-  if (lleno && !C.lleno) { if (a < C.hasta || ganchos.hablando()) return; C.lleno = true; C.aviso = 0; return di(COMPLETO); }
+  if (lleno && !C.lleno) { if (a < C.hasta || ganchos.hablando()) return; C.lleno = true; C.aviso = 0; return di(unaDe([...(cfg.nivel === 'normal' ? [COMPLETO] : []), ...GUION[cfg.nivel].COMPLETO], 'COMPLETO')); }
   if (a < C.hasta || lleno || ganchos.hablando()) return;
   if (C.aviso && a > C.aviso) { C.aviso = 0; if (n > 1) return di(YA_SOMOS(n, cfg.jugadores - n)); }
   if (a > C.sig) {
-    if (!C.cola.length) { const l = esperaDe().filter(f => !f.si || vale[f.si]).map(f => f.f || f); const vota = hayVoto() ? [VOTAD] : []; C.cola = C.frase ? barajar([...vota, ...l]) : [...(n ? [] : [INVITA]), l[0], ...vota, ...barajar(l.slice(1))]; }
+    if (!C.cola.length) { const l = esperaDe().filter(f => !f.si || vale[f.si]).map(f => f.f || f); const vota = hayVoto() ? [VOTAD] : []; C.cola = C.frase ? barajar([...vota, ...l]) : [...(n ? [] : [unaDe([...(cfg.nivel === 'normal' ? [INVITA] : []), ...GUION[cfg.nivel].INVITA], 'INVITA')]), l[0], ...vota, ...barajar(l.slice(1))]; }
     C.vez = (C.vez || 0) + 1; di(C.vez > 1 && C.vez % 2 === 0 ? chascarrillo() : C.cola.shift());      // un aviso, un chiste
   }
 }
@@ -425,7 +438,7 @@ async function comentar(quedan) {
   if (dichas.length) { J.ronda = { nombre: '¿Cómo vais?' }; await escena('¿Cómo vais?', escritas, dichas); }
 }
 async function intro(id) {
-  const R = REGLAS[id], solo = jugadores().length === 1, frases = reglasDe(id, solo), nombre = nombreDe(id, solo);
+  const R = REGLAS[id], solo = jugadores().length === 1, frases = id === 'bienvenida' && cfg.rondas.presentador ? bienvenida(solo) : reglasDe(id, solo), nombre = nombreDe(id, solo);
   J.ronda = { nombre }; J.plato = id === 'bienvenida' ? 'base' : id; J.saltar = false; ganchos.sonido('ronda');
   if (cfg.rondas.presentador) {
     if (!['bienvenida', 'ultima', 'crono', 'semaforo'].includes(id)) frases.unshift(chascarrillo());     // rompe el hielo antes de las reglas
@@ -665,7 +678,7 @@ function pasarPatata(x) {
   if (de && de !== a) ganchos.sonido('pasa');
 }
 // Cuanta más gente, más tarda en explotar: 14 s con 2 jugadores, 24 s con 10 y 46 s con 28.
-const duraGlobo = n => n === 1 ? 30000 : 12000 + 1200 * n;
+const duraGlobo = n => n === 1 ? 45000 : Math.min(75000, 24000 + 1700 * n);
 async function rondaPatata(tandas) {
   J.patUsadas ||= new Set(); J.nqPatata ||= 0;
   for (let t = 1; t <= tandas; t++) {
@@ -1137,7 +1150,9 @@ async function jugar() {
     const mejor = [...jugadores()].sort((a, b) => b.aciertos - a.aciertos)[0];
     J.ronda = null; J.enJuego = false; J.plato = 'fin';
     ganchos.sonido('final'); ganchos.voz(solo ? `Has conseguido ${lista[0].pts} puntos.` : `${ganan.length > 1 ? 'Empate entre' : 'Victoria para'} ${ganan.join(' y ')}.`);
-    fase('fin', { lista, ganan, mejor });
+    const adios = cfg.rondas.presentador ? unaDe(GUION[cfg.nivel][solo ? 'ADIOSOLO' : 'ADIOS'], solo ? 'ADIOSOLO' : 'ADIOS') : '';
+    fase('fin', { lista, ganan, mejor, adios });
+    if (adios) (async () => { const nf = J.nf; await dormir(600); await acabarVoz(); if (J.fase === 'fin' && J.nf === nf && !J.enJuego) ganchos.voz(adios); })();
   } catch (e) {
     J.enJuego = false; J.ronda = null; J.plato = 'base'; ganchos.musica('para'); ganchos.voz(''); if (e instanceof Fin) guardarPartida(null);
     if (!(e instanceof Fin)) console.error(e);

@@ -32,9 +32,26 @@ const Canciones = (() => {
   });
   const clave = n => n.toLowerCase().normalize('NFD').replace(/[^a-z0-9]/g, '');
 
+  // En qué idioma se canta, por el nombre: lo que no parece español cuenta como inglés. La lista de artistas es para los títulos que no lo aclaran.
+  const llana = t => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  const AL_REVES = /^(julio iglesias - my way|madonna - la isla bonita|the )/;      // cantadas en inglés aunque no lo parezca
+  const PALABRAS = /\b(el|la|los|las|un|una|del|de(?! do)|que|por|para|con|sin|mi|tu|te|le|nos|se|yo|y|es|son|muy|mas|como|cuando|donde|quien|solo|todos|dios|amor|noche|vida|corazon|cancion|quiero|amigos?|en(?! vogue))\b/;
+  const ARTISTAS = /^(ana belen|antonio (flores|orozco|vega)|azucar moreno|baron rojo|barricada|burning|camela|camilo sesto|cecilia|complices|danza invisible|david bisbal|duo dinamico|duncan dhu|el (fary|norte|ultimo de la fila|canto del loco)|eros ramazzotti|estopa|extremoduro|fito|franco de vita|hombres g|isabel pantoja|ivan|jarcha|jeanette|joan manuel serrat|joaquin sabina|jose |juan |julio iglesias|kiko veneno|la (guardia|oreja|trampa|union|frontera)|laura pausini|leno|loquillo|los |luis |luz casal|malu|mana|manolo |manzanita|marisol|mecano|medina azahara|melendi|melon diesel|mermelada|miguel |mocedades|monica naranjo|nacha pop|nino bravo|no me pises|objetivo birmania|obus|ole ole|pablo alboran|paloma san basilio|pecos|pedro guerra|pereza|perales|pimpinela|pistones|platero|presuntos|radio futura|raphael|ricchi e poveri|rocio |rosana|rosario|rosendo|seguridad social|siempre asi|siniestro total|ska-p|soda stereo|tahures zurdos|tequila|triana|umberto tozzi|video|zombies)/;
+  const idioma = n => { const x = llana(n).replace(/^\d+ /, ''); return !AL_REVES.test(x) && (/[ñ¿¡]/i.test(n) || ARTISTAS.test(x) || PALABRAS.test(x)) ? 'es' : 'en'; };
+  // El título pelado: sin artista, número de pista ni paréntesis. Sirve para no ofrecer dos versiones de la misma canción.
+  const titulo = n => { const p = n.replace(/^\d{1,2} /, '').replace(/[(\[].*?[)\]]/g, '').split(' - '); return llana(/^\d{1,2} /.test(n) || p.length < 2 ? p[0] : p[1]).replace(/[^a-z0-9]/g, '') || clave(n); };
+  const misma = (a, b) => { const x = titulo(a), y = titulo(b); return x === y || Math.min(x.length, y.length) >= 5 && (x.startsWith(y) || y.startsWith(x)); };
+
   const FUERA = 'vuzz_canciones_no', fuera = () => { try { return JSON.parse(localStorage.getItem(FUERA)) || []; } catch { return []; } }, apunta = l => { try { localStorage.setItem(FUERA, JSON.stringify(l)); } catch {} };
   let dir = '';
   return {
+    idioma, misma,
+    // Tres nombres para acompañar al bueno: del mismo idioma, sin repetir canción. Si no llega, se completa con las demás.
+    falsas(c, todas) {
+      const l = barajar(todas), r = [], van = x => ![c, ...r].some(y => misma(x.nombre, y.nombre)), i = idioma(c.nombre);
+      for (const x of [...l.filter(x => idioma(x.nombre) === i), ...l.filter(x => idioma(x.nombre) !== i)]) if (r.length < 3 && van(x)) r.push(x);
+      return r;
+    },
     SIRVE: /\.(mp3|m4a|aac|ogg|oga|opus|wav|flac)$/i,
     // Al subirla: el nombre del archivo o, si no dice de quién es, el de su etiqueta.
     nombreDe: async f => { const n = limpiar(deArchivo(f.name)).slice(0, 80); return / - /.test(n) ? n : limpiar(await etiqueta(f).catch(() => null) || n).slice(0, 80); },

@@ -363,7 +363,7 @@ async function preguntasMusica(n) {
   for (const c of cola) { if (toca.length === n || mal > 3) break; if (await Canciones.lista(c)) toca.push(c); else { mal++; J.canciones = J.canciones.filter(x => x !== c); } }      // las que no suenen se cambian por otra
   try { localStorage.setItem('pya_sonadas', JSON.stringify(nuevas.length <= n ? toca.filter(c => !nuevas.includes(c)).map(c => c.id) : [...ya, ...toca.map(c => c.id)])); } catch {}
   return toca.map(c => {
-    const ops = barajar([c, ...barajar(J.canciones.filter(x => x.nombre !== c.nombre)).slice(0, 3)]).map(x => x.nombre);
+    const ops = barajar([c, ...Canciones.falsas(c, J.canciones)]).map(x => x.nombre);
     return { cat: 'Música', texto: '¿Qué canción está sonando?', ops, ok: ops.indexOf(c.nombre), audio: c };
   });
 }

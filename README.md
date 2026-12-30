@@ -158,6 +158,8 @@ Las preguntas de La mayoría están en `mayoria.csv`, con entre 2 y 4 opciones: 
 
 ## Ronda musical
 
+Las cuatro respuestas son del mismo idioma que la canción: si está en español, todas en español; si está en inglés, todas en inglés. El idioma se saca del nombre (`idioma`, en `canciones.js`, con una lista de artistas y de excepciones). Tampoco salen juntas dos versiones de la misma canción.
+
 Cada canción suena al menos 20 segundos, aunque ya hayan respondido todos. Las canciones salen del almacén de Cloudflare: hacen falta al menos 4.
 
 La respuesta es el nombre del archivo: `Artista - Canción.mp3`. Si al subirlo no dice de quién es, se usa el título y el artista que lleve dentro el MP3.

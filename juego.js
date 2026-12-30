@@ -677,7 +677,7 @@ function pasarPatata(x) {
   a.recibe++; x.p = a; x.desde = T(); nuevaPreguntaPatata(x, false);
   if (de && de !== a) ganchos.sonido('pasa');
 }
-// Cuanta más gente, más tarda en explotar: 14 s con 2 jugadores, 24 s con 10 y 46 s con 28.
+// Cuanta más gente, más tarda en explotar: 27 s con 2 jugadores, 41 s con 10 y 72 s con 28.
 const duraGlobo = n => n === 1 ? 45000 : Math.min(75000, 24000 + 1700 * n);
 async function rondaPatata(tandas) {
   J.patUsadas ||= new Set(); J.nqPatata ||= 0;

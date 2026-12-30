@@ -2,7 +2,7 @@
 <html lang="es"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>Vuzz: pantalla de la tele</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='14' fill='%23E4312B' stroke='%2317130F' stroke-width='3'/></svg>">
-<link rel="stylesheet" href="estilo.css?v=96">
+<link rel="stylesheet" href="estilo.css?v=97">
 <style>
 :root{--u:min(1vw,1.7778vh)}
 body{font-size:calc(var(--u)*1.7);overflow:hidden}
@@ -104,7 +104,7 @@ body.movil .temas{grid-template-columns:1fr 1fr}body.movil .temas button{padding
 .charla .pres{height:calc(var(--u)*13);flex:none}
 .charla .globito{width:auto;flex:1;min-height:calc(var(--u)*9.5);font-size:calc(var(--u)*2.2);padding:calc(var(--u)*1.2) calc(var(--u)*2)}
 body.movil .charla .pres{height:112px}body.movil .charla .globito{font-size:17px;min-height:92px;padding:12px 16px}
-</style><link rel="stylesheet" href="tema.css?v=96"></head><body>
+</style><link rel="stylesheet" href="tema.css?v=97"></head><body>
 <div id="t"><div id="sup"><div id="sup1"></div><div id="mandosTele" hidden></div><div id="sup2"></div></div><div id="barra"><i></i></div><main id="m"></main></div>
 <div id="pausa" hidden><h1>Pausa</h1><div id="mandosPausa"></div></div>
 <audio id="son"></audio>
@@ -119,7 +119,7 @@ body.movil .charla .pres{height:112px}body.movil .charla .globito{font-size:17px
 <div id="notro" hidden><p>Ábrelo una vez en tu otro aparato, o escanéalo con su cámara. <b>Es privado: no lo mandes a los jugadores.</b></p><div id="nqr2" class="qrn"></div><div class="mbot"><button id="ncop" class="claro">Copiar el enlace</button></div></div>
 <p id="nviejo" hidden>En este aparato quedan copias antiguas de vídeos y canciones que el juego ya no usa. <button id="nbor" class="claro">Borrarlas</button></p>
 <div class="mbot"><button id="ncon">Conectar</button><a id="nsub" class="btn" href="subir.html" target="_blank" rel="noopener">Subir archivos</a><button id="npas" class="claro">Pasar a otro aparato</button><button id="nquita" class="claro">Desconectar</button><button id="nfin" class="claro">Cerrar</button></div></dialog>
-<script src="lib/mqtt.min.js"></script><script src="lib/qrcode.js"></script><script src="lib/peerjs.min.js"></script><script src="red.js?v=96"></script><script src="comun.js?v=96"></script><script src="presentador.js?v=96"></script><script src="espectaculo.js?v=96"></script><script src="reglas.js?v=96"></script><script src="voces.js?v=96"></script><script src="nube.js?v=96"></script><script src="recorta.js?v=96"></script><script src="canciones.js?v=96"></script><script src="garabatos.js?v=96"></script><script src="modos.js?v=96"></script><script src="decorados.js?v=96"></script><script src="videospi.js?v=96"></script><script src="clips.js?v=96"></script><script src="ruidos.js?v=96"></script><script src="simon.js?v=96"></script><script src="sonidosclip.js?v=96"></script><script src="kamasutra.js?v=96"></script><script src="tacos.js?v=96"></script><script src="juego.js?v=96"></script><script src="letra.js?v=96"></script><script src="bots.js?v=96"></script>
+<script src="lib/mqtt.min.js"></script><script src="lib/qrcode.js"></script><script src="lib/peerjs.min.js"></script><script src="red.js?v=97"></script><script src="comun.js?v=97"></script><script src="presentador.js?v=97"></script><script src="espectaculo.js?v=97"></script><script src="reglas.js?v=97"></script><script src="voces.js?v=97"></script><script src="nube.js?v=97"></script><script src="recorta.js?v=97"></script><script src="canciones.js?v=97"></script><script src="garabatos.js?v=97"></script><script src="modos.js?v=97"></script><script src="decorados.js?v=97"></script><script src="videosnuevos.js?v=97"></script><script src="videospi.js?v=97"></script><script src="clips.js?v=97"></script><script src="ruidos.js?v=97"></script><script src="simon.js?v=97"></script><script src="sonidosclip.js?v=97"></script><script src="kamasutra.js?v=97"></script><script src="tacos.js?v=97"></script><script src="juego.js?v=97"></script><script src="letra.js?v=97"></script><script src="bots.js?v=97"></script>
 <script>
 const $ = i => document.getElementById(i), m = $('m'), son = $('son');
 const KIOSKO = new URLSearchParams(location.search).has('kiosko'); document.documentElement.classList.toggle('kiosko', KIOSKO);     // Raspberry Pi: ver pi.sh
@@ -194,6 +194,8 @@ async function cargarTodo() {
   try { const may = t => t.replace(/[a-záéíóúñ]/i, c => c.toUpperCase()); J.refranes = {}; for (const [id, f] of [['normal', 'refranes.csv'], ['peques', 'refranes-peques.csv']]) J.refranes[id] = leerCSV(await leerArchivo(f), true).filter(x => x.length > 4).map(([a, ok, ...mal]) => ({ p: a.replace(/[,:]$/, '') + '…', ok: may(ok), mal: mal.map(may), entero: `${a} ${ok}.` })); } catch (e) { console.error(e); }
   try { const l = leerCSV(await leerArchivo('frases-canalla.csv'), true); Object.assign(J.modos.canalla, { frases: l.filter(x => x[0] === 'F').map(x => x[1]), finales: l.filter(x => x[0] === 'R').map(x => x[1]) }); } catch (e) { console.error(e); }
   try { J.letra = {}; for (const [k, q] of leerCSV(await leerArchivo('letra.csv'), true)) if (q) (J.letra[k] ||= []).push(q); } catch (e) { console.error(e); }
+  // Las preguntas de los vídeos nuevos solo salen si su vídeo está en el almacén.
+  for (const q of PREGUNTAS_VIDEO) { const b = J.modos[q.tema]?.banco; (b || J.todas).push({ ...q }); }
   if (!J.modos[cfg.nivel] || cfg.nivel === 'canalla' && !J.reanuda && !J.enJuego) cfg.nivel = 'normal';
 }
 /* --- pantallas --- */
@@ -507,14 +509,20 @@ function filaMusica() {
   colaC.push(...[...n, ...v].slice(0, 6 - colaC.length));
 }
 ganchos.ordenaMusica = l => { const k = colaC.filter(c => l.includes(c)).map((c, i) => [c, +!!c.oida, conAltavoz().filter(p => p.dv?.includes(Canciones.codigo(c))).length, i]).sort((a, b) => b[1] - a[1] || b[2] - a[2] || a[3] - b[3]).map(x => x[0]); return [...k, ...l.filter(c => !k.includes(c))]; };
+// Los vídeos que pueden salir: en la partida, los de su tema; en la sala, los del que va ganando la votación.
+let previsto = '', bancoDe = '', deBanco = { k: '', l: [] };
+function losQueTocan() {
+  const v = votosTema(), max = Math.max(0, ...v), gana = J.enJuego ? J.tema : !hayVoto() ? cfg.nivel : max ? temasVoto()[v.indexOf(max)][0] : 'remix'; previsto = (J.enJuego ? 'j' : 's') + gana;
+  if (deBanco.k !== gana) deBanco = { k: gana, l: [...new Set((J.modos?.[gana]?.banco || (gana === 'remix' ? J.todas : J.todas.filter(q => q.tema === gana))).filter(q => q.clip).map(q => VideosPi.deQue(q.p)).filter(Boolean))] };
+  return deBanco.l.filter(id => VideosPi.tiene(id) && !VideosPi.fallos[id]);
+}
 function revisaEnvio() {
   filaMusica();
-  const toca = VideosPi.cuantos > 0 && cfg.nivel !== 'peques' && (J.tema === 'canalla' || !['pregunta', 'solucion'].includes(J.fase)), manda = enviando() && !!codigo && !['config', 'fin'].includes(J.fase);
-  if (!toca) { colaV = []; ahoraV = []; repuesto = []; }
+  const ids = J.contados ? losQueTocan() : [], toca = ids.length > 0, manda = enviando() && !!codigo && !['config', 'fin'].includes(J.fase);
+  if (!toca || previsto !== bancoDe) { bancoDe = previsto; colaV = []; ahoraV = []; repuesto = []; }
   const mal = VideosPi.fallos; if (colaV.some(id => mal[id] || !VideosPi.tiene(id))) { colaV = colaV.filter(id => !mal[id] && VideosPi.tiene(id)); pideVideos(); }
-  if (toca && !colaV.length && !ahoraV.length) {      // antes de empezar: los primeros que saldrán si toca el canalla
+  if (toca && !colaV.length && !ahoraV.length) {      // antes de empezar: los primeros que saldrán con el tema que va ganando
     let ya = []; try { ya = JSON.parse(localStorage.getItem('vuzz_vistos')) || []; } catch {}
-    const ids = [...new Set((J.modos?.canalla?.banco || []).filter(q => q.clip).map(q => VideosPi.cual(q.p)).filter(Boolean))];
     repuesto = [...barajar(ids.filter(id => !ya.includes(id))), ...ya.filter(id => ids.includes(id))]; pideVideos();
   }
   if (manda) mandaLista();
@@ -540,7 +548,7 @@ let probado = '';
 const estadoVideos = () => {
   const n = VideosPi.cuantos, mal = Object.keys(VideosPi.fallos).length, v = [...ahoraV, ...colaV], van = v.filter(id => VideosPi.listo(id)).length;
   if (n && !v.length && mal) return `Los vídeos no se ven: ${Object.values(VideosPi.fallos)[0]}.`;
-  return !n ? 'Sin vídeos: saldrán animaciones.' : probado && probado !== 'bien' ? `Los vídeos no se ven: ${probado}.` : `${n} vídeos para el modo Canalla. ${van < v.length ? `Cargando los primeros: ${van} de ${v.length}.` : enviando() ? '' : 'Los primeros ya están cargados.'}${mal ? ` ${mal} no se han podido leer.` : ''}`;
+  return !n ? 'Sin vídeos: saldrán animaciones.' : probado && probado !== 'bien' ? `Los vídeos no se ven: ${probado}.` : `${n} vídeos listos para salir. ${van < v.length ? `Cargando los primeros: ${van} de ${v.length}.` : enviando() ? '' : 'Los primeros ya están cargados.'}${mal ? ` ${mal} no se han podido leer.` : ''}`;
 };
 async function pruebaUno() {      // se prueba el primero que haya llegado
   probado = ''; for (let i = 0; i < 60 && J.fase === 'sala'; i++) { const id = [...ahoraV, ...colaV].find(x => VideosPi.listo(x)); if (id) { probado = await VideosPi.prueba(id, document.createElement('div')) || 'bien'; break; } await new Promise(ok => setTimeout(ok, 1000)); }
@@ -569,7 +577,7 @@ function verMusica() { listaMusica(); muestra('musica'); }
 // Los vídeos que conoce el juego: primero los que hay y después los que faltan, con el código que tiene que llevar el archivo.
 function listaVideos(aviso) {
   const n = VideosPi.cuantos, hay = VIDEOS_PI.map(([id]) => id).filter(id => VideosPi.tiene(id)), no = VIDEOS_PI.map(([id]) => id).filter(id => !VideosPi.tiene(id)), nom = id => esc(NOMBRE_VIDEO[id] || id);
-  $('vres').textContent = aviso || (n ? `Tienes ${n} de ${VIDEOS_PI.length}. Salen en el modo Canalla.` : `No hay ninguno: en Canalla salen animaciones. ${Nube.es ? 'El nombre del archivo tiene que llevar su código, que está en la lista.' : 'Conecta con Server.'}`);
+  $('vres').textContent = aviso || (n ? `Tienes ${n} de ${VIDEOS_PI.length}. Salen en todos los modos.` : `No hay ninguno: en Canalla salen animaciones. ${Nube.es ? 'El nombre del archivo tiene que llevar su código, que está en la lista.' : 'Conecta con Server.'}`);
   const fila = (id, si) => `<li class="${si ? '' : 'no'}"><span>${nom(id)}${si ? '' : ` <small>[${esc(id)}]</small>`}</span>${si ? '' : '<small>Falta</small>'}</li>`;
   $('vlista').innerHTML = hay.map(id => fila(id, true)).join('') + no.map(id => fila(id, false)).join('');
   $('vpru').hidden = !n;

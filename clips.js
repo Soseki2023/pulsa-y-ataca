@@ -131,6 +131,7 @@ function letrero(tipo, ops, dibujos) {
 }
 // «gif:escena», «gif:escena.letrero» o «gif:escena.op.🐘|🦒|🐧|🐒»
 function clipHTML(c, ops) {
+  if (c === 'video') return '<div class="clip sinvideo" role="img" aria-label="El vídeo no ha llegado"><b>?</b></div>';      // preguntas que solo tienen vídeo
   const [id, tipo, extra] = (c || '').split(':').slice(1).join(':').split('.'); if (!ESCENA_CLIP[id]) return '';
   const [atras, delante] = DECORADO_CLIP.de(FONDO_CLIP[id]), panel = tipo && (tipo !== 'op' && tipo !== 'crono' ? ops?.length : true) ? letrero(tipo, ops, (extra || '').split('|').sort()) : '';
   return `<div class="clip gif" data-son="${id}" role="img" aria-label="Animación de la pregunta"><div class="camara">${atras}<div class="acto${panel ? ' lado' : ''}">${ESCENA_CLIP[id]}</div>${delante}</div>${panel}</div>`;

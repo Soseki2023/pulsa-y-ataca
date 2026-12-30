@@ -350,7 +350,9 @@ function conVideo(n) {
   if (ganchos.sinVideo?.() !== false) return [];
   const por = new Map(); J.banco.forEach(q => { const id = q.clip && VideosPi.cual(q.p); if (id) por.has(id) ? por.get(id).push(q) : por.set(id, [q]); });
   let ya = []; try { ya = JSON.parse(localStorage.getItem('vuzz_vistos')) || []; } catch {}
-  const toca = ganchos.ordenaVideos([...barajar([...por.keys()].filter(id => !ya.includes(id))), ...ya.filter(id => por.has(id))], n).slice(0, n);
+  // Un vídeo que ya ha salido no vuelve hasta que han salido todos: se apunta en J.usadas, que se guarda con la partida. Si se acaban, vuelve la mitad más antigua.
+  const usado = id => J.usadas.has('v:' + id); if ([...por.keys()].filter(id => !usado(id)).length < n) { const v = [...por.keys()].filter(usado).sort((a, b) => ya.indexOf(a) - ya.indexOf(b)); v.slice(0, Math.ceil(v.length / 2)).forEach(id => J.usadas.delete('v:' + id)); }
+  const quedan = [...por.keys()].filter(id => !usado(id)), toca = ganchos.ordenaVideos([...barajar(quedan.filter(id => !ya.includes(id))), ...ya.filter(id => quedan.includes(id))], n).slice(0, n); toca.forEach(id => J.usadas.add('v:' + id));
   try { localStorage.setItem('vuzz_vistos', JSON.stringify([...ya.filter(id => !toca.includes(id)), ...toca])); } catch {}
   return toca.map(id => { const l = por.get(id), libres = l.filter(q => !J.usadas.has(q.p)); return barajar(libres.length ? libres : l)[0]; });
 }

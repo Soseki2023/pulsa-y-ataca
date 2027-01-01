@@ -50,8 +50,8 @@ async function rondaLetra(n) {
     const solo = jugadores().length === 1, jurado = !pocos(), grupos = juntaLetras(letras); let cands = [];
     if (jurado && grupos.length) {
       const k = repartirJurado(grupos), ms = 9000 + 3000 * k; ganchos.sonido('ataque'); ganchos.voz(jerga('Ahora el jurado sois vosotros.'));
-      fase('letraJuez', { ...base, grupos }, ms); await espera(ms, () => activos().every(p => p.jz.every((_, j) => p.jv[j] != null))); await acabarVoz();
-      jugadores().forEach(p => p.jz.forEach((g, j) => { const v = p.jv[j]; if (v === 0) g.no++; else if (v != null) { g.si++; if (v === 2) g.risa++; } }));
+      fase('letraJuez', { ...base, grupos }, ms); await espera(ms, () => activos().every(p => (p.jz || []).every((_, j) => p.jv[j] != null))); await acabarVoz();
+      jugadores().forEach(p => (p.jz || []).forEach((g, j) => { const v = p.jv[j]; if (v === 0) g.no++; else if (v != null) { g.si++; if (v === 2) g.risa++; } }));
       grupos.forEach(g => { g.mal = g.no > g.si && g.no >= Math.min(2, g.jueces); });      // en la duda, vale
       for (const g of barajar(grupos.filter(g => !g.mal)).sort((a, b) => b.risa - a.risa || a.ps.length - b.ps.length)) if (cands.length < 4 && !cands.some(c => c.ps.some(p => g.ps.includes(p)))) cands.push(g);
       if (cands.length > 1) {

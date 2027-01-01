@@ -78,6 +78,10 @@ Solo en el modo canalla. 47 preguntas de la categoría «Kamasutra» en `pregunt
 
 Las frases están en `reglas.js` (normal), `modos.js` (Peques y Canalla) y `guion.js`, que se suma a las otras dos. La bienvenida se monta en cada partida con piezas sueltas: saludo, tema, broma, cómo se juega, ruleta, aviso y arranque. No se repite ninguna hasta que salen todas las de su grupo. Al acabar, se despide.
 
+## Chat
+
+Con dos o más jugadores, cada móvil tiene un botón de chat junto a su nombre: frases rápidas por modo, caritas y texto libre, para todos o para alguien concreto (a quien le vibra el móvil). Los mensajes salen en los demás móviles y en la tele. Lo escrito durante una pregunta, un dibujo o «Al pie de la letra» sale al acabar, para que nadie chive; las frases rápidas, al momento. El chat se cierra cuando toca responder y conserva lo que se estaba escribiendo. En Peques no deja decir palabrotas. Se quita en «Rondas». Está en `chat.js`.
+
 ## Al pie de la letra
 
 El presentador pregunta algo y salen cuatro letras (tres en Peques), las mismas para todos. Cada uno escribe en su móvil algo que empiece por cada letra; el artículo y los acentos no cuentan. Después, cada móvil juzga varias respuestas de otros, sin nombre, y al final se vota la mejor. 100 puntos por respuesta válida, 150 si nadie más la ha puesto y 200 más para la más votada; por equipos, la media. Con menos de tres jugadores no hay jurado, y en solitario se guarda el récord. Las preguntas están en `letra.csv` (`Modo;Pregunta`) y la lógica en `letra.js`.

@@ -15,7 +15,7 @@ const PATATAS = { corta: 2, normal: 3, larga: 4 };      // tandas de patata cali
 const ROBO = 150, ESPERA_HIELO = 5000, CRONO = [7, 30];   // el reloj a ciegas pide un tiempo al azar entre estos segundos
 
 const cfg = { jugadores: 28, modo: 'equipos', equipos: 4, duracion: 'normal', voz: true, nivel: 'normal',
-  rondas: { todos: true, pulsador: true, parejas: true, mayoria: true, musica: true, ataque: true, dibujo: true, patata: true, ronca: true, frases: true, presentador: true, retos: true, simon: true, final: true, letra: true, ruleta: true } };
+  rondas: { todos: true, pulsador: true, parejas: true, mayoria: true, musica: true, ataque: true, dibujo: true, patata: true, ronca: true, frases: true, presentador: true, retos: true, simon: true, final: true, letra: true, ruleta: true, chat: true } };
 let VEL = Number(new URLSearchParams(location.search).get('vel')) || 1; // solo para pruebas
 
 const J = { fase: 'config', d: {}, fin: 0, dur: 0, ronda: null, equipos: [], jug: new Map(), banco: [], todas: [], opiniones: [], palabras: [], usadas: new Set(), canciones: [], enJuego: false };
@@ -170,6 +170,7 @@ function recibir(m) {
   if (!p) return ganchos.enviar(m.id, { f: J.sustituidos?.has(m.id) ? 'otro' : 'fuera' });
   p.on = true; p.visto = Date.now();
   if (m.t === 'dv') { p.dv = Array.isArray(m.v) ? m.v.slice(0, 40) : []; p.dvMal = m.err ? String(m.err) : ''; return; }      // los vídeos que ya le han llegado
+  if (m.t === 'chat') return recibirChat(p, m);
   if (J.pausa) return;
   const d = J.d, pasado = T() - J.ini;
   // El móvil mide su propio tiempo de reacción para compensar la latencia (hasta 1,5 s).
@@ -236,7 +237,7 @@ function vista(p) {
   const e = ent(p), d = J.d, f = J.fase;
   const yo = { nombre: p.nombre, b: p.bicho, pts: e ? e.pts : 0, puesto: e && (J.enJuego || J.fase === 'fin') ? puesto(e) : 0, eq: porEquipos() && e ? { i: e.i, nombre: e.nombre, color: e.color } : null };
   const v = { f, yo, ...(DEBUG && { debug: 1 }), ronda: J.ronda?.nombre, plato: J.plato, pausa: !!J.pausa };
-  if (cfg.nivel === 'canalla') v.x = 1; if (d?.pulla) v.pulla = d.pulla;
+  if (hayChat()) v.chat = 1; if (cfg.nivel === 'canalla') v.x = 1; if (d?.pulla) v.pulla = d.pulla;
   if (J.sinTele) Object.assign(v, vistaSinTele(p)); else if (cfg.enviar) v.env = 1;
   if (f === 'sala') Object.assign(v, { charla: J.charla?.frase ? [J.charla.frase, J.charla.dur, rematar(J.charla.frase), guasa(J.charla.frase)] : null, modo: cfg.modo, equipos: porEquipos() ? J.equipos.map(x => ({ nombre: x.nombre, color: x.color, n: jugadores().filter(q => q.eq === x.i).length })) : null });
   if (f === 'sala' && !J.reanuda && !hayVoto()) v.nivel = temaDe(cfg.nivel).slice(1);
@@ -313,7 +314,7 @@ function difundir() { jugadores().forEach(p => p.on && enviarA(p)); ganchos.camb
 function fase(f, d = {}, ms = 0) {
   if ((f === 'sala' || f === 'config') && !J.reanuda && cfg.nivel === 'canalla') cfg.nivel = 'normal';
   J.fase = f; J.d = d; J.dur = ms; J.ini = T(); J.fin = J.ini + ms; J.nf = (J.nf || 0) + 1;
-  difundir();
+  difundir(); if (J.chatEspera?.length && !TAPA_CHAT.includes(f)) soltarChat();
 }
 
 /* --- el presentador entretiene mientras se llena la sala --- */
